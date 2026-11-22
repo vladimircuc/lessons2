@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 22: Added-Variable Plots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* Lecture 22 additions */
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.pt{fill:var(--accent); fill-opacity:.75; stroke:var(--surface); stroke-width:1.2; cursor:pointer}
+.pt.sel{fill:var(--valid); fill-opacity:1; stroke:var(--ink); stroke-width:2}
+.pt.out{fill:var(--bad); fill-opacity:1}
+.ring{fill:none; stroke:var(--bad); stroke-width:2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.fit.origin{stroke:var(--good); stroke-width:2.5}
+.curve{stroke:var(--valid); stroke-width:2; fill:none; stroke-dasharray:6 4}
+.dev{stroke:var(--valid); stroke-width:1.3; opacity:.8}
+.dev.sel{stroke:var(--ink); stroke-width:2.5; opacity:1}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.two figcaption b{color:var(--ink)}
+.protos{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0}
+.proto{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px}
+.proto-head{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
+.proto-tag{font-family:var(--font-mono); font-size:.78rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:6px; padding:1px 8px}
+.proto h4{font-size:1.1rem}
+.proto dl{margin:4px 0 0; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:.9rem}
+.proto dt{font-weight:600; color:var(--muted)}
+.proto dd{margin:0}
+.stats-row{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-top:12px}
+.stat{background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px}
+.stat .l{font-size:.78rem; font-weight:500; color:var(--muted)}
+.stat .v{font-family:var(--font-mono); font-size:1.25rem; font-weight:500; font-variant-numeric:tabular-nums}
+.stat.hi{border-color:var(--accent); background:var(--accent-tint)}
+.stat.hi .v{color:var(--accent)}
+.facts{counter-reset:f; list-style:none; padding:0; margin:14px 0; display:grid; gap:10px; max-width:none}
+.facts li{counter-increment:f; display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; margin:0}
+.facts li::before{content:counter(f); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.minis{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:12px 0}
+.minis figure{margin:0; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:8px}
+.minis figcaption{font-weight:700; text-align:center; font-family:var(--font-mono); color:var(--accent)}
+@media (max-width:680px){
+  .two,.protos,.minis{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key point</a>
+    <a href="#refresher">1 · Refresher</a>
+    <a href="#purpose">2 · Purpose</a>
+    <a href="#build">3 · How to build one</a>
+    <a href="#prototypes">4 · Interpretation</a>
+    <a href="#strength">5 · Strength</a>
+    <a href="#code">6 · Code</a>
+    <a href="#practice">7 · Practice</a>
+    <a href="#quiz">8 · Quiz</a>
+    <a href="#sheet">9 · Exam sheet</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 22</div>
+    <h1>Added-variable plots</h1>
+    <p class="lede">A picture that shows what one predictor adds to a model after the other predictors have done their job, and in what form it should enter.</p>
+    <p style="margin-top:18px"><b>What you need to know for the exam.</b> The key point has three parts, each with its own section.</p>
+    <ul class="keypoints">
+      <li><a href="#purpose"><span class="kp-num">1a</span><span>Purpose: what question an added-variable plot answers</span><span class="kp-go">Section 2</span></a></li>
+      <li><a href="#build"><span class="kp-num">1b</span><span>Implementation: the two regressions and the plot</span><span class="kp-go">Section 3</span></a></li>
+      <li><a href="#prototypes"><span class="kp-num">1c</span><span>Interpretation: the prototype patterns, plus what the line and scatter tell you</span><span class="kp-go">Sections 4 and 5</span></a></li>
+    </ul>
+    <p class="hint">Also called <b>partial regression plots</b> or <b>adjusted variable plots</b>. All three names mean the same thing.</p>
+  </header>
+
+  <!-- 1 REFRESHER -->
+  <section class="part" id="refresher">
+    <div class="eyebrow">1 · Refresher</div>
+    <h2>Three ideas you need first</h2>
+    <h3 style="margin-top:12px">1. Residuals as "what's left over"</h3>
+    <p>When you regress y on x₂, the residuals are the part of y that x₂ <b>can't</b> explain. We write them as <span class="math">e(y | x₂)</span>, read "the residuals of y given x₂."</p>
+    <p>You can do the same with a predictor. Regress x₁ on x₂, and <span class="math">e(x₁ | x₂)</span> is the part of x₁ that x₂ can't predict, the information in x₁ that's new.</p>
+    <h3>2. Extra sum of squares (Lecture 16)</h3>
+    <p>How much SSE drops when you add x₁ to a model that already has x₂:</p>
+    <div class="panel"><div class="math" style="text-align:center;font-size:1.2rem">SSR(x₁ | x₂) = SSE(x₂) − SSE(x₁, x₂)</div></div>
+    <h3>3. Partial R² (Lecture 17)</h3>
+    <p>That drop as a share of what x₂ left unexplained:</p>
+    <div class="panel"><div class="math" style="text-align:center;font-size:1.2rem">R²<sub>y1|2</sub> = SSR(x₁ | x₂) / SSE(x₂)</div>
+    <p class="hint" style="text-align:center;margin-bottom:0">0 means x₁ adds nothing. 1 means x₁ explains everything x₂ missed.</p></div>
+    <div class="callout accent">
+      <p><b>The data on this page.</b> The same practice house data as the Lecture 21 page: 40 houses, with price (in $1,000s), size (100s of sq ft), age, distance to downtown (miles), and bathrooms. Section 4 adds a small crop-yield data set to show a curved pattern. Both data sets are made up for practice.</p>
+    </div>
+  </section>
+
+  <!-- 2 PURPOSE -->
+  <section class="part" id="purpose">
+    <div class="eyebrow">2 · Key point 1a</div>
+    <h2>Purpose: what does x add, given the others?</h2>
+    <p>An added-variable plot answers one question: <b>once the other predictors are in the model, does x<sub>k</sub> still help, and in what form?</b> It shows three things:</p>
+    <ul>
+      <li><b>Whether</b> x<sub>k</sub> adds useful information (the pattern).</li>
+      <li><b>How strongly</b> it helps (how tight the points are around the line).</li>
+      <li><b>In what form</b> it should enter: straight line or curve. It also exposes outliers that drive the relationship.</li>
+    </ul>
+    <h3>Why a plain scatter plot can fool you</h3>
+    <p>Should distance be added to a model that already has size? Look at the plain scatter on the left: price barely moves with distance, and the line even tilts up. The added-variable plot on the right tells the real story.</p>
+    <div class="panel">
+      <div class="two">
+        <figure><svg class="chart" id="raw-svg" viewBox="0 0 320 260" role="img" aria-label="Price against distance"></svg>
+          <figcaption><b>Plain scatter: price vs. dist.</b> Slope +3.22, r = .18. Looks like distance hardly matters.</figcaption></figure>
+        <figure><svg class="chart" id="av-svg" viewBox="0 0 320 260" role="img" aria-label="Added-variable plot for dist given size"></svg>
+          <figcaption><b>Added-variable plot for dist, given size.</b> Slope −7.00. Clearly, farther means cheaper.</figcaption></figure>
+      </div>
+    </div>
+    <p><b>Why they disagree:</b> bigger houses tend to be farther out (r = .52). Size pushes price up and distance pushes it down, so in the plain scatter the two effects cancel. The added-variable plot removes size's influence from <b>both</b> price and distance first, so only distance's own effect is left.</p>
+  </section>
+
+  <!-- 3 BUILD -->
+  <section class="part" id="build">
+    <div class="eyebrow">3 · Key point 1b</div>
+    <h2>How to build one: two regressions and a plot</h2>
+    <p>To make the added-variable plot for x₁ when x₂ is already in the model:</p>
+    <ol>
+      <li><b>Regress y on x₂</b> (the other predictors). Keep the residuals e(y | x₂).</li>
+      <li><b>Regress x₁ on x₂.</b> Keep the residuals e(x₁ | x₂).</li>
+      <li><b>Plot e(y | x₂) on the vertical axis against e(x₁ | x₂) on the horizontal axis.</b></li>
+    </ol>
+    <p>With more predictors already in the model, regress on all of them in steps 1 and 2. Step through it for distance, given size. Click any dot to follow that house through all three steps.</p>
+    <div class="panel">
+      <div class="step-head">
+        <div class="step-title" id="b-title"></div>
+        <div class="step-count" id="b-count"></div>
+      </div>
+      <p id="b-text" style="margin:.4em 0 .8em"></p>
+      <svg class="chart" id="b-svg" viewBox="0 0 640 340" role="img" aria-label="Added-variable plot construction"></svg>
+      <div class="readout" id="b-read" aria-live="polite"></div>
+      <div class="controls">
+        <button type="button" class="btn ghost" id="b-prev">← Back</button>
+        <button type="button" class="btn" id="b-next">Next step →</button>
+      </div>
+    </div>
+    <div class="callout">
+      <p><b>Remember the axes:</b> y's residuals go <b>up</b> (vertical), the new predictor's residuals go <b>across</b> (horizontal). Both residual sets average zero, so the plot is centered at (0, 0).</p>
+    </div>
+  </section>
+
+  <!-- 4 PROTOTYPES -->
+  <section class="part" id="prototypes">
+    <div class="eyebrow">4 · Key point 1c</div>
+    <h2>Interpretation: the prototype patterns</h2>
+    <p>Match what you see to one of these patterns. The green line goes through the origin with slope equal to the predictor's coefficient in the full model.</p>
+    <div class="protos" id="protos"></div>
+    <p class="hint">Pattern (c) uses a second practice data set: crop yield, with fertilizer (x₁) added to a model that already has rainfall (x₂). The orange dashed curve is a quadratic fit, there to show the bend.</p>
+  </section>
+
+  <!-- 5 STRENGTH -->
+  <section class="part" id="strength">
+    <div class="eyebrow">5 · Key point 1c, continued</div>
+    <h2>Reading strength from the scatter</h2>
+    <p>The same plot also shows <b>how much</b> x<sub>k</sub> reduces the error. Compare the scatter around two lines:</p>
+    <ul>
+      <li>The <b>flat line</b> at 0 is the model without x<sub>k</sub>. The squared vertical distances add up to <b>SSE(others)</b>.</li>
+      <li>The <b>sloped line</b> through the origin is the model with x<sub>k</sub>. The squared vertical distances add up to <b>SSE(with x<sub>k</sub>)</b>.</li>
+    </ul>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Choose which line to measure from" id="s-seg">
+        <button type="button" data-m="h" aria-pressed="true">Around the flat line (without dist)</button>
+        <button type="button" data-m="s" aria-pressed="false">Around the sloped line (with dist)</button>
+      </div>
+      <svg class="chart" id="s-svg" viewBox="0 0 640 330" role="img" aria-label="Deviations around the flat and sloped lines" style="margin-top:10px"></svg>
+      <div class="stats-row" id="s-stats"></div>
+    </div>
+    <p>Switch between the two. The orange segments get much shorter around the sloped line, so adding distance removes a lot of error.</p>
+    <h3>Four facts to memorize</h3>
+    <ol class="facts">
+      <li><span><b>Slope = coefficient.</b> The slope of the least squares line through the origin equals b<sub>k</sub>, the coefficient of x<sub>k</sub> in the model with all the predictors. Here −7.00, the same as dist's coefficient in price ~ size + dist.</span></li>
+      <li><span><b>Scatter around the flat line</b> squares and sums to SSE(others): SSE(size) = 38,230.1.</span></li>
+      <li><span><b>Scatter around the sloped line</b> squares and sums to SSE(all): SSE(size, dist) = 20,694.3. These deviations are exactly the full model's residuals.</span></li>
+      <li><span><b>The difference is the extra sum of squares</b>, and its share is the partial R²: SSR(dist | size) = 17,535.7, and R²<sub>y,dist|size</sub> = 17,535.7 / 38,230.1 = .459.</span></li>
+    </ol>
+    <div class="callout accent">
+      <p><b>Rule of thumb:</b> scatter around the sloped line much smaller than around the flat line means a big partial R², so add the predictor. About the same scatter means a tiny partial R², so the predictor adds little. In the lecture's body fat example, a horizontal band went with a partial R² of only .031 and t = .73.</p>
+    </div>
+  </section>
+
+  <!-- 6 CODE -->
+  <section class="part" id="code">
+    <div class="eyebrow">6 · Code</div>
+    <h2>The code, so you recognize it</h2>
+    <p>The exam doesn't ask you to write code. You should still recognize what each line does.</p>
+<pre class="out"><span style="color:var(--muted)"># added-variable plot for dist, when size is already in the model</span>
+e_y = smf.ols('price ~ size', data=df).fit().resid     <span style="color:var(--muted)"># step 1: e(price | size)</span>
+e_x = smf.ols('dist ~ size', data=df).fit().resid      <span style="color:var(--muted)"># step 2: e(dist | size)</span>
+plt.scatter(e_x, e_y)                                  <span style="color:var(--muted)"># step 3: plot them</span>
+plt.axhline(0, linestyle='--')                          <span style="color:var(--muted)"># the flat line</span>
+b = smf.ols('price ~ size + dist', data=df).fit().params['dist']
+plt.plot(e_x, b * e_x)                                 <span style="color:var(--muted)"># line through origin, slope = b</span></pre>
+    <p><code>statsmodels</code> also has a one-line version that draws the same plot:</p>
+<pre class="out">sm.graphics.plot_partregress('price', 'dist', ['size'], data=df, obs_labels=False)</pre>
+    <p class="hint">The arguments are the response, the predictor being added, and the list of predictors already in the model.</p>
+  </section>
+
+  <!-- 7 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">7 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>Try each problem first, then open the solution under it. Problems 1 and 2 cover purpose and implementation, 3 to 5 cover interpretation, and 6 to 10 cover the numbers behind the plot.</p>
+    <div class="prob-tools">
+      <span class="hint">10 problems</span>
+      <button type="button" class="btn ghost" id="toggle-all">Show all solutions</button>
+    </div>
+
+    <div class="prob" id="p1">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Purpose · explain</span><h4>What does it show that a residual plot doesn't?</h4></div>
+      <p>You could plot the residuals of a model against a new predictor x<sub>k</sub> instead. What does an added-variable plot show that this plot doesn't? Name three things an added-variable plot tells you.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p>A plain residual plot doesn't remove the other predictors' influence from x<sub>k</sub>. If x<sub>k</sub> is correlated with predictors already in the model, the plot can hide or distort its real marginal effect. An added-variable plot regresses <b>both</b> y and x<sub>k</sub> on the other predictors first, so it shows x<sub>k</sub>'s effect <b>given</b> the others.</p>
+        <p>It tells you:</p>
+        <ol>
+          <li><span class="answer">Whether</span> x<sub>k</sub> adds useful information beyond the other predictors.</li>
+          <li><span class="answer">How strongly</span> it reduces the error (the scatter around the line vs. around zero).</li>
+          <li><span class="answer">In what form</span> it should enter (linear or curved), and whether any outliers drive the relationship.</li>
+        </ol>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p2">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Implementation · steps</span><h4>Build the plot for x₃</h4></div>
+      <p>A model already contains x₁ and x₂. You want the added-variable plot for x₃. Which two regressions do you run, and what goes on each axis?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <ol>
+          <li>Regress <b>y on x₁ and x₂</b>. Save the residuals e(y | x₁, x₂).</li>
+          <li>Regress <b>x₃ on x₁ and x₂</b>. Save the residuals e(x₃ | x₁, x₂).</li>
+          <li>Plot <span class="answer">e(y | x₁, x₂) on the vertical axis</span> against <span class="answer">e(x₃ | x₁, x₂) on the horizontal axis</span>.</li>
+        </ol>
+        <p>A common mistake is regressing on x₃ in step 1. Step 1 leaves x₃ <b>out</b>, because the plot asks what x₃ adds.</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p3">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">Interpretation · identify</span><h4>Name the pattern and the action</h4></div>
+      <p>Three added-variable plots from three different studies. For each one, name the prototype and say what to do with the predictor.</p>
+      <div class="minis" id="p3-minis"></div>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <ul>
+          <li><b>A: curvilinear band (prototype c).</b> The points form a U shape: low in the middle and higher at both ends, especially the right. A straight line misses that badly. The predictor helps, but not as a straight line. <span class="answer">Add it with a curvature term</span>, for example x and x².</li>
+          <li><b>B: linear band with a nonzero slope (prototype b).</b> Points cluster tightly around a rising line. <span class="answer">Add it as a linear term.</span> Its coefficient in the full model equals the slope, about 1.8.</li>
+          <li><b>C: horizontal band (prototype a)</b>, plus one outlier on the far right. Without that point there's no trend. <span class="answer">The predictor adds little</span>, but check the outlier's influence first (Lecture 23), because one point like that can tilt the line.</li>
+        </ul>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p4">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">Interpretation · explain</span><h4>A curved band</h4></div>
+      <p>In the crop data, the added-variable plot for fertilizer (given rainfall) shows a rising band. Around the straight line through the origin, the points sit below the line on the left, above it in the middle, and below it again on the right. What does this pattern mean, and what would you do?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p>Below, above, below means the relationship <b>bends</b>: it rises quickly at first and then levels off (diminishing returns). A straight line can't follow that shape.</p>
+        <p><span class="answer">Fertilizer should be added, with a curvature term</span>, such as fertilizer². When that squared term is added to the model with rainfall and fertilizer, its p-value is .0003, which confirms the curve.</p>
+        <p>The opposite pattern (above, below, above) means the curve bends the other way, like the slight upward bend in the lecture's life-insurance example.</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p5">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Interpretation · decide</span><h4>An outlier in the plot</h4></div>
+      <p>The crop plot also has one field far above the others in the upper right. What should you do about it?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><span class="answer">Don't delete it automatically.</span> An outlying point in an added-variable plot can have a strong influence on the estimated effect of the predictor.</p>
+        <ol>
+          <li>Check whether it's a data error.</li>
+          <li>Measure its influence with the Lecture 23 tools: studentized deleted residuals for y outliers and leverage values h<sub>ii</sub> for x outliers.</li>
+          <li>Refit without it and see whether the slope or the conclusion changes much.</li>
+        </ol>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p6">
+      <div class="prob-head"><span class="prob-num">6</span><span class="prob-type">Numbers · calculation</span><h4>Partial R² for distance</h4></div>
+      <p>From the house data: SSE(size) = 38,230.09 and SSE(size, dist) = 20,694.35. Find SSR(dist | size) and the partial R². What should the added-variable plot for dist look like?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <div class="math">
+          SSR(dist | size) = SSE(size) − SSE(size, dist) = 38,230.09 − 20,694.35 = <span class="answer">17,535.74</span><br>
+          R²<sub>y,dist|size</sub> = 17,535.74 / 38,230.09 = <span class="answer">0.459</span>
+        </div>
+        <p>Adding distance removes about 46% of the error that size left behind. The plot should show a <b>clear linear band with a nonzero slope</b> (prototype b), with the points much tighter around the sloped line than around the flat line.</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p7">
+      <div class="prob-head"><span class="prob-num">7</span><span class="prob-type">Numbers · calculation</span><h4>Partial R² for bathrooms</h4></div>
+      <p>SSE(size) = 38,230.09 and SSE(size, baths) = 38,223.07. The output for price ~ size + baths shows baths with coef = −0.91 and P&gt;|t| = 0.935. Find the partial R², predict the shape of the added-variable plot, and say whether to add baths.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <div class="math">
+          SSR(baths | size) = 38,230.09 − 38,223.07 = 7.02<br>
+          R²<sub>y,baths|size</sub> = 7.02 / 38,230.09 = <span class="answer">0.0002</span>
+        </div>
+        <p>Almost nothing. The plot is a <b>horizontal band</b> (prototype a), and the line through the origin has slope −0.91, nearly flat compared with the scatter. The large p-value agrees. <span class="answer">Don't add baths.</span> Size already carries its information, since bigger houses have more bathrooms (r = .84).</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p8">
+      <div class="prob-head"><span class="prob-num">8</span><span class="prob-type">Numbers · read the output</span><h4>Slope from the output</h4></div>
+      <p>Output for price ~ size + age + dist:</p>
+<pre class="out">                 coef    std err          t      P&gt;|t|
+Intercept     28.1100     16.115      1.744      0.090
+size          10.3855      0.654     15.891      0.000
+age           -0.3382      0.216     -1.567      0.126
+dist          -7.0264      1.226     -5.729      0.000</pre>
+      <p>Also: SSE(size, dist) = 20,694.35 and SSE(size, age, dist) = 19,372.58.</p>
+      <ol type="a">
+        <li>What is the slope of the line in the added-variable plot for age (given size and dist)?</li>
+        <li>What is the slope for dist (given size and age)?</li>
+        <li>Find the partial R² for age, and describe its plot.</li>
+      </ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> The slope equals age's coefficient in the full model: <span class="answer">−0.338</span>.</p>
+        <p><b>(b)</b> Same rule: <span class="answer">−7.026</span>. It's slightly different from the −7.00 in Section 5, because there only size was in the model. The slope always matches the model that contains every predictor involved.</p>
+        <p><b>(c)</b> SSR(age | size, dist) = 20,694.35 − 19,372.58 = 1,321.77, so R² = 1,321.77 / 20,694.35 = <span class="answer">0.064</span>. That's a mostly horizontal band with a slight downward tilt: age adds only a little. This matches Lecture 21, where stepwise didn't add age (p = .126 &gt; .10).</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p9">
+      <div class="prob-head"><span class="prob-num">9</span><span class="prob-type">Numbers · calculation</span><h4>Compute the slope by hand</h4></div>
+      <p>Five points from an added-variable plot for x₁ given x₂:</p>
+      <div class="panel" style="margin:10px 0">
+        <table>
+          <thead><tr><th>Case</th><th class="num">e(x₁ | x₂)</th><th class="num">e(y | x₂)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">−2</td><td class="num">−5</td></tr>
+            <tr><td>2</td><td class="num">−1</td><td class="num">−3</td></tr>
+            <tr><td>3</td><td class="num">0</td><td class="num">1</td></tr>
+            <tr><td>4</td><td class="num">1</td><td class="num">2</td></tr>
+            <tr><td>5</td><td class="num">2</td><td class="num">5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The slope of a least squares line through the origin is Σ(e<sub>x</sub>·e<sub>y</sub>) / Σ(e<sub>x</sub>²). Find the slope, SSE(x₂), SSE(x₁, x₂), SSR(x₁ | x₂), and the partial R². What is b₁ in the model with x₁ and x₂?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>Slope:</b></p>
+        <div class="math">
+          Σ e<sub>x</sub>e<sub>y</sub> = (−2)(−5) + (−1)(−3) + (0)(1) + (1)(2) + (2)(5) = 10 + 3 + 0 + 2 + 10 = 25<br>
+          Σ e<sub>x</sub>² = 4 + 1 + 0 + 1 + 4 = 10<br>
+          slope = 25 / 10 = <span class="answer">2.5</span>, so <span class="answer">b₁ = 2.5</span> in the full model.
+        </div>
+        <p><b>SSE(x₂):</b> squared distances to the flat line, which are just e<sub>y</sub>²: 25 + 9 + 1 + 4 + 25 = <span class="answer">64</span>.</p>
+        <p><b>SSE(x₁, x₂):</b> distances to the sloped line, e<sub>y</sub> − 2.5e<sub>x</sub>: 0, −0.5, 1, −0.5, 0. Squared and summed: 0 + 0.25 + 1 + 0.25 + 0 = <span class="answer">1.5</span>.</p>
+        <p><b>SSR(x₁ | x₂)</b> = 64 − 1.5 = <span class="answer">62.5</span>, and <b>partial R²</b> = 62.5 / 64 = <span class="answer">0.977</span>. A strong linear band (prototype b): add x₁.</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p10">
+      <div class="prob-head"><span class="prob-num">10</span><span class="prob-type">Purpose · explain</span><h4>Why did the plain scatter mislead?</h4></div>
+      <p>For the house data, the plain scatter of price vs. dist has slope +3.22 (r = .18). The added-variable plot for dist given size has slope −7.00. Explain the difference in your own words.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p>Size and distance are correlated (r = .52): bigger houses tend to be farther out. In the plain scatter, far houses are also big houses, so size's positive effect on price gets mixed in and cancels distance's negative effect.</p>
+        <p>The added-variable plot first removes size from both price and distance, so it compares houses <b>of the same size</b>. Then <span class="answer">each extra mile lowers price by about $7,000</span>. The plain scatter answers "does distance matter alone?" The added-variable plot answers "does distance matter <b>given</b> size?" Only the second question tells you whether to add it to the model.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 8 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">8 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 7</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 9 SHEET -->
+  <section class="part" id="sheet">
+    <div class="eyebrow">9 · Exam sheet</div>
+    <h2>Lecture 22 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Purpose</h4><p>Shows the marginal effect of x<sub>k</sub> given the other predictors: whether it helps, how strongly, in what form, and any outliers driving it.</p></div>
+      <div class="card"><h4>How to build it</h4><p>1. Regress y on the others → e(y | others). 2. Regress x<sub>k</sub> on the others → e(x<sub>k</sub> | others). 3. Plot e(y | others) (vertical) vs. e(x<sub>k</sub> | others) (horizontal).</p></div>
+      <div class="card"><h4>Prototype (a)</h4><p>Horizontal band: x<sub>k</sub> adds nothing useful. Don't add it.</p></div>
+      <div class="card"><h4>Prototype (b)</h4><p>Linear band with a nonzero slope: add x<sub>k</sub> as a linear term.</p></div>
+      <div class="card"><h4>Prototype (c)</h4><p>Curved band: add x<sub>k</sub> with a curvature term. The curve's shape suggests the form.</p></div>
+      <div class="card"><h4>The line</h4><p>Least squares line through the origin. Slope = b<sub>k</sub> in the full model = Σe<sub>x</sub>e<sub>y</sub> / Σe<sub>x</sub>².</p></div>
+      <div class="card"><h4>The scatter</h4><p>Around the flat line: SSE(others). Around the sloped line: SSE(all). Difference: SSR(x<sub>k</sub> | others). Ratio: partial R².</p></div>
+      <div class="card"><h4>Outliers</h4><p>An isolated point can drive the slope. Check its influence (Lecture 23) before deciding.</p></div>
+      <div class="card"><h4>Code</h4><p>Two <code>smf.ols(...).fit().resid</code> calls and a scatter, or <code>sm.graphics.plot_partregress</code>.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const HOUSE = {"size": [12.1, 31.2, 17.3, 26.3, 22.7, 29.3, 31.4, 31.8, 23.5, 33.2, 32.0, 26.9, 28.7, 15.9, 31.1, 34.0, 32.0, 14.6, 20.5, 32.4, 14.0, 18.9, 26.8, 25.8, 18.3, 27.9, 12.2, 30.8, 24.8, 12.4, 26.4, 20.7, 25.1, 22.4, 18.4, 20.6, 23.8, 15.6, 22.8, 32.7], "price": [123.8, 355.8, 169.0, 235.1, 187.1, 233.7, 301.2, 252.0, 170.6, 288.5, 288.9, 235.3, 237.5, 155.2, 333.0, 327.5, 249.9, 126.0, 235.9, 270.2, 172.8, 169.5, 191.9, 252.5, 170.7, 238.8, 138.0, 304.9, 264.6, 58.9, 255.6, 164.8, 287.7, 232.3, 194.7, 226.7, 235.9, 181.0, 233.3, 320.5], "dist": [3.4, 1.8, 2.5, 7.7, 4.3, 10.7, 5.9, 11.4, 8.8, 10.7, 6.4, 13.3, 6.9, 5.1, 5.2, 7.2, 10.3, 1.0, 6.4, 15.1, 1.0, 3.3, 10.0, 5.5, 7.0, 8.0, 1.0, 1.0, 5.5, 5.2, 4.0, 9.2, 1.0, 7.7, 3.4, 4.5, 4.7, 1.0, 5.3, 5.2], "ePS": [-0.069, 69.246, 0.839, -9.718, -27.055, -36.671, 12.942, -39.665, -50.369, -15.089, -4.468, -14.629, -27.76, -1.036, 47.297, 17.097, -43.468, -19.163, 40.483, -26.575, 32.747, -12.289, -57.177, 11.94, -5.978, -19.646, 13.279, 21.753, 32.558, -67.525, 9.93, -32.32, 53.103, 20.7, 17.17, 30.432, 12.375, 27.319, 18.293, 21.169], "eDS": [0.801, -6.081, -1.537, 1.174, -1.23, 3.345, -2.036, 3.353, 3.049, 2.266, -1.702, 6.608, -0.289, 1.451, -2.653, -1.455, 2.198, -2.29, 1.478, 6.887, -2.124, -1.179, 3.336, -0.887, 2.687, 1.032, -1.626, -6.77, -0.611, 2.518, -2.553, 4.223, -5.194, 2.253, -0.941, -0.449, -1.134, -2.567, -0.258, -3.096], "eBS": [0.095, -0.952, 0.538, -0.427, -1.041, 0.251, 0.026, -0.016, 0.873, -0.167, -0.038, 0.509, 0.316, -0.312, 0.059, -0.252, -0.038, -1.173, 0.195, -0.081, -0.109, -0.634, -0.481, 0.627, 0.431, 0.402, 0.084, 0.091, -0.266, 0.063, -0.438, 0.173, 0.702, -0.009, 0.42, 0.184, 0.841, -0.28, -0.052, -0.113], "ePSD": [5.541, 26.676, -9.918, -1.497, -35.666, -13.255, -1.311, -16.189, -29.026, 0.776, -16.383, 31.635, -29.786, 9.119, 28.724, 6.91, -28.08, -35.195, 50.833, 21.642, 17.878, -20.543, -33.822, 5.729, 12.831, -12.422, 1.894, -25.643, 28.282, -49.894, -7.945, -2.756, 16.743, 36.472, 10.584, 27.286, 4.435, 9.352, 16.489, -0.501], "eASD": [-4.375, -22.651, 20.603, -28.19, 13.827, -15.359, -14.3, 10.198, 7.33, 26.427, 27.859, 2.355, -16.768, 23.519, 16.587, -19.678, 6.155, -31.054, -30.457, -11.401, -15.175, 17.986, 0.085, -17.458, -7.854, 0.155, 4.463, 5.208, -6.659, 9.822, 23.549, 19.796, 8.06, 4.025, 10.893, -23.581, -15.921, 19.147, -15.077, 17.909], "fPS": [20.8071, 8.5175], "fDS": [-0.7477, 0.2765], "av": {"dist": {"slope": -7.000717, "sse_reduced": 38230.089776, "sse_full": 20694.347574, "ssr_extra": 17535.742202, "pR2": 0.45869, "coef_full": -7.000717, "p_full": 2e-06, "t_full": -5.599343}, "baths": {"slope": -0.910365, "sse_reduced": 38230.089776, "sse_full": 38223.069744, "ssr_extra": 7.020032, "pR2": 0.000184, "coef_full": -0.910365, "p_full": 0.934746, "t_full": -0.082434}, "age": {"slope": -0.338204, "sse_reduced": 20694.347574, "sse_full": 19372.583926, "ssr_extra": 1321.763648, "pR2": 0.063871, "coef_full": -0.338204, "p_full": 0.125809, "t_full": -1.567236}}};
+const CROP = {"rain": [52.2, 52.3, 40.6, 31.4, 22.2, 35.3, 36.3, 21.8, 22.0, 60.0, 46.1, 29.4, 37.4, 59.0, 55.9, 53.8, 35.7, 39.7, 47.1, 22.4, 42.2, 30.9, 55.2, 22.6, 47.2, 54.8, 29.1, 55.8, 54.9, 20.7], "fert": [18.3, 8.5, 13.2, 10.4, 5.3, 9.6, 16.6, 6.8, 4.5, 19.8, 13.5, 15.1, 8.8, 14.3, 20.4, 15.9, 12.2, 9.3, 7.6, 15.6, 7.6, 16.0, 14.2, 15.8, 13.0, 22.1, 11.6, 12.5, 19.4, 11.6], "y": [89.8, 77.6, 78.6, 70.9, 55.2, 70.2, 81.1, 57.3, 50.7, 90.4, 82.4, 77.3, 70.1, 87.6, 100.7, 85.7, 73.9, 69.6, 73.1, 73.3, 67.1, 75.8, 88.4, 72.1, 80.1, 88.0, 69.9, 85.1, 89.0, 67.6], "eY": [4.86, -7.411, 1.885, 0.709, -8.467, -2.756, 7.435, -6.084, -12.826, -0.071, 1.786, 8.527, -4.345, -2.162, 13.137, -0.374, 0.66, -6.476, -8.224, 9.491, -10.749, 5.964, 1.333, 8.149, -1.294, 1.216, 1.34, -2.393, 2.146, 4.996], "eF": [3.28, -6.538, 0.194, -1.009, -4.512, -2.486, 4.34, -2.943, -5.277, 3.426, -0.461, 4.038, -3.651, -1.901, 4.737, 0.602, 0.044, -3.55, -6.535, 5.753, -5.684, 4.677, -1.341, 5.918, -1.152, 6.628, 0.59, -3.145, 3.911, 2.048], "slope": 1.407, "sseRed": 1150.45, "sseFull": 242.13, "pR2": 0.7895, "outlier": 14, "r": 0.496, "quadP": 0.00028360850910406763};
+
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const sgn = (v, d) => (v >= 0 ? '+' : '−') + fmt(Math.abs(v), d);
+
+  function ticks(lo, hi){ const span = hi - lo, raw = span / 5, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= 6); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+  /* generic scatter: returns {px, py} */
+  function scatter(svg, o){
+    svg.innerHTML = '';
+    const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+    const L = o.L || 52, R = W - 14, T = 14, B = H - (o.xlab ? 40 : 24);
+    const pad = (a) => { const lo = Math.min(...a), hi = Math.max(...a), p = (hi - lo) * 0.08 || 1; return [lo - p, hi + p]; };
+    let [x0, x1] = o.xr || pad(o.xs), [y0, y1] = o.yr || pad(o.ys);
+    const px = x => L + (x - x0) / (x1 - x0) * (R - L), py = y => B - (y - y0) / (y1 - y0) * (B - T);
+    const small = W < 400;
+    ticks(y0, y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); if (!o.noTicks) svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+    if (!o.noTicks) ticks(x0, x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+    svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+    if (o.zero){
+      if (y0 < 0 && y1 > 0) svgEl('line', {x1: L, y1: py(0), x2: R, y2: py(0), class: 'zero'}, svg);
+      if (x0 < 0 && x1 > 0) svgEl('line', {x1: px(0), y1: T, x2: px(0), y2: B, class: 'zero'}, svg);
+    }
+    if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 6, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+    if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+    const lineY = x => (o.line.b0 || 0) + o.line.b1 * x;
+    if (o.devs){
+      o.xs.forEach((x, i) => {
+        const yy = o.devs === 'h' ? 0 : o.devs === 'line' ? lineY(x) : null;
+        svgEl('line', {x1: px(x), y1: py(o.ys[i]), x2: px(x), y2: py(yy), class: 'dev' + (i === o.sel ? ' sel' : '')}, svg);
+      });
+    }
+    if (o.curve){
+      const pts = []; for (let k = 0; k <= 60; k++){ const x = x0 + (x1 - x0) * k / 60, y = o.curve(x); if (y >= y0 && y <= y1) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); }
+      svgEl('path', {d: pts.join(' '), class: 'curve'}, svg);
+    }
+    if (o.line){
+      const xa = x0, xb = x1;
+      const clip = x => Math.max(x0, Math.min(x1, x));
+      let ya = lineY(xa), yb = lineY(xb), xa2 = xa, xb2 = xb;
+      if (o.line.b1 !== 0){ if (ya < y0 || ya > y1) { xa2 = clip(((ya < y0 ? y0 : y1) - (o.line.b0 || 0)) / o.line.b1); } if (yb < y0 || yb > y1) { xb2 = clip(((yb < y0 ? y0 : y1) - (o.line.b0 || 0)) / o.line.b1); } }
+      svgEl('line', {x1: px(xa2), y1: py(lineY(xa2)), x2: px(xb2), y2: py(lineY(xb2)), class: 'fit' + (o.line.origin ? ' origin' : '')}, svg);
+    }
+    o.xs.forEach((x, i) => {
+      const c = svgEl('circle', {cx: px(x), cy: py(o.ys[i]), r: small ? 3.8 : 5, class: 'pt' + (i === o.sel ? ' sel' : '') + (i === o.out ? ' out' : ''), tabindex: o.onPick ? '0' : '-1'}, svg);
+      if (o.onPick){ c.addEventListener('click', () => o.onPick(i)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.onPick(i); } }); }
+    });
+    if (o.ring !== undefined) svgEl('circle', {cx: px(o.xs[o.ring]), cy: py(o.ys[o.ring]), r: small ? 9 : 11, class: 'ring'}, svg);
+    return {px, py};
+  }
+  function quadFit(xs, ys){
+    const n = xs.length, S = (f) => xs.reduce((s, x, i) => s + f(x, ys[i]), 0);
+    const A = [[n, S(x => x), S(x => x * x)], [S(x => x), S(x => x * x), S(x => x ** 3)], [S(x => x * x), S(x => x ** 3), S(x => x ** 4)]];
+    const b = [S((x, y) => y), S((x, y) => x * y), S((x, y) => x * x * y)];
+    const M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < 3; c++){ for (let r = 0; r < 3; r++){ if (r === c) continue; const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; } }
+    const co = M.map((r, i) => r[3] / r[i]);
+    return x => co[0] + co[1] * x + co[2] * x * x;
+  }
+
+  const H = HOUSE, AVd = H.av.dist;
+
+  /* ---------- 2. raw vs AV ---------- */
+  (function(){
+    const n = H.dist.length, mx = H.dist.reduce((a, b) => a + b) / n, my = H.price.reduce((a, b) => a + b) / n;
+    const b1 = H.dist.reduce((s, x, i) => s + (x - mx) * (H.price[i] - my), 0) / H.dist.reduce((s, x) => s + (x - mx) ** 2, 0);
+    scatter(document.getElementById('raw-svg'), {xs: H.dist, ys: H.price, xlab: 'dist (miles)', ylab: 'price', line: {b0: my - b1 * mx, b1}, L: 46});
+    scatter(document.getElementById('av-svg'), {xs: H.eDS, ys: H.ePS, xlab: 'e(dist | size)', ylab: 'e(price | size)', zero: true, line: {b0: 0, b1: AVd.slope, origin: true}, L: 46});
+  })();
+
+  /* ---------- 3. builder ---------- */
+  (function(){
+    let step = 0, sel = H.eDS.indexOf(Math.max(...H.eDS));
+    const svg = document.getElementById('b-svg'), read = document.getElementById('b-read');
+    const STEPS = [
+      {t: 'Step 1: regress price on size', d: 'The line is price = 20.81 + 8.52·size. Each orange segment is a residual e(price | size): how much more or less a house sold for than its size predicts.'},
+      {t: 'Step 2: regress dist on size', d: 'The line is dist = −0.75 + 0.277·size. Each residual e(dist | size) is how much farther out (or closer in) a house is than typical for its size.'},
+      {t: 'Step 3: plot the residuals against each other', d: 'Each dot is one house: its distance residual across, its price residual up. The green line goes through the origin with slope −7.00, the coefficient of dist in price ~ size + dist.'}
+    ];
+    function draw(){
+      const s = STEPS[step];
+      document.getElementById('b-title').textContent = s.t;
+      document.getElementById('b-count').textContent = `${step + 1} / 3`;
+      document.getElementById('b-text').textContent = s.d;
+      const pick = i => { sel = i; draw(); };
+      const i = sel;
+      if (step === 0){
+        scatter(svg, {xs: H.size, ys: H.price, xlab: 'size (100s of sq ft)', ylab: 'price ($1,000s)', line: {b0: H.fPS[0], b1: H.fPS[1]}, devs: 'line', sel: i, onPick: pick});
+        const pred = H.fPS[0] + H.fPS[1] * H.size[i];
+        read.innerHTML = `<b>Selected house:</b> size ${H.size[i]}, price ${fmt(H.price[i], 1)}. Size predicts ${fmt(pred, 1)}, so <b>e(price | size) = ${sgn(H.ePS[i], 1)}</b>.`;
+      } else if (step === 1){
+        scatter(svg, {xs: H.size, ys: H.dist, xlab: 'size (100s of sq ft)', ylab: 'dist (miles)', line: {b0: H.fDS[0], b1: H.fDS[1]}, devs: 'line', sel: i, onPick: pick});
+        const pred = H.fDS[0] + H.fDS[1] * H.size[i];
+        read.innerHTML = `<b>Selected house:</b> size ${H.size[i]}, dist ${H.dist[i]} miles. Size predicts ${fmt(pred, 1)} miles, so <b>e(dist | size) = ${sgn(H.eDS[i], 2)}</b>.`;
+      } else {
+        scatter(svg, {xs: H.eDS, ys: H.ePS, xlab: 'e(dist | size)', ylab: 'e(price | size)', zero: true, line: {b0: 0, b1: AVd.slope, origin: true}, sel: i, onPick: pick});
+        read.innerHTML = `<b>Selected house</b> sits at (${sgn(H.eDS[i], 2)}, ${sgn(H.ePS[i], 1)}): ${H.eDS[i] > 0 ? 'farther out' : 'closer in'} than typical for its size, and it sold for ${H.ePS[i] < 0 ? 'less' : 'more'} than its size predicts.`;
+      }
+      document.getElementById('b-prev').disabled = step === 0;
+      document.getElementById('b-next').disabled = step === 2;
+    }
+    document.getElementById('b-prev').addEventListener('click', () => { if (step > 0) { step--; draw(); } });
+    document.getElementById('b-next').addEventListener('click', () => { if (step < 2) { step++; draw(); } });
+    draw();
+  })();
+
+  /* ---------- 4. prototypes ---------- */
+  (function(){
+    const C = CROP, qf = quadFit(C.eF, C.eY);
+    const P = [
+      {tag: '(a)', t: 'Horizontal band', ex: 'baths, given size', see: 'Points scattered evenly above and below zero. The line through the origin is nearly flat.', means: 'Baths adds no useful information once size is in. Partial R² = .0002.', act: 'Don\'t add it.',
+       draw: s => scatter(s, {xs: H.eBS, ys: H.ePS, zero: true, line: {b0: 0, b1: H.av.baths.slope, origin: true}, xlab: 'e(baths | size)', ylab: 'e(price | size)', L: 44})},
+      {tag: '(b)', t: 'Linear band with a slope', ex: 'dist, given size', see: 'Points follow a straight tilted band.', means: 'Dist adds information in a straight-line form. Partial R² = .459.', act: 'Add it as a linear term.',
+       draw: s => scatter(s, {xs: H.eDS, ys: H.ePS, zero: true, line: {b0: 0, b1: AVd.slope, origin: true}, xlab: 'e(dist | size)', ylab: 'e(price | size)', L: 44})},
+      {tag: '(c)', t: 'Curved band', ex: 'fertilizer, given rainfall', see: 'The band rises but bends: steep at first, then flattening out.', means: 'Fertilizer helps (partial R² = .79), but the effect isn\'t a straight line.', act: 'Add it with a curvature term, such as fertilizer².',
+       draw: s => scatter(s, {xs: C.eF, ys: C.eY, zero: true, line: {b0: 0, b1: C.slope, origin: true}, curve: qf, xlab: 'e(fert | rain)', ylab: 'e(yield | rain)', L: 44})},
+      {tag: '+', t: 'An outlier', ex: 'same crop plot', see: 'One field (red) sits far above the band in the upper right.', means: 'A single point like this can pull the line and exaggerate or hide the effect.', act: 'Check its influence (Lecture 23) before deciding.',
+       draw: s => scatter(s, {xs: C.eF, ys: C.eY, zero: true, line: {b0: 0, b1: C.slope, origin: true}, out: C.outlier, ring: C.outlier, xlab: 'e(fert | rain)', ylab: 'e(yield | rain)', L: 44})}
+    ];
+    const box = document.getElementById('protos');
+    P.forEach(p => {
+      const d = document.createElement('div'); d.className = 'proto';
+      d.innerHTML = `<div class="proto-head"><span class="proto-tag">${p.tag}</span><h4>${p.t}</h4></div><span class="hint" style="margin:0">Example: ${p.ex}</span>`;
+      const s = svgEl('svg', {viewBox: '0 0 340 230', class: 'chart', role: 'img', 'aria-label': p.t}); d.appendChild(s);
+      d.insertAdjacentHTML('beforeend', `<dl><dt>You see</dt><dd>${p.see}</dd><dt>It means</dt><dd>${p.means}</dd><dt>Do this</dt><dd><b>${p.act}</b></dd></dl>`);
+      box.appendChild(d); p.draw(s);
+    });
+  })();
+
+  /* ---------- 5. strength ---------- */
+  (function(){
+    const svg = document.getElementById('s-svg'), stats = document.getElementById('s-stats');
+    let mode = 'h';
+    function draw(){
+      scatter(svg, {xs: H.eDS, ys: H.ePS, xlab: 'e(dist | size)', ylab: 'e(price | size)', zero: true, line: mode === 's' ? {b0: 0, b1: AVd.slope, origin: true} : {b0: 0, b1: 0}, devs: mode === 'h' ? 'h' : 'line'});
+      stats.innerHTML =
+        `<div class="stat${mode === 'h' ? ' hi' : ''}"><div class="l">Around flat line = SSE(size)</div><div class="v">${fmt(AVd.sse_reduced, 1)}</div></div>
+         <div class="stat${mode === 's' ? ' hi' : ''}"><div class="l">Around sloped line = SSE(size, dist)</div><div class="v">${fmt(AVd.sse_full, 1)}</div></div>
+         <div class="stat"><div class="l">Difference = SSR(dist | size)</div><div class="v">${fmt(AVd.ssr_extra, 1)}</div></div>
+         <div class="stat"><div class="l">Partial R²</div><div class="v">${AVd.pR2.toFixed(3)}</div></div>`;
+    }
+    document.querySelectorAll('#s-seg button').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.m;
+      document.querySelectorAll('#s-seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    }));
+    draw();
+  })();
+
+  /* ---------- 7. problem 3 mini plots ---------- */
+  (function(){
+    function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function normal(r){ return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
+    const center = a => { const m = a.reduce((s, v) => s + v, 0) / a.length; return a.map(v => v - m); };
+    const r = rng(22), xsA = [], xsB = [], xsC = [];
+    for (let i = 0; i < 26; i++){ xsA.push(-5 + 10 * r()); xsB.push(-5 + 10 * r()); xsC.push(-5 + 10 * r()); }
+    const yA = center(xsA.map(x => 0.32 * x * x + 0.9 * x + 0.8 * normal(r)));
+    const yB = center(xsB.map(x => 1.8 * x + 1.4 * normal(r)));
+    xsC.push(4.8); const yCraw = xsC.map((x, i) => i === xsC.length - 1 ? 9.5 : 1.4 * normal(r)); const yC = center(yCraw);
+    const fitO = (xs, ys) => xs.reduce((s, x, i) => s + x * ys[i], 0) / xs.reduce((s, x) => s + x * x, 0);
+    const box = document.getElementById('p3-minis');
+    [['A', xsA, yA], ['B', xsB, yB], ['C', xsC, yC]].forEach(([lab, xs, ys]) => {
+      const f = document.createElement('figure');
+      const s = svgEl('svg', {viewBox: '0 0 260 200', class: 'chart', role: 'img', 'aria-label': 'Plot ' + lab}); f.appendChild(s);
+      f.insertAdjacentHTML('beforeend', `<figcaption>Plot ${lab}</figcaption>`);
+      box.appendChild(f);
+      scatter(s, {xs, ys, zero: true, line: {b0: 0, b1: fitO(xs, ys), origin: true}, noTicks: true, L: 14});
+    });
+  })();
+
+  /* ---------- toggle solutions ---------- */
+  (function(){
+    const btn = document.getElementById('toggle-all');
+    btn.addEventListener('click', () => {
+      const all = [...document.querySelectorAll('details.sol')];
+      const open = !all.every(d => d.open);
+      all.forEach(d => d.open = open);
+      btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+    });
+  })();
+
+  /* ---------- 8. quiz ---------- */
+  const QUIZ = [
+    {q: 'In the added-variable plot for x₁ (x₂ already in the model), what goes on the vertical axis?', o: ['e(y | x₂)', 'e(x₁ | x₂)', 'y', 'x₁'], a: 0,
+     e: 'The vertical axis holds the residuals of y after regressing y on the other predictors, x₂ here.'},
+    {q: 'And what goes on the horizontal axis?', o: ['e(y | x₂)', 'e(x₁ | x₂)', 'y', 'x₁'], a: 1,
+     e: 'The horizontal axis holds the residuals of x₁ after regressing x₁ on the other predictors: the part of x₁ that x₂ can\'t predict.'},
+    {q: 'The plot shows a horizontal band. What does x₁ add?', o: ['Very little', 'A curve', 'A strong slope', 'An outlier'], a: 0,
+     e: 'A horizontal band (prototype a) means x₁ carries no useful information beyond the predictors already in the model.'},
+    {q: 'The slope of the least squares line through the origin equals...', o: ['b₁ in the full model', 'The correlation r', 'The model\'s R²', 'SSE(x₂)'], a: 0,
+     e: 'The slope equals the coefficient of x₁ in the model that contains x₁ and the other predictors.'},
+    {q: 'Squared distances to the flat line at zero add up to...', o: ['SSE(x₂)', 'SSE(x₁, x₂)', 'SSTO', 'SSR(x₁)'], a: 0,
+     e: 'The vertical values are e(y | x₂), so their squared sum is the SSE of the model with x₂ only.'},
+    {q: 'The plot shows a curved band. What should you do with x₁?', o: ['Add a curve term', 'Drop x₁', 'Drop x₂', 'No change'], a: 0,
+     e: 'A curved band (prototype c) means x₁ helps but not linearly, so add it with a curvature term such as x₁².'},
+    {q: 'SSE(x₂) = 200 and SSE(x₁, x₂) = 50. What is the partial R² for x₁?', o: ['.25', '.50', '.75', '.80'], a: 2,
+     e: 'SSR(x₁ | x₂) = 200 − 50 = 150, and 150 / 200 = .75.'}
+  ];
+  (function(){
+    const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+    let score = 0, answered = 0;
+    const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+    function render(){
+      score = 0; answered = 0; upd();
+      box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+      box.querySelectorAll('.qcard').forEach(card => {
+        const q = QUIZ[+card.dataset.q];
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const ok = +b.dataset.o === q.a;
+          card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          const fb = card.querySelector('.fb');
+          fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+          fb.hidden = false; answered++; if (ok) score++; upd();
+        }));
+      });
+    }
+    document.getElementById('quiz-reset').addEventListener('click', render);
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
