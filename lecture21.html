@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 21: Model Selection and Validation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key points</a>
+    <a href="#refresher">1 · Refresher</a>
+    <a href="#why">2 · Why automate</a>
+    <a href="#bestsubsets">3 · Best subsets</a>
+    <a href="#stepwise">4 · Stepwise</a>
+    <a href="#compare">5 · Pros and cons</a>
+    <a href="#validation">6 · Validation</a>
+    <a href="#output">7 · Reading output</a>
+    <a href="#practice">8 · Practice</a>
+    <a href="#quiz">9 · Quiz</a>
+    <a href="#sheet">10 · Exam sheet</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 21</div>
+    <h1>Automatic model selection and validation</h1>
+    <p class="lede">How to search through many possible models without checking each one by hand, and how to test whether the model you picked will work on new data.</p>
+    <p style="margin-top:18px"><b>What you need to know for the exam.</b> Each item links to its section.</p>
+    <ul class="keypoints">
+      <li><a href="#bestsubsets"><span class="kp-num">1</span><span>Best subsets: automatically find the best models at each size for each criterion, and read the code's output</span><span class="kp-go">Section 3</span></a></li>
+      <li><a href="#stepwise"><span class="kp-num">2</span><span>Stepwise regression: how it builds one "best" model, and how to read its output</span><span class="kp-go">Section 4</span></a></li>
+      <li><a href="#compare"><span class="kp-num">3</span><span>Advantages and disadvantages of the two methods</span><span class="kp-go">Section 5</span></a></li>
+      <li><a href="#validation"><span class="kp-num">4</span><span>Model validation: training and validation data, and the two validation methods</span><span class="kp-go">Section 6</span></a></li>
+    </ul>
+  </header>
+
+  <!-- 1 REFRESHER -->
+  <section class="part" id="refresher">
+    <div class="eyebrow">1 · Refresher</div>
+    <h2>What you need from Lecture 20</h2>
+    <p>Everything in this lecture uses a few ideas from before. Here they are in one place.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Term</th><th>Plain meaning</th></tr></thead>
+        <tbody>
+          <tr><td><b>n</b></td><td>Number of observations (rows of data).</td></tr>
+          <tr><td><b>p</b></td><td>Number of parameters: predictors + 1 for the intercept.</td></tr>
+          <tr><td><b>SSE</b></td><td>Sum of the squared misses. Smaller means a closer fit to this data.</td></tr>
+          <tr><td><b>MSE = SSE / (n − p)</b></td><td>Average squared miss, adjusted for the number of parameters.</td></tr>
+          <tr><td><b>MSE<sub>full</sub></b></td><td>MSE of the model with every candidate predictor. Used as the noise yardstick in C<sub>p</sub>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The six criteria all score a model as <b>fit + a penalty for size</b>. You only need to remember the direction of each one:</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Criterion</th><th>Better when</th><th>Remember</th></tr></thead>
+        <tbody>
+          <tr><td><b>R²</b></td><td><span class="pill hi">higher</span></td><td>Never goes down when you add a predictor, so it always favors the biggest model.</td></tr>
+          <tr><td><b>Adjusted R²</b></td><td><span class="pill hi">higher</span></td><td>Charges for each parameter.</td></tr>
+          <tr><td><b>C<sub>p</sub></b></td><td><span class="pill lo">lower, near p</span></td><td>C<sub>p</sub> close to p means little bias.</td></tr>
+          <tr><td><b>AIC</b></td><td><span class="pill lo">lower</span></td><td>Penalty of 2 per parameter.</td></tr>
+          <tr><td><b>SBC (BIC)</b></td><td><span class="pill lo">lower</span></td><td>Penalty of ln n per parameter, so it picks smaller models.</td></tr>
+          <tr><td><b>PRESS</b></td><td><span class="pill lo">lower</span></td><td>Squared misses when each point is predicted without itself.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>One new piece: p-values for each predictor</h3>
+    <p>Regression output gives each predictor a p-value. It answers one question: <b>if this predictor were useless, how likely is a result like this?</b></p>
+    <ul>
+      <li><b>Small p-value</b> (like 0.001): the predictor very likely helps.</li>
+      <li><b>Large p-value</b> (like 0.40): no evidence it helps.</li>
+      <li>You compare the p-value to a <b>cutoff</b>, such as 0.10. Below the cutoff means "helps."</li>
+    </ul>
+    <div class="callout accent">
+      <p><b>Important:</b> a p-value depends on which other predictors are already in the model. The same predictor can look important alone and useless next to another predictor. Stepwise regression is built on this.</p>
+    </div>
+  </section>
+
+  <!-- 2 WHY -->
+  <section class="part" id="why">
+    <div class="eyebrow">2 · Why automate</div>
+    <h2>The number of possible models explodes</h2>
+    <p>Each candidate predictor is either in the model or out. With k candidate predictors there are <span class="math">2<sup>k</sup></span> possible models (including the one with no predictors). Drag the slider.</p>
+    <div class="panel">
+      <div class="count-row">
+        <label for="kslider">Candidate predictors: <b id="kval">4</b></label>
+        <input type="range" id="kslider" min="1" max="10" value="4">
+        <span class="count-big" id="kcount">2⁴ = 16 models</span>
+      </div>
+      <div class="dots" id="kdots" aria-hidden="true"></div>
+      <p class="hint" id="knote" style="margin-bottom:0"></p>
+    </div>
+    <p>With 4 predictors you can check every model. The lecture's surgical-unit example has 8 predictors, so 256 models. With 40 predictors there are over a trillion. That's why the lecture covers two automatic search methods.</p>
+  </section>
+
+  <!-- 3 BEST SUBSETS -->
+  <section class="part" id="bestsubsets">
+    <div class="eyebrow">3 · Key point 1</div>
+    <h2>Best subsets: score every model, keep the best few</h2>
+    <p><b>How it works:</b></p>
+    <ol>
+      <li>Fit every possible model.</li>
+      <li>Score each one with the criteria (R²<sub>a</sub>, C<sub>p</sub>, AIC, SBC, and so on).</li>
+      <li>For each model size, keep the best one or two models.</li>
+    </ol>
+    <p class="big-idea">The goal isn't one winner. It's a short list of good models to study further.</p>
+
+    <h3 id="data">The example data for this page</h3>
+    <p>A practice data set of 40 house sales (made up for this page, built to behave like real housing data). We want to predict price.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Variable</th><th>Meaning</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>price</code></td><td>Sale price, in $1,000s</td><td>y (response)</td></tr>
+          <tr><td><code>size</code></td><td>Living area, in 100s of square feet</td><td>x₁</td></tr>
+          <tr><td><code>age</code></td><td>Age of the house, in years</td><td>x₂</td></tr>
+          <tr><td><code>dist</code></td><td>Distance to downtown, in miles</td><td>x₃</td></tr>
+          <tr><td><code>baths</code></td><td>Number of bathrooms</td><td>x₄</td></tr>
+        </tbody>
+      </table>
+      <div class="out-label">First 5 rows</div>
+<pre class="out">   price  size   age  dist  baths
+0  123.8  12.1  30.0   3.4    2.0
+1  355.8  31.2   8.0   1.8    3.0
+2  169.0  17.3  54.0   2.5    3.0
+3  235.1  26.3   3.0   7.7    3.0
+4  187.1  22.7  46.0   4.3    2.0</pre>
+      <p class="hint" style="margin-bottom:0">Two facts that matter later: bigger houses have more bathrooms (correlation r = .84), and bigger houses tend to be farther from downtown (r = .52).</p>
+    </div>
+
+    <h3>Every model, every criterion</h3>
+    <p>4 predictors give 2⁴ = 16 models. Each dot below is one model, placed by how many predictors it has. The blue line connects the best model at each size, and the green ring marks the overall winner. Pick a criterion, and hover over a dot to see which model it is.</p>
+    <div class="panel">
+      <div class="chips" id="bs-chips" role="group" aria-label="Pick a criterion"></div>
+      <div class="crit-note" id="bs-note"></div>
+      <svg class="chart" id="bs-svg" viewBox="0 0 640 330" role="img" aria-label="Criterion value for all 16 models by number of predictors"></svg>
+      <div class="readout" id="bs-read" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <table id="bs-table" aria-label="All 16 models"></table>
+    </div>
+    <div class="callout">
+      <p><b>The criteria disagree, and that's normal.</b> Adjusted R² picks all four predictors, C<sub>p</sub>, AIC, and PRESS pick Size + Age + Dist, and SBC picks the smaller Size + Dist. So the short list is: <b>Size + Dist</b>, <b>Size + Age + Dist</b>, and <b>all four</b>. Section 6 uses new data to choose among them.</p>
+    </div>
+
+    <h3>The code, and what it prints</h3>
+    <p>The exam doesn't ask you to write code, but you should recognize what it does and read its output. Here is the core loop, simplified:</p>
+<pre class="out"><span style="color:var(--muted)"># try every combination of predictors, k = 0, 1, ..., 4</span>
+for k in range(0, 5):
+    for combo in itertools.combinations(['size','age','dist','baths'], k):
+        X = sm.add_constant(df[list(combo)])      <span style="color:var(--muted)"># columns of X: 1s + chosen predictors</span>
+        results = sm.OLS(df['price'], X).fit()    <span style="color:var(--muted)"># fit this model</span>
+        p   = k + 1                               <span style="color:var(--muted)"># parameters = predictors + intercept</span>
+        Cp  = results.ssr / MSE_full - (n - 2*p)  <span style="color:var(--muted)"># results.ssr is SSE</span>
+        <span style="color:var(--muted)"># also store results.rsquared, results.rsquared_adj, results.aic, results.bic</span></pre>
+    <p>Then it sorts the results and keeps the best two per size. For AIC (smaller is better) the output looks like this:</p>
+<pre class="out"> num_features     AIC                 features
+            0  448.29                       ()
+            1  392.02                  (size,)
+            1  419.83                 (baths,)
+            2  369.46            (size, dist)
+            2  392.74             (size, age)
+            3  368.82       (size, age, dist)
+            3  370.03     (size, dist, baths)
+            4  369.14  (size, age, dist, baths)</pre>
+    <p class="hint">These are Python's <code>results.aic</code> values. They're the textbook AIC plus the same constant, n(1 + ln 2π) = 113.52 here, so the ranking is identical. Smallest overall: (size, age, dist).</p>
+  </section>
+
+  <!-- 4 STEPWISE -->
+  <section class="part" id="stepwise">
+    <div class="eyebrow">4 · Key point 2</div>
+    <h2>Stepwise: build one model, one predictor at a time</h2>
+    <p>Instead of fitting every model, forward stepwise regression grows a single model. It uses two cutoffs: <b>α<sub>in</sub></b> to let a predictor in and <b>α<sub>out</sub></b> to kick one out. This example uses α<sub>in</sub> = 0.10 and α<sub>out</sub> = 0.15. (α<sub>in</sub> must be smaller than α<sub>out</sub>, or the search can loop forever.)</p>
+    <div class="flow">
+      <div class="box"><b>Start</b>No predictors in the model.</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Try to add</b>For each predictor not in the model, find its p-value if added. Take the smallest. Add it if p &lt; α<sub>in</sub>.</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Try to drop</b>Check every predictor already in the model. If the largest p-value is &gt; α<sub>out</sub>, drop it.</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Repeat</b>Stop when nothing can be added or dropped.</div>
+    </div>
+
+    <h3>Step through it on the house data</h3>
+    <div class="panel">
+      <div class="step-head">
+        <div class="step-title" id="sw-title"></div>
+        <div class="step-count" id="sw-count"></div>
+      </div>
+      <div class="inmodel" id="sw-in"></div>
+      <div class="pbars" id="sw-bars"></div>
+      <div class="decision" id="sw-dec"></div>
+      <div class="controls">
+        <button type="button" class="btn ghost" id="sw-prev">← Back</button>
+        <button type="button" class="btn" id="sw-next">Next step →</button>
+      </div>
+      <p class="hint" style="margin-bottom:0">Bars show each p-value on a 0 to 1 scale. The red dashed line is the cutoff α<sub>in</sub> = 0.10.</p>
+    </div>
+    <p>The professor's stepwise function prints only the decisions:</p>
+<pre class="out">Add  size                           with p-value 1.38944e-13
+Add  dist                           with p-value 2.19075e-06
+resulting features:
+['size', 'dist']</pre>
+    <div class="callout accent">
+      <p><b>Look at Step 2.</b> Alone, <code>baths</code> had p &lt; .001. With <code>size</code> already in, its p-value jumps to .935, because size and baths carry the same information (r = .84). The reverse happens to <code>dist</code>: alone p = .277, but next to size p &lt; .001. Bigger houses tend to be farther out, so on its own the effect of distance is hidden.</p>
+    </div>
+    <p>Stepwise ends with <b>Size + Dist</b>, the same model SBC picked. The same thing happens in the lecture's surgical-unit example.</p>
+  </section>
+
+  <!-- 5 COMPARE -->
+  <section class="part" id="compare">
+    <div class="eyebrow">5 · Key point 3</div>
+    <h2>Best subsets vs. stepwise</h2>
+    <div class="vs">
+      <div class="card">
+        <h4>Best subsets</h4>
+        <ul>
+          <li><span class="plus">+</span> Shows several good models at every size.</li>
+          <li><span class="plus">+</span> You can compare criteria side by side.</li>
+          <li><span class="minus">−</span> Too slow when there are many predictors (about 30 to 40 or more).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Stepwise</h4>
+        <ul>
+          <li><span class="plus">+</span> Fast, even with a huge pool of predictors.</li>
+          <li><span class="plus">+</span> A predictor added early can be dropped later.</li>
+          <li><span class="minus">−</span> Ends with only <b>one</b> model, the biggest weakness.</li>
+          <li><span class="minus">−</span> That model can be suboptimal.</li>
+          <li><span class="minus">−</span> It hides other models that may be just as good.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <p><b>When you must use stepwise:</b> treat its model as a starting point. Use its number of predictors as a rough guide to the right size, then look for other good models of about that size. Either way, a model is only "good" after you check it with diagnostics.</p>
+    </div>
+  </section>
+
+  <!-- 6 VALIDATION -->
+  <section class="part" id="validation">
+    <div class="eyebrow">6 · Key point 4</div>
+    <h2>Validation: does the model work on new data?</h2>
+    <p>We picked these models <b>because</b> they fit our 40 houses well. Part of that good fit is luck: the model also bends a little toward random noise in this particular data. So the MSE from the same data tends to <b>understate</b> how big the errors will be on new houses.</p>
+    <p class="big-idea">Validation means checking the model against data it has never seen.</p>
+
+    <h3>Where the new data comes from</h3>
+    <ul>
+      <li><b>Best option: collect new data.</b> It tests whether the model holds up under broader conditions.</li>
+      <li><b>Common alternative: data splitting.</b> If the data set is large enough, split it into a <b>training set</b> (also called the model-building set) to build the model and a <b>validation set</b> (also called the prediction set) to test it. This is called cross-validation.</li>
+    </ul>
+    <div class="panel">
+      <div class="split" role="img" aria-label="60 houses split into 40 training and 20 validation"><div class="tr" style="width:66.7%">Training: 40 houses</div><div class="va" style="width:33.3%">Validation: 20 houses</div></div>
+      <p class="hint" style="margin-bottom:0">For this page, 20 extra houses act as the validation set.</p>
+    </div>
+
+    <h3>Method 1: refit the model on the new data and compare</h3>
+    <p>Fit the same model form to the validation data. If the coefficients and their standard errors are similar, the model is stable. A coefficient that changes sign or jumps in size is a warning.</p>
+    <div class="panel">
+      <svg class="chart" id="coef-svg" viewBox="0 0 640 300" role="img" aria-label="Coefficients with one standard error bars, training versus validation"></svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--train)"></i>training fit (± 1 SE)</span>
+        <span><i class="sw" style="background:var(--valid)"></i>validation fit (± 1 SE)</span>
+        <span><i class="sw" style="border-left:2px dashed var(--muted);border-radius:0;width:2px"></i>zero</span>
+      </div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Model</th><th>Coefficient</th><th class="num">Training b (SE)</th><th class="num">Validation b (SE)</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2"><b>A</b>: Size + Dist</td><td>size</td><td class="num">10.45 (0.67)</td><td class="num">10.40 (1.06)</td><td><span class="pill ok">stable</span></td></tr>
+          <tr><td>dist</td><td class="num">−7.00 (1.25)</td><td class="num">−6.03 (1.54)</td><td><span class="pill ok">stable</span></td></tr>
+          <tr><td rowspan="3"><b>B</b>: Size + Age + Dist</td><td>size</td><td class="num">10.39 (0.65)</td><td class="num">10.44 (0.91)</td><td><span class="pill ok">stable</span></td></tr>
+          <tr><td>age</td><td class="num">−0.34 (0.22)</td><td class="num">−0.77 (0.30)</td><td><span class="pill hi">same sign, bigger</span></td></tr>
+          <tr><td>dist</td><td class="num">−7.03 (1.23)</td><td class="num">−5.54 (1.34)</td><td><span class="pill ok">stable</span></td></tr>
+          <tr><td rowspan="2"><b>C</b>: all four</td><td>size</td><td class="num">9.41 (1.03)</td><td class="num">10.73 (2.20)</td><td><span class="pill hi">SE doubled</span></td></tr>
+          <tr><td>baths</td><td class="num">9.95 (8.12)</td><td class="num">−2.21 (15.15)</td><td><span class="pill no">sign flipped</span></td></tr>
+        </tbody>
+      </table>
+      <p class="hint" style="margin-bottom:0">Model C's age and dist rows are left out for space. They behave like Model B's.</p>
+    </div>
+
+    <h3>Method 2: compare MSPR with MSE</h3>
+    <p>Use the model built on the training data to predict every validation case, then average the squared prediction errors. That's the <b>mean squared prediction error</b>:</p>
+    <div class="panel"><div class="math" style="text-align:center;font-size:1.25rem">MSPR = Σ (y<sub>i</sub> − ŷ<sub>i</sub>)² / n*</div>
+    <p class="hint" style="text-align:center;margin-bottom:0">y<sub>i</sub> is a validation case's actual value, ŷ<sub>i</sub> is the training model's prediction for it, and n* is the number of validation cases.</p></div>
+    <ul>
+      <li><b>MSPR close to MSE:</b> the training MSE is an honest measure of prediction error.</li>
+      <li><b>MSPR much bigger than MSE:</b> the model predicts worse than it looked. Trust MSPR instead.</li>
+    </ul>
+    <div class="panel">
+      <div class="msebars" id="msebars"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--train)"></i>MSE (training)</span>
+        <span><i class="sw" style="background:var(--valid)"></i>MSPR (validation)</span>
+      </div>
+    </div>
+    <p>All three models have MSPR at or below their MSE, so none of them predicts worse than expected.</p>
+
+    <h3>Making the final choice</h3>
+    <ol>
+      <li><b>Drop Model C.</b> The baths coefficient flips sign between the two data sets and its standard error nearly doubles. That's the same kind of warning as the b₅ flip in the lecture's example.</li>
+      <li><b>Models A and B both validate.</b> Their coefficients are stable and MSPR is close to MSE.</li>
+      <li><b>Pick by parsimony.</b> When two models perform comparably, prefer the one with fewer parameters, which is <b>Model A: Size + Dist</b>. (Model B is also defensible, since it had the lowest MSPR.)</li>
+    </ol>
+  </section>
+
+  <!-- 7 OUTPUT -->
+  <section class="part" id="output">
+    <div class="eyebrow">7 · Reading output</div>
+    <h2>Where the numbers live in the output</h2>
+    <p>The exam shows printed output and asks you to calculate from it. This is the <code>statsmodels</code> summary for Model A on the training data.</p>
+<pre class="out">                            OLS Regression Results
+==============================================================================
+Dep. Variable:                  price   R-squared:                       <mark>0.874</mark><span class="tag">4</span>
+Model:                            OLS   Adj. R-squared:                  <mark>0.867</mark><span class="tag">4</span>
+Method:                 Least Squares   F-statistic:                     128.2
+Date:                Sun, 22 Nov 2026   Prob (F-statistic):           2.31e-17
+Time:                        09:07:51   Log-Likelihood:                -181.73
+No. Observations:                  <mark>40</mark><span class="tag">1</span>   AIC:                             <mark>369.5</mark><span class="tag">5</span>
+Df Residuals:                      <mark>37</mark><span class="tag">2</span>   BIC:                             <mark>374.5</mark><span class="tag">5</span>
+Df Model:                           <mark>2</mark><span class="tag">3</span>
+Covariance Type:            nonrobust
+==============================================================================
+                 coef    std err          t      <mark>P&gt;|t|</mark><span class="tag">6</span>      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept     15.5729     14.262      1.092      0.282     -13.324      44.470
+size          10.4536      0.665     15.724      0.000       9.107      11.801
+dist          -7.0007      1.250     -5.599      0.000      -9.534      -4.467
+==============================================================================</pre>
+    <ul class="anno">
+      <li><span class="tag">1</span><span><b>No. Observations = n</b> = 40.</span></li>
+      <li><span class="tag">2</span><span><b>Df Residuals = n − p</b> = 37. This is what you divide SSE by to get MSE.</span></li>
+      <li><span class="tag">3</span><span><b>Df Model = p − 1</b>, the number of predictors. So p = 2 + 1 = 3.</span></li>
+      <li><span class="tag">4</span><span><b>R² and adjusted R²</b>, read directly.</span></li>
+      <li><span class="tag">5</span><span><b>AIC and BIC</b> in Python's version: the textbook AIC (255.95) and SBC (261.02) plus 113.52 each. Fine for comparing models, as long as all numbers come from the same version.</span></li>
+      <li><span class="tag">6</span><span><b>P&gt;|t|</b>, the p-value for each predictor. "0.000" means smaller than 0.0005. These are what stepwise compares with its cutoffs.</span></li>
+    </ul>
+    <div class="callout accent">
+      <p><b>SSE isn't printed in the summary.</b> Get it from <code>results.ssr</code> in Python, from the Residual row of an ANOVA table, or as MSE × (n − p). In R output, square the "Residual standard error" to get MSE (Problem 9 shows how).</p>
+    </div>
+  </section>
+
+  <!-- 8 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">8 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>Try each problem first, then open the solution under it. Problems 1 to 4 cover best subsets, 5 to 8 cover stepwise, 9 covers reading R output, and 10 to 12 cover validation.</p>
+    <div class="prob-tools">
+      <span class="hint">12 problems</span>
+      <button type="button" class="btn ghost" id="toggle-all">Show all solutions</button>
+    </div>
+
+    <!-- P1 -->
+    <div class="prob" id="p1">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Best subsets · calculation</span><h4>Counting models</h4></div>
+      <p>A study has 6 candidate predictors.</p>
+      <ol type="a">
+        <li>How many possible models are there, counting the model with no predictors?</li>
+        <li>How many of those models have exactly 2 predictors?</li>
+        <li>The lecture's surgical-unit data has 8 candidate predictors. How many models does best subsets have to fit?</li>
+      </ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> Each predictor is either in or out, which is 2 choices. Six predictors give 2 × 2 × 2 × 2 × 2 × 2 = 2⁶ = <span class="answer">64 models</span>.</p>
+        <p><b>(b)</b> Choose 2 of the 6: (6 × 5) / 2 = <span class="answer">15 models</span>.</p>
+        <p><b>(c)</b> 2⁸ = <span class="answer">256 models</span>.</p>
+      </div></details>
+    </div>
+
+    <!-- P2 -->
+    <div class="prob" id="p2">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Best subsets · read the output</span><h4>Pick the winner for each criterion</h4></div>
+      <p>Best-subsets output for the house data (n = 40). Textbook AIC and SBC.</p>
+<pre class="out">features                   p      R2     R2a      Cp      AIC      SBC
+(size,)                    2   0.767   0.761   36.04   278.50   281.88
+(baths,)                   2   0.533   0.521  108.39   306.31   309.69
+(size, dist)               3   0.874   0.867    4.99   255.95   261.02
+(size, age)                3   0.774   0.762   35.78   279.23   284.30
+(size, age, dist)          4   0.882   0.872    4.50   255.31   262.07
+(size, dist, baths)        4   0.878   0.868    5.62   256.51   263.27
+(size, age, dist, baths)   5   0.887   0.874    5.00   255.63   264.07</pre>
+      <ol type="a">
+        <li>Which model does each criterion pick: R²<sub>a</sub>, C<sub>p</sub>, AIC, and SBC?</li>
+        <li>Why shouldn't you use plain R² to pick a model here?</li>
+        <li>Which models belong on the short list?</li>
+      </ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> Look for the highest R²<sub>a</sub> and the lowest of the others:</p>
+        <ul>
+          <li><b>R²<sub>a</sub></b>, highest is 0.874: <span class="answer">all four predictors</span>. Size + Age + Dist (0.872) is almost tied.</li>
+          <li><b>C<sub>p</sub></b>, lowest is 4.50: <span class="answer">Size + Age + Dist</span>. Its p is 4, and 4.50 is close to 4, so it has little bias.</li>
+          <li><b>AIC</b>, lowest is 255.31: <span class="answer">Size + Age + Dist</span>.</li>
+          <li><b>SBC</b>, lowest is 261.02: <span class="answer">Size + Dist</span>. SBC's bigger penalty favors the smaller model.</li>
+        </ul>
+        <p><b>(b)</b> R² never goes down when a predictor is added, so it always points to the full model (0.887). It can't tell you when to stop.</p>
+        <p><b>(c)</b> The models the criteria picked: <span class="answer">Size + Dist, Size + Age + Dist, and all four</span>. Validation (Problems 10 to 12) decides among them.</p>
+      </div></details>
+    </div>
+
+    <!-- P3 -->
+    <div class="prob" id="p3">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">Best subsets · calculation</span><h4>Compute the criteria by hand</h4></div>
+      <p>For the model Size + Dist: n = 40, SSE = 20,694.35, SSTO = 164,087.02, and MSE<sub>full</sub> = 530.70. Compute R², R²<sub>a</sub>, C<sub>p</sub>, AIC, and SBC.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>First, p.</b> 2 predictors + 1 intercept, so p = 3.</p>
+        <div class="math">
+          R² = 1 − SSE / SSTO = 1 − 20,694.35 / 164,087.02 = 1 − 0.1261 = <span class="answer">0.874</span><br>
+          R²<sub>a</sub> = 1 − [(n − 1)/(n − p)] · SSE / SSTO = 1 − (39 / 37)(0.1261) = 1 − 1.0541 × 0.1261 = <span class="answer">0.867</span><br>
+          C<sub>p</sub> = SSE / MSE<sub>full</sub> − (n − 2p) = 20,694.35 / 530.70 − (40 − 6) = 38.99 − 34 = <span class="answer">4.99</span><br>
+          AIC = n ln SSE − n ln n + 2p = 40(9.93762) − 40(3.68888) + 6 = 397.505 − 147.555 + 6 = <span class="answer">255.95</span><br>
+          SBC = n ln SSE − n ln n + p ln n = 397.505 − 147.555 + 3(3.68888) = 249.950 + 11.067 = <span class="answer">261.02</span>
+        </div>
+        <p>All five match the table in Problem 2. <b>Exam tip:</b> AIC and SBC share the part n ln SSE − n ln n. Compute it once, then add the two different penalties.</p>
+      </div></details>
+    </div>
+
+    <!-- P4 -->
+    <div class="prob" id="p4">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">Best subsets · explain</span><h4>Why do AIC and SBC disagree?</h4></div>
+      <p>AIC prefers Size + Age + Dist, but SBC prefers Size + Dist. Use the numbers from Problem 2 to explain why.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p>Split each score into fit + penalty. The fit part, n ln SSE − n ln n, is the same for both criteria:</p>
+        <table>
+          <thead><tr><th>Model</th><th class="num">Fit part</th><th class="num">AIC penalty (2p)</th><th class="num">SBC penalty (p ln 40)</th></tr></thead>
+          <tbody>
+            <tr><td>Size + Dist (p = 3)</td><td class="num">249.95</td><td class="num">6.00</td><td class="num">11.07</td></tr>
+            <tr><td>Size + Age + Dist (p = 4)</td><td class="num">247.31</td><td class="num">8.00</td><td class="num">14.76</td></tr>
+          </tbody>
+        </table>
+        <p>Adding Age improves the fit by 249.95 − 247.31 = <b>2.64</b>.</p>
+        <ul>
+          <li><b>AIC</b> charges 2 for the extra parameter. 2.64 &gt; 2, so Age is worth it.</li>
+          <li><b>SBC</b> charges ln 40 = 3.69 for it. 2.64 &lt; 3.69, so Age isn't worth it.</li>
+        </ul>
+        <p><span class="answer">SBC's penalty per parameter (ln n) is bigger than AIC's (2) whenever n ≥ 8,</span> so SBC tends to pick smaller models.</p>
+      </div></details>
+    </div>
+
+    <!-- P5 -->
+    <div class="prob" id="p5">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Stepwise · read the output</span><h4>Trace a stepwise search</h4></div>
+      <p>Use α<sub>in</sub> = 0.10 and α<sub>out</sub> = 0.15. Each table gives the p-value a predictor would have if added to the current model.</p>
+<pre class="out">Step 1  (model: none)          Step 2  (model: size)        Step 3  (model: size, dist)
+  size    1.4e-13                age     0.281                 age     0.126
+  age     0.323                  dist    2.2e-06               baths   0.259
+  dist    0.277                  baths   0.935
+  baths   9.0e-08</pre>
+      <p>After step 2, the model with size and dist shows p &lt; .001 for both. What happens at each step, and what is the final model?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <ol>
+          <li><b>Step 1.</b> The smallest p-value is size (1.4 × 10⁻¹³), which is below 0.10. <b>Add size.</b> There's nothing else in the model to check for dropping.</li>
+          <li><b>Step 2.</b> The smallest is dist (2.2 × 10⁻⁶) &lt; 0.10. <b>Add dist.</b> Drop check: size and dist both have p &lt; .001, well under 0.15, so both stay.</li>
+          <li><b>Step 3.</b> The smallest is age (0.126), but 0.126 &gt; 0.10. <b>Nothing is added</b>, nothing can be dropped, so the search stops.</li>
+        </ol>
+        <p>Final model: <span class="answer">Size + Dist</span>.</p>
+      </div></details>
+    </div>
+
+    <!-- P6 -->
+    <div class="prob" id="p6">
+      <div class="prob-head"><span class="prob-num">6</span><span class="prob-type">Stepwise · explain</span><h4>Why did baths and dist change so much?</h4></div>
+      <p>In Problem 5, baths had p = 9.0 × 10⁻⁸ alone but p = 0.935 once size was in. Dist did the opposite: p = 0.277 alone, but 2.2 × 10⁻⁶ once size was in. Explain both, using these SSE values:</p>
+<pre class="out">SSTO = 164,087.02
+SSE(size) = 38,230.09     SSE(baths) = 76,625.68     SSE(dist) = 158,987.55
+SSE(size, baths) = 38,223.07     SSE(size, dist) = 20,694.35</pre>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>Baths.</b> Compare how much SSE drops when you add baths alone with how much it drops when size is already in:</p>
+        <div class="math">
+          SSR(baths) = SSTO − SSE(baths) = 164,087.02 − 76,625.68 = 87,461.34<br>
+          SSR(baths | size) = SSE(size) − SSE(size, baths) = 38,230.09 − 38,223.07 = <span class="answer">7.02</span>
+        </div>
+        <p>Alone, baths explains a lot. After size, it adds almost nothing. Bigger houses have more bathrooms (r = .84), so size already carries that information. This is multicollinearity from Lecture 18.</p>
+        <p><b>Dist.</b> Same comparison:</p>
+        <div class="math">
+          SSR(dist) = 164,087.02 − 158,987.55 = 5,099.47<br>
+          SSR(dist | size) = 38,230.09 − 20,694.35 = <span class="answer">17,535.74</span>
+        </div>
+        <p>Dist helps much more once size is in. Bigger houses tend to be farther out (r = .52). Size pushes price up and distance pushes it down, so on its own distance's effect is hidden. Once size is held fixed, the effect of distance shows clearly.</p>
+        <p><b>Lesson:</b> a predictor's value always depends on what else is in the model.</p>
+      </div></details>
+    </div>
+
+    <!-- P7 -->
+    <div class="prob" id="p7">
+      <div class="prob-head"><span class="prob-num">7</span><span class="prob-type">Stepwise · decide</span><h4>A predictor that gets dropped</h4></div>
+      <p>A different stepwise run (α<sub>in</sub> = 0.10, α<sub>out</sub> = 0.15) adds x₇ at step 1 (p = .001) and x₃ at step 2 (p = .004). The model with x₃ and x₇ now shows:</p>
+<pre class="out">          p-value
+x3        0.002
+x7        0.210</pre>
+      <p>What does the routine do next, and why could this happen?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p>Drop check: the largest p-value in the model is x₇'s, 0.210, and 0.210 &gt; α<sub>out</sub> = 0.15. <span class="answer">x₇ is dropped.</span></p>
+        <p><b>Why:</b> x₃ probably carries much of the same information as x₇ (they're correlated). Once x₃ is in, x₇ adds little, just like baths after size in Problem 6. Stepwise allows a predictor that entered early to leave later. That's what separates stepwise from a pure "add only" search.</p>
+      </div></details>
+    </div>
+
+    <!-- P8 -->
+    <div class="prob" id="p8">
+      <div class="prob-head"><span class="prob-num">8</span><span class="prob-type">Compare methods · explain</span><h4>45 candidate predictors</h4></div>
+      <p>A data set has 45 candidate predictors. Which search method should you use? What is that method's main weakness, and how do you work around it?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>Method:</b> 2⁴⁵ is about 35 trillion models, far too many for best subsets. <span class="answer">Use stepwise.</span></p>
+        <p><b>Weaknesses:</b> stepwise returns a single model. That model can be suboptimal, and it hides other models that may be just as good.</p>
+        <p><b>Work-around:</b> treat the stepwise model as a starting point. Use its number of predictors as a guide to the right size, look for other good models of about that size (for example, with best subsets limited to those sizes), and check the final candidates with diagnostics.</p>
+      </div></details>
+    </div>
+
+    <!-- P9 -->
+    <div class="prob" id="p9">
+      <div class="prob-head"><span class="prob-num">9</span><span class="prob-type">Read R output · calculation</span><h4>Get n, p, MSE, SSE, and C<sub>p</sub> from R</h4></div>
+      <p>R output for the model Size + Age + Dist. MSE<sub>full</sub> = 530.70.</p>
+<pre class="out">Call:
+lm(formula = price ~ size + age + dist, data = train)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-46.572 -13.170   1.829  16.139  40.533
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)  28.1100    16.1148   1.744   0.0896 .
+size         10.3855     0.6535  15.891  &lt; 2e-16 ***
+age          -0.3382     0.2158  -1.567   0.1258
+dist         -7.0264     1.2265  -5.729  1.6e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 23.2 on 36 degrees of freedom
+Multiple R-squared:  0.8819,	Adjusted R-squared:  0.8721
+F-statistic: 89.64 on 3 and 36 DF,  p-value: &lt; 2.2e-16</pre>
+      <p>Find n, p, MSE, SSE, and C<sub>p</sub>.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <ul>
+          <li><b>p:</b> 3 predictors (size, age, dist) + intercept = <span class="answer">4</span>.</li>
+          <li><b>n:</b> "36 degrees of freedom" is n − p. So n = 36 + 4 = <span class="answer">40</span>.</li>
+          <li><b>MSE:</b> the residual standard error is √MSE, so MSE = 23.2² = <span class="answer">538.2</span>.</li>
+          <li><b>SSE:</b> MSE × (n − p) = 538.24 × 36 = <span class="answer">19,377</span>. (The exact value is 19,372.6. The small gap is rounding in 23.2.)</li>
+          <li><b>C<sub>p</sub>:</b> 19,377 / 530.70 − (40 − 8) = 36.51 − 32 = <span class="answer">4.5</span>, close to p = 4, so little bias.</li>
+        </ul>
+        <p><b>Also notice:</b> R prints "Multiple R-squared" for R², and the F-statistic's "3 and 36 DF" are (p − 1) and (n − p).</p>
+      </div></details>
+    </div>
+
+    <!-- P10 -->
+    <div class="prob" id="p10">
+      <div class="prob-head"><span class="prob-num">10</span><span class="prob-type">Validation · calculation</span><h4>Compute MSPR</h4></div>
+      <p>Model A (Size + Dist), fit on the training data, has MSE = 559.3. Here are five validation houses with the model's predictions:</p>
+      <div class="panel" style="margin:10px 0">
+        <table>
+          <thead><tr><th>House</th><th class="num">Actual y</th><th class="num">Predicted ŷ</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">316.2</td><td class="num">311.2</td></tr>
+            <tr><td>2</td><td class="num">193.8</td><td class="num">160.5</td></tr>
+            <tr><td>3</td><td class="num">231.7</td><td class="num">233.6</td></tr>
+            <tr><td>4</td><td class="num">277.1</td><td class="num">256.9</td></tr>
+            <tr><td>5</td><td class="num">274.4</td><td class="num">243.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Compute MSPR for these five houses and compare it with MSE. What do you conclude?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <table>
+          <thead><tr><th>House</th><th class="num">y − ŷ</th><th class="num">(y − ŷ)²</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">5.0</td><td class="num">25.00</td></tr>
+            <tr><td>2</td><td class="num">33.3</td><td class="num">1,108.89</td></tr>
+            <tr><td>3</td><td class="num">−1.9</td><td class="num">3.61</td></tr>
+            <tr><td>4</td><td class="num">20.2</td><td class="num">408.04</td></tr>
+            <tr><td>5</td><td class="num">31.0</td><td class="num">961.00</td></tr>
+            <tr><td><b>Sum</b></td><td></td><td class="num"><b>2,506.54</b></td></tr>
+          </tbody>
+        </table>
+        <p class="math">MSPR = 2,506.54 / 5 = <span class="answer">501.3</span></p>
+        <p>MSPR (501.3) is close to, and even a bit below, MSE (559.3). <span class="answer">The training MSE is an honest measure of prediction error</span>, and the model doesn't predict worse on new houses.</p>
+      </div></details>
+    </div>
+
+    <!-- P11 -->
+    <div class="prob" id="p11">
+      <div class="prob-head"><span class="prob-num">11</span><span class="prob-type">Validation · decide</span><h4>Which model do you keep?</h4></div>
+      <p>Three candidate models were fit to the training data and refit to the validation data:</p>
+<pre class="out">Model                 coef     train b (SE)    valid b (SE)      MSE    MSPR
+A: size + dist        size     10.45 (0.67)    10.40 (1.06)    559.3   501.3
+                      dist     -7.00 (1.25)    -6.03 (1.54)
+B: size + age + dist  age      -0.34 (0.22)    -0.77 (0.30)    538.1   435.6
+C: all four           baths     9.95 (8.12)   -2.21 (15.15)    530.7   492.2
+                      size      9.41 (1.03)    10.73 (2.20)</pre>
+      <p>Which model would you eliminate, and which would you choose? Explain.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <ol>
+          <li><b>Eliminate C.</b> The baths coefficient changes sign (+9.95 to −2.21) and its SE nearly doubles. The model isn't stable, because baths and size overlap (Problem 6).</li>
+          <li><b>A and B both validate.</b> For both, MSPR is close to or below MSE, and their main coefficients are stable.</li>
+          <li><b>Choose A</b> by parsimony. When two models perform comparably, prefer the one with fewer parameters. <span class="answer">Final: Size + Dist.</span></li>
+        </ol>
+        <p>Choosing B is also defensible if you point out that it had the lowest MSPR. On an exam, the reasoning matters more than which of the two you pick.</p>
+      </div></details>
+    </div>
+
+    <!-- P12 -->
+    <div class="prob" id="p12">
+      <div class="prob-head"><span class="prob-num">12</span><span class="prob-type">Validation · explain</span><h4>Why validate at all?</h4></div>
+      <ol type="a">
+        <li>Why does the MSE from the training data tend to be too optimistic?</li>
+        <li>Name the two validation methods.</li>
+        <li>Which source of validation data is preferred, and what's the alternative?</li>
+      </ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> The model was chosen <i>because</i> it fit this particular data well, including some of its random noise. New data won't have the same noise, so real prediction errors tend to be bigger than MSE suggests.</p>
+        <p><b>(b)</b> <span class="answer">Method 1:</span> refit the same model to the new data and compare the coefficients, standard errors, and other features. <span class="answer">Method 2:</span> use the training model to predict the new cases, compute MSPR, and compare it with MSE.</p>
+        <p><b>(c)</b> <span class="answer">Collecting new data is preferred</span>, because it checks the model under broader conditions. If that isn't practical and the data set is large enough, <span class="answer">split it</span> into a training set and a validation set (cross-validation).</p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 9 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">9 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 8</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 10 SHEET -->
+  <section class="part" id="sheet">
+    <div class="eyebrow">10 · Exam sheet</div>
+    <h2>Lecture 21 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Number of models</h4><p>k candidate predictors give 2<sup>k</sup> models. 8 predictors: 256. 45 predictors: about 35 trillion.</p></div>
+      <div class="card"><h4>Best subsets</h4><p>Fit every model, score with each criterion, keep the best one or two per size. Gives a short list. Not feasible past about 30 to 40 predictors.</p></div>
+      <div class="card"><h4>Criteria directions</h4><p>Higher is better: R², R²<sub>a</sub>. Lower is better: C<sub>p</sub> (and near p), AIC, SBC, PRESS. SBC picks the smallest models.</p></div>
+      <div class="card"><h4>Stepwise</h4><p>Add the predictor with the smallest p-value if p &lt; α<sub>in</sub>. Drop the predictor with the largest p-value if p &gt; α<sub>out</sub>. Repeat. α<sub>in</sub> &lt; α<sub>out</sub>.</p></div>
+      <div class="card"><h4>Stepwise weaknesses</h4><p>Returns one model, which may be suboptimal and hides other good models. Use it as a starting point.</p></div>
+      <div class="card"><h4>Why validate</h4><p>The training MSE understates future error, because the model was chosen to fit this data.</p></div>
+      <div class="card"><h4>Validation method 1</h4><p>Refit on new data. Compare coefficients and SEs. Sign flips and big jumps are warnings.</p></div>
+      <div class="card"><h4>Validation method 2</h4><p>MSPR = Σ(y<sub>i</sub> − ŷ<sub>i</sub>)² / n* on the validation data. Close to MSE: fine. Much bigger: trust MSPR.</p></div>
+      <div class="card"><h4>Reading output</h4><p>n = No. Observations. p = Df Model + 1. n − p = Df Residuals. In R, MSE = (Residual standard error)². SSE = MSE × (n − p).</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const SUP = {0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+  const sup = n => String(n).split('').map(c => SUP[c]).join('');
+
+  /* ---------- 2. model count ---------- */
+  (function(){
+    const s = document.getElementById('kslider'), dots = document.getElementById('kdots');
+    function draw(){
+      const k = +s.value, m = 2 ** k;
+      document.getElementById('kval').textContent = k;
+      document.getElementById('kcount').textContent = `2${sup(k)} = ${m.toLocaleString('en-US')} models`;
+      dots.className = 'dots' + (m > 256 ? ' small' : '');
+      dots.innerHTML = '<i></i>'.repeat(m);
+      const notes = {4: 'This page\'s house data: small enough to check every model.', 8: 'The lecture\'s surgical-unit example.'};
+      document.getElementById('knote').textContent = notes[k] || (k >= 9 ? 'Each extra predictor doubles the count.' : '');
+    }
+    s.addEventListener('input', draw); draw();
+  })();
+
+  /* ---------- 3. best subsets ---------- */
+  const M = [
+    {v:[], p:1, SSE:164087.02, R2:0.000, R2a:0.000, Cp:271.19, AIC:334.77, SBC:336.46, PRESS:172609.6},
+    {v:['size'], p:2, SSE:38230.09, R2:0.767, R2a:0.761, Cp:36.04, AIC:278.50, SBC:281.88, PRESS:42536.6},
+    {v:['age'], p:2, SSE:159874.84, R2:0.026, R2a:0.000, Cp:265.25, AIC:335.73, SBC:339.11, PRESS:178142.0},
+    {v:['dist'], p:2, SSE:158987.55, R2:0.031, R2a:0.006, Cp:263.58, AIC:335.51, SBC:338.89, PRESS:174028.6},
+    {v:['baths'], p:2, SSE:76625.68, R2:0.533, R2a:0.521, Cp:108.39, AIC:306.31, SBC:309.69, PRESS:84029.6},
+    {v:['size','age'], p:3, SSE:37033.94, R2:0.774, R2a:0.762, Cp:35.78, AIC:279.23, SBC:284.30, PRESS:43058.7},
+    {v:['size','dist'], p:3, SSE:20694.35, R2:0.874, R2a:0.867, Cp:4.99, AIC:255.95, SBC:261.02, PRESS:24478.5},
+    {v:['size','baths'], p:3, SSE:38223.07, R2:0.767, R2a:0.754, Cp:38.02, AIC:280.49, SBC:285.56, PRESS:45859.5},
+    {v:['age','dist'], p:3, SSE:155266.70, R2:0.054, R2a:0.003, Cp:258.57, AIC:336.56, SBC:341.63, PRESS:180594.7},
+    {v:['age','baths'], p:3, SSE:74271.56, R2:0.547, R2a:0.523, Cp:105.95, AIC:307.06, SBC:312.13, PRESS:85861.6},
+    {v:['dist','baths'], p:3, SSE:65814.69, R2:0.599, R2a:0.577, Cp:90.01, AIC:302.23, SBC:307.30, PRESS:75743.9},
+    {v:['size','age','dist'], p:4, SSE:19372.58, R2:0.882, R2a:0.872, Cp:4.50, AIC:255.31, SBC:262.07, PRESS:24363.9},
+    {v:['size','age','baths'], p:4, SSE:37031.32, R2:0.774, R2a:0.756, Cp:37.78, AIC:281.23, SBC:287.98, PRESS:46608.7},
+    {v:['size','dist','baths'], p:4, SSE:19964.72, R2:0.878, R2a:0.868, Cp:5.62, AIC:256.51, SBC:263.27, PRESS:25270.0},
+    {v:['age','dist','baths'], p:4, SSE:63135.29, R2:0.615, R2a:0.583, Cp:86.97, AIC:302.57, SBC:309.32, PRESS:76638.9},
+    {v:['size','age','dist','baths'], p:5, SSE:18574.61, R2:0.887, R2a:0.874, Cp:5.00, AIC:255.63, SBC:264.07, PRESS:25173.4}
+  ];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const nm = m => m.v.length ? m.v.map(cap).join(' + ') : 'No predictors';
+  const CR = [
+    {k:'R2', lab:'R²', hi:true, d:3, note:'Always rises with more predictors, so the full model wins. Look at where it levels off instead.'},
+    {k:'R2a', lab:'Adjusted R²', hi:true, d:3, note:'All four wins (0.874), with Size + Age + Dist nearly tied (0.872).'},
+    {k:'Cp', lab:'Cp', hi:false, d:2, note:'Dashed line marks Cp = p. Good models sit near it. Values above 40 are clipped at the top.', cap:40},
+    {k:'AIC', lab:'AIC', hi:false, d:2, note:'Textbook AIC. Size + Age + Dist wins, with Size + Dist and all four close behind.'},
+    {k:'SBC', lab:'SBC (BIC)', hi:false, d:2, note:'The stricter penalty picks the smaller Size + Dist.'},
+    {k:'PRESS', lab:'PRESS', hi:false, d:1, note:'Prediction of left-out houses. Size + Age + Dist wins.'}
+  ];
+  (function(){
+    const chips = document.getElementById('bs-chips'), svg = document.getElementById('bs-svg'), read = document.getElementById('bs-read'), note = document.getElementById('bs-note');
+    chips.innerHTML = CR.map((c, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${c.lab}</button>`).join('');
+    const L = 64, R = 620, T = 18, B = 284;
+    const gx = k => L + 40 + k * ((R - L - 80) / 4);
+    function niceTicks(lo, hi){ const span = hi - lo, step0 = span / 5, mag = 10 ** Math.floor(Math.log10(step0)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= 6); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+    function show(ci){
+      const c = CR[ci];
+      chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === ci)));
+      svg.innerHTML = '';
+      const vals = M.map(m => m[c.k]);
+      let lo, hi;
+      if (c.k === 'R2' || c.k === 'R2a'){ lo = 0; hi = 1; }
+      else if (c.cap){ lo = 0; hi = c.cap; }
+      else if (c.k === 'PRESS'){ lo = 0; hi = Math.max(...vals) * 1.05; }
+      else { lo = Math.floor(Math.min(...vals) / 10) * 10 - 10; hi = Math.ceil(Math.max(...vals) / 10) * 10 + 5; }
+      const py = v => B - ((Math.min(v, hi) - lo) / (hi - lo)) * (B - T);
+      niceTicks(lo, hi).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 8, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = c.k === 'PRESS' ? (t / 1000) + 'k' : t; });
+      svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+      for (let k = 0; k <= 4; k++) svgEl('text', {x: gx(k), y: B + 18, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = k;
+      svgEl('text', {x: (L + R) / 2, y: B + 38, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = 'Number of predictors in the model';
+      svgEl('text', {x: 14, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 14 ${(T + B) / 2})`}, svg).textContent = c.lab;
+      if (c.k === 'Cp') svgEl('path', {d: `M${gx(0)},${py(1)} L${gx(4)},${py(5)}`, class: 'refline'}, svg);
+      const better = (a, b) => c.hi ? a > b : a < b;
+      const bestBy = {};
+      M.forEach((m, i) => { const k = m.v.length; if (bestBy[k] === undefined || better(m[c.k], M[bestBy[k]][c.k])) bestBy[k] = i; });
+      let top = 0; M.forEach((m, i) => { if (better(m[c.k], M[top][c.k])) top = i; });
+      svgEl('path', {d: Object.keys(bestBy).sort().map((k, j) => `${j ? 'L' : 'M'}${gx(+k)},${py(M[bestBy[k]][c.k])}`).join(' '), class: 'bestline'}, svg);
+      const groups = {};
+      M.forEach((m, i) => { (groups[m.v.length] = groups[m.v.length] || []).push(i); });
+      Object.entries(groups).forEach(([k, idx]) => {
+        idx.forEach((i, j) => {
+          const off = (j - (idx.length - 1) / 2) * 14, m = M[i], x = gx(+k) + off, y = py(m[c.k]);
+          const isBest = bestBy[k] === i;
+          if (c.cap && m[c.k] > c.cap) svgEl('text', {x, y: y + 4, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = '▲';
+          else {
+            const d = svgEl('circle', {cx: x, cy: y, r: i === top ? 7 : 5.5, class: 'dot' + (isBest ? ' best' : '') + (i === top ? ' top' : ''), tabindex: '0', 'aria-label': `${nm(m)}: ${fmt(m[c.k], c.d)}`}, svg);
+            const f = () => { read.innerHTML = `<b>${nm(m)}</b> (p = ${m.p}): ${c.lab} = <b>${fmt(m[c.k], c.d)}</b>${isBest ? ', the best with ' + k + ' predictor' + (k == 1 ? '' : 's') : ''}${i === top ? ', <b style="color:var(--good)">overall winner</b>' : ''}.`; };
+            d.addEventListener('mouseenter', f); d.addEventListener('focus', f);
+          }
+        });
+      });
+      const w = M[top];
+      note.innerHTML = `<span class="pill ${c.hi ? 'hi' : 'lo'}">${c.hi ? 'higher is better' : 'lower is better'}</span><span>Winner: <b style="color:var(--accent)">${nm(w)}</b>. ${c.note}</span>`;
+      read.innerHTML = 'Hover over or tab to a dot to see the model.';
+      document.querySelectorAll('#bs-table td[data-k]').forEach(td => td.classList.toggle('win', td.dataset.k === c.k && +td.dataset.i === top));
+    }
+    let h = '<thead><tr><th>Model</th><th class="num">p</th><th class="num">SSE</th>' + CR.map(c => `<th class="num">${c.k === 'R2a' ? 'Adj R²' : c.lab}</th>`).join('') + '</tr></thead><tbody>';
+    M.forEach((m, i) => { h += `<tr><td>${nm(m)}</td><td class="num">${m.p}</td><td class="num">${fmt(m.SSE, 1)}</td>` + CR.map(c => `<td class="num" data-k="${c.k}" data-i="${i}">${fmt(m[c.k], c.d)}</td>`).join('') + '</tr>'; });
+    document.getElementById('bs-table').innerHTML = h + '</tbody>';
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+    show(3);
+  })();
+
+  /* ---------- 4. stepwise ---------- */
+  (function(){
+    const STEPS = [
+      {title: 'Step 1: try to add', inm: [], label: 'p-value if added alone',
+       rows: [['size', 1.39e-13], ['age', 0.323], ['dist', 0.277], ['baths', 8.98e-8]], cut: 0.10, pick: 'size',
+       dec: 'Smallest p-value: <b>size</b> (1.4 × 10⁻¹³), below 0.10, so <b>add size</b>. It\'s the only predictor in the model, so there\'s nothing to drop.'},
+      {title: 'Step 2: try to add', inm: ['size'], label: 'p-value if added next to size',
+       rows: [['age', 0.281], ['dist', 2.19e-6], ['baths', 0.935]], cut: 0.10, pick: 'dist',
+       dec: 'Smallest: <b>dist</b> (2.2 × 10⁻⁶) &lt; 0.10, so <b>add dist</b>. Notice baths jumped from tiny to 0.935 once size was in.'},
+      {title: 'Step 2: try to drop', inm: ['size', 'dist'], label: 'p-value of each predictor in the model', drop: true,
+       rows: [['size', 1e-17], ['dist', 2.19e-6]], cut: 0.15, pick: null,
+       dec: 'Largest p-value in the model is far below α<sub>out</sub> = 0.15, so <b>nothing is dropped</b>.'},
+      {title: 'Step 3: try to add', inm: ['size', 'dist'], label: 'p-value if added next to size and dist',
+       rows: [['age', 0.126], ['baths', 0.259]], cut: 0.10, pick: 'age', fail: true,
+       dec: 'Smallest: <b>age</b> (0.126), but 0.126 &gt; 0.10. <b>Nothing is added.</b>'},
+      {title: 'Stop', inm: ['size', 'dist'], rows: [], stop: true,
+       dec: 'Nothing can be added or dropped, so the search ends. <b>Final model: Size + Dist.</b> SBC picked the same model.'}
+    ];
+    let i = 0;
+    const pfmt = p => p < 0.001 ? '&lt; .001' : p.toFixed(3);
+    function draw(){
+      const s = STEPS[i];
+      document.getElementById('sw-title').textContent = s.title;
+      document.getElementById('sw-count').textContent = `${i + 1} / ${STEPS.length}`;
+      document.getElementById('sw-in').innerHTML = 'In the model: ' + (s.inm.length ? s.inm.map(v => `<span>${v}</span>`).join('') : '<i>nothing yet</i>') + (s.label ? `<br><span class="hint" style="background:none;color:var(--muted);font-weight:400;padding:0">Bars: ${s.label}</span>` : '');
+      document.getElementById('sw-bars').innerHTML = s.rows.map(([v, p], j) => {
+        const pick = v === s.pick;
+        return `<div class="pbar${pick ? ' pick' : ''}"><span class="pname">${v}</span><div class="ptrack"><div class="pfill" style="width:${Math.max(p * 100, 0.6)}%"></div><div class="pcut" style="left:${s.cut * 100}%">${j === 0 ? `<span>${s.drop ? 'α out' : 'α in'} ${s.cut.toFixed(2)}</span>` : ''}</div></div><span class="pval">${pfmt(p)}</span></div>`;
+      }).join('');
+      const dec = document.getElementById('sw-dec');
+      dec.innerHTML = s.dec; dec.className = 'decision' + (s.stop ? ' stop' : '');
+      document.getElementById('sw-prev').disabled = i === 0;
+      document.getElementById('sw-next').disabled = i === STEPS.length - 1;
+    }
+    document.getElementById('sw-prev').addEventListener('click', () => { if (i > 0) { i--; draw(); } });
+    document.getElementById('sw-next').addEventListener('click', () => { if (i < STEPS.length - 1) { i++; draw(); } });
+    draw();
+  })();
+
+  /* ---------- 6. coefficient comparison ---------- */
+  (function(){
+    const svg = document.getElementById('coef-svg');
+    const ROWS = [
+      {lab: 'A · size', t: [10.454, 0.665], v: [10.400, 1.055]},
+      {lab: 'A · dist', t: [-7.001, 1.250], v: [-6.031, 1.540]},
+      {lab: 'B · age', t: [-0.338, 0.216], v: [-0.771, 0.296]},
+      {lab: 'C · size', t: [9.410, 1.027], v: [10.727, 2.202]},
+      {lab: 'C · baths', t: [9.953, 8.117], v: [-2.211, 15.151], warn: true}
+    ];
+    const L = 110, R = 620, rowH = 54, T = 16;
+    ROWS.forEach((r, j) => {
+      const y0 = T + j * rowH;
+      const lo = Math.min(0, r.t[0] - r.t[1], r.v[0] - r.v[1]), hi = Math.max(0, r.t[0] + r.t[1], r.v[0] + r.v[1]);
+      const pad = (hi - lo) * 0.08, a = lo - pad, b = hi + pad;
+      const px = x => L + (x - a) / (b - a) * (R - L);
+      if (j) svgEl('line', {x1: 10, y1: y0 - 6, x2: R, y2: y0 - 6, class: 'gridln'}, svg);
+      svgEl('text', {x: 10, y: y0 + 22, class: 'axlbl', fill: r.warn ? 'var(--bad)' : 'var(--ink)', 'font-weight': '600'}, svg).textContent = r.lab;
+      svgEl('line', {x1: px(0), y1: y0, x2: px(0), y2: y0 + 40, stroke: 'var(--muted)', 'stroke-dasharray': '3 3'}, svg);
+      [[r.t, 'var(--train)', 12, 'training'], [r.v, 'var(--valid)', 30, 'validation']].forEach(([d, col, dy, name]) => {
+        svgEl('line', {x1: px(d[0] - d[1]), y1: y0 + dy, x2: px(d[0] + d[1]), y2: y0 + dy, stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round'}, svg);
+        svgEl('circle', {cx: px(d[0]), cy: y0 + dy, r: 5.5, fill: col, stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+        const right = px(d[0] + d[1]) + 8, txt = d[0].toFixed(2);
+        const tx = right > R - 40 ? px(d[0] - d[1]) - 8 : right;
+        svgEl('text', {x: tx, y: y0 + dy + 4, class: 'tick', 'text-anchor': right > R - 40 ? 'end' : 'start'}, svg).textContent = txt;
+      });
+      if (r.warn) svgEl('text', {x: 10, y: y0 + 38, class: 'axlbl', fill: 'var(--bad)'}, svg).textContent = 'sign flips';
+    });
+    svgEl('text', {x: 10, y: 296, class: 'tick'}, svg).textContent = 'Each row has its own scale. Dashed line = 0.';
+  })();
+
+  /* ---------- 6. MSE vs MSPR ---------- */
+  (function(){
+    const D = [['A: Size + Dist', 559.3, 501.3], ['B: Size + Age + Dist', 538.1, 435.6], ['C: all four', 530.7, 492.2]];
+    const max = 600;
+    document.getElementById('msebars').innerHTML = D.map(([lab, mse, mspr]) => `<div class="mb"><div><b>${lab}</b></div><div class="mb-pair">
+      <div class="mb-row"><div class="mb-track"><div class="mb-fill" style="width:${mse / max * 100}%;background:var(--train)"></div></div><span class="mb-val">MSE ${mse}</span></div>
+      <div class="mb-row"><div class="mb-track"><div class="mb-fill" style="width:${mspr / max * 100}%;background:var(--valid)"></div></div><span class="mb-val">MSPR ${mspr}</span></div></div></div>`).join('');
+  })();
+
+  /* ---------- 8. toggle solutions ---------- */
+  (function(){
+    const btn = document.getElementById('toggle-all');
+    btn.addEventListener('click', () => {
+      const all = [...document.querySelectorAll('details.sol')];
+      const open = !all.every(d => d.open);
+      all.forEach(d => d.open = open);
+      btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+    });
+  })();
+
+  /* ---------- 9. quiz ---------- */
+  const QUIZ = [
+    {q: 'With 5 candidate predictors, how many possible models are there?', o: ['10', '25', '32', '120'], a: 2,
+     e: 'Each predictor is in or out, so 2⁵ = 32 models, counting the one with no predictors.'},
+    {q: 'What does best subsets give you?', o: ['A single model', 'A short list', 'The full model', 'The null model'], a: 1,
+     e: 'It reports the best one or two models at each size for each criterion, so you get several good candidates to study.'},
+    {q: 'In forward stepwise, which predictor is the next candidate to add?', o: ['Smallest p-value', 'Largest p-value', 'Largest SSE', 'Smallest R²'], a: 0,
+     e: 'The predictor with the smallest p-value (largest t) is the candidate. It enters only if that p-value is below α_in.'},
+    {q: 'A predictor in the model has p = 0.21, and α_out = 0.15. What happens?', o: ['It stays', 'It is dropped', 'It is doubled', 'Search restarts'], a: 1,
+     e: '0.21 is above α_out = 0.15, so it is dropped. Stepwise lets an early predictor leave later.'},
+    {q: 'Why is best subsets impractical with 45 predictors?', o: ['Too many models', 'Too few models', 'No p-values', 'R² fails'], a: 0,
+     e: '2⁴⁵ is about 35 trillion models, far too many to fit. Stepwise is used instead.'},
+    {q: 'MSPR is computed on which data?', o: ['Training data', 'Validation data', 'Both together', 'Residual plots'], a: 1,
+     e: 'MSPR uses the training model to predict the validation cases and averages the squared prediction errors.'},
+    {q: 'MSPR is much larger than MSE. What does that suggest?', o: ['MSE is optimistic', 'MSE is pessimistic', 'MSPR is wrong', 'They are equal'], a: 0,
+     e: 'The model predicts new data worse than its training fit suggests, so rely on MSPR as the measure of prediction error.'},
+    {q: 'Two models validate equally well. Which does the lecture prefer?', o: ['Fewer parameters', 'More parameters', 'Higher R²', 'Larger SSE'], a: 0,
+     e: 'By the principle of parsimony, the simpler model is chosen when performance is comparable.'}
+  ];
+  (function(){
+    const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+    let score = 0, answered = 0;
+    const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+    function render(){
+      score = 0; answered = 0; upd();
+      box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+      box.querySelectorAll('.qcard').forEach(card => {
+        const q = QUIZ[+card.dataset.q];
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const ok = +b.dataset.o === q.a;
+          card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          const fb = card.querySelector('.fb');
+          fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+          fb.hidden = false; answered++; if (ok) score++; upd();
+        }));
+      });
+    }
+    document.getElementById('quiz-reset').addEventListener('click', render);
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
