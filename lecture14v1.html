@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 14: Multiple Regression II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+
+.qbar{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); background:var(--surface-2)}
+.qbar div{height:100%; border-right:1px solid var(--surface); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:600; color:#fff; overflow:hidden; white-space:nowrap}
+.qscale{position:relative; height:18px; font-size:.72rem; color:var(--muted)}
+.qscale span{position:absolute; transform:translateX(-50%); white-space:nowrap}
+.qbest{position:absolute; top:-36px; bottom:0; border-left:2px dashed var(--good)}
+.heat td.on{outline:2px solid var(--ink); outline-offset:-2px}
+.heat tr.rowon td{box-shadow:inset 0 2px 0 var(--ink), inset 0 -2px 0 var(--ink)}
+.out{font-family:var(--font-mono); font-size:.82rem; overflow-x:auto}
+.out table{min-width:560px}
+.out td,.out th{text-align:right; padding:6px 8px}
+.out td:first-child,.out th:first-child{text-align:left}
+.out th[data-c]{cursor:pointer}
+.out .on{background:var(--mark)}
+.btnrow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Overview</a>
+    <a href="#s1">1 · Setup</a>
+    <a href="#s2">2 · Least squares</a>
+    <a href="#s3">3 · Formula for b</a>
+    <a href="#s4">4 · Fits and residuals</a>
+    <a href="#s5">5 · ANOVA</a>
+    <a href="#s6">6 · F test</a>
+    <a href="#s7">7 · R²</a>
+    <a href="#s8">8 · Inference on β</a>
+    <a href="#s9">9 · Mean and prediction</a>
+    <a href="#practice">10 · Practice</a>
+    <a href="#quiz">11 · Quiz</a>
+    <a href="#summary">12 · Summary</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 14</div>
+    <h1>Multiple regression, part 2</h1>
+    <p class="lede">Lecture 13 wrote down the model. This lecture fits it to data and asks how good the fit is. Every result is the simple-regression version you already know, written with matrices so it works for any number of predictors.</p>
+    <p style="margin-top:18px"><b>What this lecture covers.</b></p>
+    <ul class="keypoints">
+      <li><a href="#s2"><span class="kp-num">1</span><span>Estimating the coefficients: least squares and b = (XᵀX)⁻¹Xᵀy</span><span class="kp-go">Sections 2 and 3</span></a></li>
+      <li><a href="#s4"><span class="kp-num">2</span><span>Fitted values, residuals, and the hat matrix H</span><span class="kp-go">Section 4</span></a></li>
+      <li><a href="#s5"><span class="kp-num">3</span><span>ANOVA table, the overall F test, R² and adjusted R²</span><span class="kp-go">Sections 5 to 7</span></a></li>
+      <li><a href="#s8"><span class="kp-num">4</span><span>Tests and confidence intervals for each β<sub>k</sub></span><span class="kp-go">Section 8</span></a></li>
+      <li><a href="#s9"><span class="kp-num">5</span><span>Confidence interval for a mean response, prediction interval for a new observation</span><span class="kp-go">Section 9</span></a></li>
+    </ul>
+    <div class="how"><b>How to read this page.</b> Every main equation sits in a box with its symbols listed underneath. <b>Hover over (or tab to) any symbol</b> with a dotted underline to highlight what it means. Each equation is followed by a plain-words version. All numbers come from one small made-up example, so you can check every step.</div>
+  </header>
+
+  <!-- 1 -->
+  <section class="part" id="s1">
+    <div class="eyebrow">1 · The running example</div>
+    <h2>Eight coffee shops, two predictors</h2>
+    <p>Same data as the Lecture 13 page. For 8 shops we know daily <b>sales</b> (y, in $100s), <b>foot traffic</b> (x<sub>1</sub>, in 100s of people per day), and the number of <b>competing cafés</b> nearby (x<sub>2</sub>). So n = 8 observations and p = 3 coefficients (β<sub>0</sub>, β<sub>1</sub>, β<sub>2</sub>).</p>
+    <p>The model, in matrix form (from Lecture 13), is <span class="math"><b>y</b> = X<b>β</b> + <b>ε</b></span>. Here's the actual <b>y</b> and X:</p>
+    <div class="panel"><div class="mrow" id="yx"></div>
+      <p class="hint" style="text-align:center;margin-bottom:0">X has a column of 1s (for β<sub>0</sub>), then one column per predictor. Row i holds shop i's numbers.</p></div>
+    <h3>The one idea to keep in mind</h3>
+    <ul>
+      <li>The true coefficients <b>β</b> = (β<sub>0</sub>, β<sub>1</sub>, β<sub>2</sub>) are unknown. We estimate them from the data. The estimates are called <b>b</b> = (b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub>).</li>
+      <li>With the estimates, each shop gets a <b>fitted value</b> ŷ<sub>i</sub> ("y-hat"), the sales the model predicts for it. The gap between real and fitted, e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub>, is the <b>residual</b>.</li>
+      <li>The residual e<sub>i</sub> is our observable stand-in for the unobservable error ε<sub>i</sub>. (The lecture's Eqn. 1 writes the error as e<sub>i</sub> too. Context tells you which one is meant.)</li>
+    </ul>
+    <p>The rest of the lecture answers three questions: <b>how do we get b</b> (Sections 2 to 4), <b>is the model any good</b> (Sections 5 to 7), and <b>how sure are we</b> about each coefficient and each prediction (Sections 8 and 9).</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="part" id="s2">
+    <div class="eyebrow">2 · Lecture 14, Eqn. 2</div>
+    <h2>Least squares: pick the b's that miss the least</h2>
+    <p>For any guess of the coefficients, measure how badly the model misses each shop, square each miss, and add them up. That total is called <b>Q</b>:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="Q">Q</span> = <span class="sym" data-d="sum">Σ<sub>i=1</sub><sup>n</sup></span> (<span class="sym" data-d="y">y<sub>i</sub></span> − <span class="sym" data-d="guess">β<sub>0</sub> − β<sub>1</sub>x<sub>i1</sub> − ⋯ − β<sub>p−1</sub>x<sub>i,p−1</sub></span>)<span class="sym" data-d="sq"><sup>2</sup></span><span class="eqn">(Eqn. 2)</span></div>
+      <ul>
+        <li data-d="Q"><b>Q</b><span>The total squared miss for one particular guess of the β's. Smaller is better.</span></li>
+        <li data-d="sum"><b>Σ<sub>i=1</sub><sup>n</sup></b><span>Add up over all n observations (here, all 8 shops).</span></li>
+        <li data-d="y"><b>y<sub>i</sub></b><span>The real value for observation i.</span></li>
+        <li data-d="guess"><b>β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + ⋯</b><span>What the guessed model predicts for observation i. Subtracting it from y<sub>i</sub> gives the miss.</span></li>
+        <li data-d="sq"><b>( )<sup>2</sup></b><span>Square each miss, so misses above and below both count as positive, and big misses count much more than small ones.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Q is the total of the squared misses. The <b>least squares estimates</b> b<sub>0</sub>, b<sub>1</sub>, …, b<sub>p−1</sub> are the values that make Q as small as possible.</p>
+    <h3>Try it yourself</h3>
+    <p>With two predictors you'd tune three numbers at once, which is hard to draw. So here's the same idea with traffic only: drag the intercept and slope and watch Q. The bar under the chart is Q, split into each shop's squared miss.</p>
+    <div class="panel">
+      <div class="slider-row"><label for="b0s" style="min-width:150px">Intercept b<sub>0</sub>: <b id="b0v"></b></label><input type="range" id="b0s" min="-6" max="8" step="0.1" value="4"></div>
+      <div class="slider-row"><label for="b1s" style="min-width:150px">Slope b<sub>1</sub>: <b id="b1v"></b></label><input type="range" id="b1s" min="1.5" max="4.5" step="0.01" value="2"></div>
+      <svg class="chart" id="ls-svg" viewBox="0 0 640 300" role="img" aria-label="Data with a candidate line and its misses"></svg>
+      <div style="position:relative;margin-top:44px">
+        <div class="qbar" id="qbar"></div>
+        <div class="qbest" id="qbest"><span style="position:absolute;top:-2px;left:6px;font-size:.74rem;color:var(--good);font-weight:600;white-space:nowrap">best possible Q = 59.92</span></div>
+      </div>
+      <div class="qscale" id="qscale"></div>
+      <div class="btnrow"><button type="button" class="btn" id="snap">Snap to the least squares line</button><span class="big-read" id="qread" aria-live="polite"></span></div>
+    </div>
+    <p>No line gets Q below 59.92. That line (b<sub>0</sub> = −0.65, b<sub>1</sub> = 3.07) is the least squares line. With both predictors in the model, the best plane gets Q down to <b>18.11</b>, which you'll meet again in Section 5 as <b>SSE</b>.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="part" id="s3">
+    <div class="eyebrow">3 · Lecture 14, Eqns. 3 to 5</div>
+    <h2>The formula for b</h2>
+    <p>You don't find b by sliding. Calculus (set the slope of Q to zero for each coefficient) gives p equations that the best b must satisfy. In matrix form they're called the <b>normal equations</b>:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="Xt">Xᵀ</span><span class="sym" data-d="X">X</span><span class="sym" data-d="b"><b>b</b></span> = <span class="sym" data-d="Xt">Xᵀ</span><span class="sym" data-d="y"><b>y</b></span><span class="eqn">(Eqn. 4)</span> &nbsp;&nbsp;→&nbsp;&nbsp; <span class="sym" data-d="b"><b>b</b></span> = <span class="sym" data-d="inv">(XᵀX)<sup>−1</sup></span><span class="sym" data-d="Xt">Xᵀ</span><span class="sym" data-d="y"><b>y</b></span><span class="eqn">(Eqn. 5)</span></div>
+      <ul>
+        <li data-d="b"><b>b<span class="dshape">p × 1</span></b><span>The column of estimates (b<sub>0</sub>, b<sub>1</sub>, …, b<sub>p−1</sub>), Eqn. 3. This is what we're solving for.</span></li>
+        <li data-d="X"><b>X<span class="dshape">n × p</span></b><span>The data matrix from Section 1.</span></li>
+        <li data-d="Xt"><b>Xᵀ<span class="dshape">p × n</span></b><span>"X transpose": X flipped so its <b>columns become rows</b>. Row 1 of Xᵀ is the column of 1s, row 2 is the traffic column, row 3 is the competitors column.</span></li>
+        <li data-d="y"><b>y<span class="dshape">n × 1</span></b><span>The column of responses.</span></li>
+        <li data-d="inv"><b>(XᵀX)<sup>−1</sup><span class="dshape">p × p</span></b><span>The <b>inverse</b> of XᵀX: the matrix version of dividing. Just as 5 × (1/5) = 1, a matrix times its inverse gives the identity matrix I.</span></li>
+      </ul>
+    </div>
+    <p class="plain">To solve 5b = 20 you divide by 5. To solve (XᵀX)b = Xᵀy you multiply both sides by the inverse of XᵀX. That's all Eqn. 5 does.</p>
+
+    <h3>Step 1: build XᵀX and Xᵀy</h3>
+    <p>Each entry of a matrix product is "a row times a column": multiply matching entries and add. Since the rows of Xᵀ are the columns of X, every entry of XᵀX and Xᵀy is a <b>sum over the shops</b>. Click any entry to see which sum it is.</p>
+    <div class="panel">
+      <div class="mrow" id="xtx"></div>
+      <div class="readout" id="xtx-read" aria-live="polite" style="margin-top:14px">Click an entry of XᵀX or Xᵀy.</div>
+    </div>
+    <p>So XᵀX holds n, the sums of the predictors, and the sums of their squares and products. Xᵀy holds the sums of y and of each predictor times y. The 8 rows of data shrink into a 3 × 3 table and a 3 × 1 column.</p>
+
+    <h3>Step 2: invert XᵀX</h3>
+    <p>Inverting a 3 × 3 matrix by hand is long, and software does it in the exam's programming parts. You only need to know what it is and how to check it: XᵀX times its inverse must give I.</p>
+    <div class="panel"><div class="mrow" id="invm"></div>
+      <p class="hint" style="text-align:center;margin-bottom:0">For this data the inverse is (1/2656) × a matrix of whole numbers. 2656 is the determinant of XᵀX.</p></div>
+
+    <h3>Step 3: multiply</h3>
+    <div class="panel"><div class="mrow" id="bm"></div></div>
+    <p>Check the shapes as you go: (3 × 3)(3 × 1) = 3 × 1. In a product, the inside numbers must match and the outside numbers give the result's shape.</p>
+    <div class="callout accent">
+      <p><b>The fitted model:</b> ŷ = 3.774 + 2.934x<sub>1</sub> − 1.878x<sub>2</sub>. Each extra 100 people of traffic adds about $293 to average daily sales (with competitors held fixed), and each extra competitor takes away about $188 (with traffic held fixed).</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="part" id="s4">
+    <div class="eyebrow">4 · Lecture 14, Eqns. 6 to 14</div>
+    <h2>Fitted values, residuals, and the hat matrix</h2>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="yh"><b>ŷ</b></span> = X<span class="sym" data-d="b"><b>b</b></span><span class="eqn">(Eqn. 8)</span> &nbsp;&nbsp;&nbsp; <span class="sym" data-d="e"><b>e</b></span> = <b>y</b> − <b>ŷ</b> = <b>y</b> − X<b>b</b><span class="eqn">(Eqn. 9)</span></div>
+      <ul>
+        <li data-d="yh"><b>ŷ<span class="dshape">n × 1</span></b><span>The column of fitted values ŷ<sub>1</sub>, …, ŷ<sub>n</sub> (Eqn. 6). Row i of X times b gives ŷ<sub>i</sub> = b<sub>0</sub> + b<sub>1</sub>x<sub>i1</sub> + b<sub>2</sub>x<sub>i2</sub>.</span></li>
+        <li data-d="b"><b>b</b><span>The estimates from Section 3.</span></li>
+        <li data-d="e"><b>e<span class="dshape">n × 1</span></b><span>The column of residuals e<sub>1</sub>, …, e<sub>n</sub> (Eqn. 7): real minus fitted, for every observation at once.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <svg class="chart" id="res-svg" viewBox="0 0 640 280" role="img" aria-label="Real and fitted sales for each shop"></svg>
+      <p class="hint" style="margin-bottom:0">Filled dot = real sales y<sub>i</sub>. Hollow ring = fitted value ŷ<sub>i</sub>. The orange segment between them is the residual e<sub>i</sub>. Shop 3 is the model's biggest miss.</p>
+    </div>
+
+    <h3>The hat matrix H</h3>
+    <p>Plug the formula for b into ŷ = Xb: ŷ = X(XᵀX)⁻¹Xᵀy. Everything in front of y depends only on X, so the lecture gives it a name:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="yh"><b>ŷ</b></span> = <span class="sym" data-d="H">H</span><span class="sym" data-d="y"><b>y</b></span><span class="eqn">(Eqn. 10)</span>, &nbsp;&nbsp; <span class="sym" data-d="H">H</span> = X(XᵀX)<sup>−1</sup>Xᵀ<span class="eqn">(Eqn. 11)</span></div>
+      <ul>
+        <li data-d="H"><b>H<span class="dshape">n × n</span></b><span>The <b>hat matrix</b>. It turns y into ŷ, so it "puts the hat on y." It depends only on the predictors, not on y.</span></li>
+        <li data-d="y"><b>y</b><span>The real responses.</span></li>
+        <li data-d="yh"><b>ŷ</b><span>The fitted values.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Each fitted value is a weighted average of all the real values. Row i of H holds the weights: ŷ<sub>i</sub> = h<sub>i1</sub>y<sub>1</sub> + h<sub>i2</sub>y<sub>2</sub> + ⋯ + h<sub>in</sub>y<sub>n</sub>.</p>
+    <p>Here's H for the coffee data. Blue = positive weight, orange = negative, darker = bigger. <b>Click a row</b> to see how that shop's fitted value is built.</p>
+    <div class="panel">
+      <div style="overflow-x:auto"><table class="heat" id="heat"></table></div>
+      <div class="readout" id="heat-read" aria-live="polite" style="margin-top:12px">Click any cell.</div>
+    </div>
+    <ul>
+      <li><b>The diagonal, h<sub>ii</sub>, is the leverage</b> of observation i: how much its own y pulls its own fit. Shops with unusual x values (far from the middle of the data) have high leverage. The diagonal always adds up to p (here 0.498 + 0.378 + ⋯ + 0.462 = 3).</li>
+      <li><b>Row 3 is all 0.125 = 1/8.</b> Shop 3 sits exactly at the average traffic (5) and average competitors (2), so its fitted value is just the plain average of all 8 sales, ȳ = 14.69.</li>
+      <li><b>H is symmetric</b> (h<sub>ij</sub> = h<sub>ji</sub>) and <b>idempotent</b>: HH = H. Applying it twice changes nothing, because fitted values are already on the plane.</li>
+    </ul>
+
+    <h3>Residuals with H, and how much they vary</h3>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="e"><b>e</b></span> = (<span class="sym" data-d="I">I</span> − H)<b>y</b><span class="eqn">(Eqn. 12)</span> &nbsp;&nbsp; <span class="sym" data-d="v">σ<sup>2</sup>[<b>e</b>]</span> = σ<sup>2</sup>(I − H)<span class="eqn">(Eqn. 13)</span> &nbsp;&nbsp; <span class="sym" data-d="s">s<sup>2</sup>[<b>e</b>]</span> = <span class="sym" data-d="mse">MSE</span>(I − H)<span class="eqn">(Eqn. 14)</span></div>
+      <ul>
+        <li data-d="e"><b>e = (I − H)y</b><span>y − ŷ = Iy − Hy = (I − H)y. Same residuals, written with H.</span></li>
+        <li data-d="I"><b>I</b><span>The n × n identity matrix: 1s on the diagonal, 0s elsewhere. Iy = y.</span></li>
+        <li data-d="v"><b>σ<sup>2</sup>[e]</b><span>The true variance-covariance matrix of the residuals. The diagonal entry i is the variance of e<sub>i</sub>: σ<sup>2</sup>(1 − h<sub>ii</sub>).</span></li>
+        <li data-d="s"><b>s<sup>2</sup>[e]</b><span>The estimate of it. "s" instead of "σ" means "estimated from data."</span></li>
+        <li data-d="mse"><b>MSE</b><span>Our estimate of σ<sup>2</sup> (Section 5). Here MSE = 3.623.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Residuals don't all vary the same amount. A high-leverage point pulls the plane toward itself, so its residual tends to be smaller: its variance is σ²(1 − h<sub>ii</sub>), and a big h<sub>ii</sub> means a small 1 − h<sub>ii</sub>.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="part" id="s5">
+    <div class="eyebrow">5 · Lecture 14, Eqns. 15 to 19</div>
+    <h2>ANOVA: splitting up the variation</h2>
+    <p>Sales vary from shop to shop. How much of that variation does the model explain? Measure three things for each shop:</p>
+    <ul class="steps">
+      <li><span><b>Total deviation</b> y<sub>i</sub> − ȳ: how far the shop is from the plain average ȳ = 14.69 (the guess you'd make with no model).</span></li>
+      <li><span><b>Explained part</b> ŷ<sub>i</sub> − ȳ: how far the model moves its prediction away from the average.</span></li>
+      <li><span><b>Unexplained part</b> y<sub>i</sub> − ŷ<sub>i</sub>: the residual, what the model still misses.</span></li>
+    </ul>
+    <p>Explained + unexplained = total, for every shop. Square each column and add, and the same split holds for the sums:</p>
+    <div class="panel"><div style="overflow-x:auto"><table id="sstab"></table></div></div>
+    <div class="panel">
+      <div class="sbar"><div class="r" id="sb-r"></div><div class="e" id="sb-e"></div></div>
+      <div class="sbar-lab"><span>SSR = 305.33 (explained, 94.4%)</span><span>SSE = 18.11 (unexplained)</span></div>
+      <p class="hint" style="margin:0">The whole bar is SSTO = 323.45, the total variation in sales.</p>
+    </div>
+    <ul>
+      <li><b>SSTO</b> (total sum of squares) = Σ(y<sub>i</sub> − ȳ)<sup>2</sup></li>
+      <li><b>SSR</b> (regression sum of squares) = Σ(ŷ<sub>i</sub> − ȳ)<sup>2</sup></li>
+      <li><b>SSE</b> (error sum of squares) = Σ(y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup> = Σe<sub>i</sub><sup>2</sup>, the smallest possible Q from Section 2</li>
+    </ul>
+
+    <h3>The same sums in matrix form</h3>
+    <p>The lecture writes them with matrices. They give the same numbers. You need one new matrix, <b>J</b>:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="ssto">SSTO</span> = <span class="sym" data-d="yt"><b>y</b>ᵀ</span>(I − <span class="sym" data-d="J"><sup>1</sup>⁄<sub>n</sub>J</span>)<b>y</b><span class="eqn">(Eqn. 15)</span></div>
+      <ul>
+        <li data-d="J"><b>J<span class="dshape">n × n</span></b><span>A matrix where <b>every entry is 1</b>. J times y adds up all the y's in every row, so (1/n)Jy is a column where every entry is ȳ.</span></li>
+        <li data-d="ssto"><b>(I − (1/n)J)y</b><span>y minus a column of ȳ's: the column of deviations y<sub>i</sub> − ȳ.</span></li>
+        <li data-d="yt"><b>yᵀ</b><span>y laid on its side as a row. A row times a column multiplies matching entries and adds. Here it works out to Σ(y<sub>i</sub> − ȳ)<sup>2</sup>.</span></li>
+      </ul>
+    </div>
+    <div class="panel"><div class="mrow" id="jdemo"></div><p class="hint" style="text-align:center;margin-bottom:0">With n = 4: each row of J adds up all four y's. Divide by 4 and every entry is the average.</p></div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="sse">SSE</span> = <span class="sym" data-d="ete"><b>e</b>ᵀ<b>e</b></span> = <span class="sym" data-d="short"><b>y</b>ᵀ<b>y</b> − <b>b</b>ᵀXᵀ<b>y</b></span> = <span class="sym" data-d="h"><b>y</b>ᵀ(I − H)<b>y</b></span><span class="eqn">(Eqn. 16)</span></div>
+      <ul>
+        <li data-d="ete"><b>eᵀe</b><span>A column times itself (as a row) = the sum of its squared entries = Σe<sub>i</sub><sup>2</sup>.</span></li>
+        <li data-d="short"><b>yᵀy − bᵀXᵀy</b><span>A shortcut using pieces you already have: yᵀy = Σy<sub>i</sub><sup>2</sup> = 2049.23, and bᵀXᵀy = 2031.12. So SSE = 18.11.</span></li>
+        <li data-d="h"><b>yᵀ(I − H)y</b><span>Since e = (I − H)y. Same number again.</span></li>
+      </ul>
+    </div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="ssr">SSR</span> = <b>y</b>ᵀ(<span class="sym" data-d="H">H</span> − <span class="sym" data-d="J"><sup>1</sup>⁄<sub>n</sub>J</span>)<b>y</b><span class="eqn">(Eqn. 17)</span></div>
+      <ul>
+        <li data-d="H"><b>Hy</b><span>The fitted values ŷ.</span></li>
+        <li data-d="J"><b>(1/n)Jy</b><span>The column of ȳ's, as before. So (H − J/n)y = ŷ − ȳ, the explained deviations.</span></li>
+        <li data-d="ssr"><b>SSR</b><span>Works out to Σ(ŷ<sub>i</sub> − ȳ)<sup>2</sup>. Also SSR = SSTO − SSE.</span></li>
+      </ul>
+    </div>
+    <p class="plain">The pattern in all three: <b>y</b>ᵀ(some matrix)<b>y</b>. The matrix picks which deviation you're squaring: from the average (I − J/n), from the fit (I − H), or fit from average (H − J/n). This form is called a <b>quadratic form</b>.</p>
+
+    <h3>Degrees of freedom and mean squares</h3>
+    <p><b>Degrees of freedom (df)</b> count how many independent pieces of information are left after estimating things. Every estimated parameter uses one up.</p>
+    <ul>
+      <li><b>SSTO: n − 1 = 7.</b> It measures deviations from ȳ, which is 1 estimate.</li>
+      <li><b>SSE: n − p = 5.</b> It measures deviations from the fitted plane, which needed p = 3 estimates (b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub>).</li>
+      <li><b>SSR: p − 1 = 2.</b> The difference, (n − 1) − (n − p). One per predictor.</li>
+    </ul>
+    <p>A <b>mean square</b> is a sum of squares divided by its df, an average per degree of freedom:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="msr">MSR</span> = <sup>SSR</sup>⁄<sub>p − 1</sub><span class="eqn">(Eqn. 18)</span> &nbsp;&nbsp;&nbsp; <span class="sym" data-d="mse">MSE</span> = <sup>SSE</sup>⁄<sub>n − p</sub><span class="eqn">(Eqn. 19)</span></div>
+      <ul>
+        <li data-d="msr"><b>MSR</b><span>Mean square for regression: 305.33 / 2 = 152.67.</span></li>
+        <li data-d="mse"><b>MSE</b><span>Mean square error: 18.11 / 5 = 3.623. This is our <b>estimate of σ<sup>2</sup></b>, the error variance. √MSE = 1.90 is the typical size of a miss, about $190.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div style="overflow-x:auto"><table class="anova">
+        <thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>Coffee data: SS · df · MS</th></tr></thead>
+        <tbody>
+          <tr><td>Regression</td><td class="math">SSR = <b>y</b>ᵀ(H − J/n)<b>y</b></td><td class="math">p − 1</td><td class="math">MSR = SSR/(p − 1)</td><td class="num">305.33 · 2 · 152.67</td></tr>
+          <tr><td>Error</td><td class="math">SSE = <b>y</b>ᵀ(I − H)<b>y</b></td><td class="math">n − p</td><td class="math">MSE = SSE/(n − p)</td><td class="num">18.11 · 5 · 3.623</td></tr>
+          <tr><td>Total</td><td class="math">SSTO = <b>y</b>ᵀ(I − J/n)<b>y</b></td><td class="math">n − 1</td><td></td><td class="num">323.45 · 7</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <h3>What the mean squares are expected to be</h3>
+    <ul>
+      <li><b>E[MSE] = σ<sup>2</sup></b>, always. On average, MSE hits the true error variance.</li>
+      <li><b>E[MSR] = σ<sup>2</sup> + (an extra amount)</b>. The extra amount (the lecture writes it out for p − 1 = 2) is <b>zero only if every β<sub>1</sub>, …, β<sub>p−1</sub> is 0</b>, and positive otherwise.</li>
+    </ul>
+    <p class="plain">If the predictors do nothing, MSR and MSE both estimate σ², so their ratio is near 1. If the predictors matter, MSR is bigger, so the ratio is well above 1. That ratio is the F test.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="part" id="s6">
+    <div class="eyebrow">6 · Lecture 14, Eqns. 20 to 22</div>
+    <h2>The F test: does the model explain anything at all?</h2>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="h0">H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = ⋯ = β<sub>p−1</sub> = 0</span> &nbsp;&nbsp; vs. &nbsp;&nbsp; <span class="sym" data-d="ha">H<sub>a</sub>: not all β<sub>k</sub> equal 0</span><span class="eqn">(Eqn. 20)</span></div>
+      <ul>
+        <li data-d="h0"><b>H<sub>0</sub></b><span>The <b>null hypothesis</b>: none of the predictors is related to y. Notice β<sub>0</sub> is not included.</span></li>
+        <li data-d="ha"><b>H<sub>a</sub></b><span>The <b>alternative</b>: at least one predictor is related to y. It doesn't say which one.</span></li>
+      </ul>
+    </div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="F">F*</span> = <sup>MSR</sup>⁄<sub>MSE</sub><span class="eqn">(Eqn. 21)</span> &nbsp;&nbsp; If F* &gt; <span class="sym" data-d="crit">F(<span class="sym" data-d="a">1 − α</span>; <span class="sym" data-d="d1">p − 1</span>, <span class="sym" data-d="d2">n − p</span>)</span>, conclude H<sub>a</sub><span class="eqn">(Eqn. 22)</span></div>
+      <ul>
+        <li data-d="F"><b>F*</b><span>The <b>test statistic</b> you compute from the data. Here 152.67 / 3.623 = 42.14.</span></li>
+        <li data-d="crit"><b>F(1 − α; p − 1, n − p)</b><span>The <b>critical value</b> from the F table: the cutoff that F* only exceeds by chance α of the time when H<sub>0</sub> is true.</span></li>
+        <li data-d="a"><b>α</b><span>"Alpha," the <b>significance level</b>: the chance of a false alarm (rejecting H<sub>0</sub> when it's true) you're willing to accept. Usually 0.05, so 1 − α = 0.95 is the 95th percentile.</span></li>
+        <li data-d="d1"><b>p − 1</b><span>The <b>numerator df</b>, from MSR. Here 2.</span></li>
+        <li data-d="d2"><b>n − p</b><span>The <b>denominator df</b>, from MSE. Here 5.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Compute F* = MSR/MSE. If it's bigger than the table cutoff, the predictors, taken together, explain more than chance would. Otherwise you can't conclude any relation.</p>
+    <div class="panel">
+      <div class="slider-row"><span>Significance level α:</span>
+        <div class="seg" role="group" aria-label="Alpha" id="aseg">
+          <button type="button" data-a="0" aria-pressed="false">0.10</button>
+          <button type="button" data-a="1" aria-pressed="true">0.05</button>
+          <button type="button" data-a="2" aria-pressed="false">0.01</button>
+        </div></div>
+      <svg class="chart" id="f-svg" viewBox="0 0 640 260" role="img" aria-label="F distribution with 2 and 5 degrees of freedom and the rejection region"></svg>
+      <p class="hint" style="margin-bottom:0">The curve is how F* would be spread out if H<sub>0</sub> were true. The shaded tail has area α. Our F* = 42.14 is so far right it's off the chart.</p>
+    </div>
+    <ul class="steps">
+      <li><span><b>Hypotheses:</b> H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = 0 (neither traffic nor competitors matters) vs. H<sub>a</sub>: at least one is not 0.</span></li>
+      <li><span><b>Statistic:</b> F* = MSR/MSE = 152.67 / 3.623 = 42.14.</span></li>
+      <li><span><b>Cutoff:</b> α = 0.05, df = (p − 1, n − p) = (2, 5). From the F table, F(0.95; 2, 5) = 5.79.</span></li>
+      <li><span><b>Compare:</b> 42.14 &gt; 5.79.</span></li>
+      <li><span><b>Conclude H<sub>a</sub>:</b> sales are related to traffic and/or competitors. (The p-value is 0.0007, far below 0.05.)</span></li>
+    </ul>
+    <div class="callout"><p><b>Two cautions from the lecture.</b> A significant F says <b>some</b> relation exists. It doesn't say which predictor matters (Section 8 does that), and it doesn't promise the model predicts well enough to be useful. With one predictor (p − 1 = 1), this F test is the same as the simple regression test of β<sub>1</sub> = 0.</p></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="part" id="s7">
+    <div class="eyebrow">7 · Lecture 14, Eqns. 23 to 26</div>
+    <h2>R², adjusted R², and R</h2>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="R2">R<sup>2</sup></span> = <sup>SSR</sup>⁄<sub>SSTO</sub> = 1 − <sup>SSE</sup>⁄<sub>SSTO</sub><span class="eqn">(Eqn. 23)</span></div>
+      <ul>
+        <li data-d="R2"><b>R<sup>2</sup></b><span>The <b>coefficient of multiple determination</b>: the fraction of the total variation in y that the predictors explain. Always between 0 and 1 (Eqn. 24). Here 305.33 / 323.45 = <b>0.944</b>.</span></li>
+      </ul>
+    </div>
+    <p class="plain">The model explains 94.4% of the shop-to-shop variation in sales. It's the blue share of the bar in Section 5.</p>
+    <p><b>The catch:</b> adding <b>any</b> predictor, even a useless one, can never raise SSE (least squares can always set its b to 0), and SSTO doesn't change. So R² never goes down when you add predictors. The fix divides each sum of squares by its df:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="Ra">R<sub>a</sub><sup>2</sup></span> = 1 − <sup>SSE/(n − p)</sup>⁄<sub>SSTO/(n − 1)</sub> = 1 − <span class="sym" data-d="pen">(<sup>n − 1</sup>⁄<sub>n − p</sub>)</span><sup>SSE</sup>⁄<sub>SSTO</sub><span class="eqn">(Eqn. 25)</span></div>
+      <ul>
+        <li data-d="Ra"><b>R<sub>a</sub><sup>2</sup></b><span>The <b>adjusted</b> R². Here 1 − (7/5)(18.11/323.45) = <b>0.922</b>.</span></li>
+        <li data-d="pen"><b>(n − 1)/(n − p)</b><span>The <b>penalty</b>. Each new predictor raises p, which shrinks n − p and makes this factor bigger. A new predictor has to lower SSE enough to beat that.</span></li>
+      </ul>
+    </div>
+    <p>Here's what happens if we add a junk predictor, the last digit of each shop's street address:</p>
+    <div class="panel">
+      <svg class="chart" id="r2-svg" viewBox="0 0 640 230" role="img" aria-label="R squared and adjusted R squared for three models"></svg>
+      <p class="hint" style="margin-bottom:0">Adding competitors raises both. Adding the junk digit nudges R² up (0.944 → 0.946) but pulls adjusted R² down (0.922 → 0.906). Adjusted R² catches that the junk isn't worth its degree of freedom.</p>
+    </div>
+    <p><b>R</b>, the <b>coefficient of multiple correlation</b>, is the positive square root of R² (Eqn. 26): √0.944 = 0.972.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="part" id="s8">
+    <div class="eyebrow">8 · Lecture 14, Eqns. 27 to 37</div>
+    <h2>Inference about each β<sub>k</sub></h2>
+    <p>The F test checks all predictors together. Now we look at them <b>one at a time</b>: is traffic related to sales? Is competition? For that we need to know how much each estimate b<sub>k</sub> would bounce around if we collected new data.</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="Eb">E[<b>b</b>] = <b>β</b></span><span class="eqn">(Eqn. 27)</span> &nbsp;&nbsp; <span class="sym" data-d="s2b">σ<sup>2</sup>[<b>b</b>]</span> = σ<sup>2</sup>(XᵀX)<sup>−1</sup><span class="eqn">(Eqn. 29)</span> &nbsp;&nbsp; <span class="sym" data-d="est">s<sup>2</sup>[<b>b</b>] = MSE(XᵀX)<sup>−1</sup></span><span class="eqn">(Eqn. 31)</span></div>
+      <ul>
+        <li data-d="Eb"><b>E[b] = β</b><span>The estimates are <b>unbiased</b>: on average over many samples, b hits the true β exactly.</span></li>
+        <li data-d="s2b"><b>σ<sup>2</sup>[b]<span class="dshape">p × p</span></b><span>The <b>variance-covariance matrix</b> of the estimates (Eqn. 28). Diagonal: the variance of each b<sub>k</sub>. Off-diagonal: covariances, how pairs of estimates move together.</span></li>
+        <li data-d="est"><b>s<sup>2</sup>[b]</b><span>The estimate of it (Eqn. 30): replace the unknown σ² with MSE. That's the matrix you actually use.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Take the (XᵀX)⁻¹ you already computed for b, multiply every entry by MSE, and you get the spread of every estimate.</p>
+    <div class="panel">
+      <div class="mrow" id="s2bm"></div>
+      <div class="readout" id="s2b-read" aria-live="polite" style="margin-top:12px">Click an entry of s²[b].</div>
+    </div>
+    <p>The square root of a diagonal entry is the <b>standard error</b> s[b<sub>k</sub>]: the typical distance between b<sub>k</sub> and the true β<sub>k</sub>.</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="t">t*</span> = <sup><span class="sym" data-d="bk">b<sub>k</sub></span></sup>⁄<sub><span class="sym" data-d="se">s[b<sub>k</sub>]</span></sub><span class="eqn">(Eqn. 35)</span> &nbsp;&nbsp;&nbsp; <span class="sym" data-d="ci">b<sub>k</sub> ± <span class="sym" data-d="tc">t(1 − α/2; n − p)</span> s[b<sub>k</sub>]</span><span class="eqn">(Eqn. 33)</span></div>
+      <ul>
+        <li data-d="bk"><b>b<sub>k</sub></b><span>The estimate for coefficient k.</span></li>
+        <li data-d="se"><b>s[b<sub>k</sub>]</b><span>Its standard error: √(diagonal entry k of s²[b]).</span></li>
+        <li data-d="t"><b>t*</b><span>How many standard errors b<sub>k</sub> is from 0. Used to test H<sub>0</sub>: β<sub>k</sub> = 0 vs. H<sub>a</sub>: β<sub>k</sub> ≠ 0 (Eqn. 34). If |t*| &gt; t(1 − α/2; n − p), conclude H<sub>a</sub> (Eqns. 36 and 37).</span></li>
+        <li data-d="tc"><b>t(1 − α/2; n − p)</b><span>The cutoff from the t table with n − p df. α/2 because the test is two-sided: half of α in each tail. For α = 0.05 and 5 df: t(0.975; 5) = 2.571.</span></li>
+        <li data-d="ci"><b>b<sub>k</sub> ± …</b><span>The <b>confidence interval</b> for β<sub>k</sub>: a range of plausible values for the true coefficient, with confidence 1 − α.</span></li>
+      </ul>
+    </div>
+    <p class="plain">These work exactly like simple regression. The only change: the df is n − p instead of n − 2, because the model estimated p coefficients (Eqn. 32 says (b<sub>k</sub> − β<sub>k</sub>)/s[b<sub>k</sub>] follows a t distribution with n − p df).</p>
+    <h3>Worked example: does competition matter?</h3>
+    <ul class="steps">
+      <li><span><b>Estimate and standard error:</b> b<sub>2</sub> = −1.878. From s²[b], s²[b<sub>2</sub>] = 0.3055, so s[b<sub>2</sub>] = √0.3055 = 0.553.</span></li>
+      <li><span><b>Test H<sub>0</sub>: β<sub>2</sub> = 0:</b> t* = −1.878 / 0.553 = −3.40. With α = 0.05: |t*| = 3.40 &gt; t(0.975; 5) = 2.571, so conclude H<sub>a</sub>. Competition is related to sales, with traffic in the model.</span></li>
+      <li><span><b>95% confidence interval:</b> −1.878 ± 2.571 × 0.553 = −1.878 ± 1.421 = <b>(−3.30, −0.46)</b>. Each extra competitor lowers average daily sales by somewhere between $46 and $330, holding traffic fixed. The interval doesn't contain 0, which matches the test.</span></li>
+    </ul>
+    <h3>Reading the software output</h3>
+    <p>Python's statsmodels prints all of this in one table. Click a column header to see where each number comes from.</p>
+    <div class="panel">
+      <div class="out"><table id="outtab">
+        <thead><tr><th></th><th data-c="1">coef</th><th data-c="2">std err</th><th data-c="3">t</th><th data-c="4">P&gt;|t|</th><th data-c="5">[0.025</th><th data-c="6">0.975]</th></tr></thead>
+        <tbody>
+          <tr><td>Intercept</td><td>3.7742</td><td>2.321</td><td>1.626</td><td>0.165</td><td>-2.191</td><td>9.739</td></tr>
+          <tr><td>traffic</td><td>2.9337</td><td>0.362</td><td>8.107</td><td>0.000</td><td>2.004</td><td>3.864</td></tr>
+          <tr><td>competitors</td><td>-1.8777</td><td>0.553</td><td>-3.397</td><td>0.019</td><td>-3.299</td><td>-0.457</td></tr>
+        </tbody>
+      </table></div>
+      <div class="readout" id="out-read" aria-live="polite" style="margin-top:12px">Click a column header.</div>
+      <p class="hint" style="margin-bottom:0">The same summary also shows R-squared 0.944, Adj. R-squared 0.922, F-statistic 42.14, and Prob (F-statistic) 0.000742, which match Sections 6 and 7.</p>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="part" id="s9">
+    <div class="eyebrow">9 · Lecture 14, Eqns. 38 to 46</div>
+    <h2>Mean response and prediction of a new observation</h2>
+    <p>Two different questions about a shop with traffic 6 and 2 competitors:</p>
+    <ul>
+      <li><b>Mean response:</b> what are the <b>average</b> sales of <b>all</b> shops like that? Answer with a <b>confidence interval</b>.</li>
+      <li><b>New observation:</b> what will <b>one</b> new shop like that sell? Answer with a <b>prediction interval</b>.</li>
+    </ul>
+    <p>First, put the chosen predictor values in a column, with a 1 on top for the intercept:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="xh"><b>x</b><sub>h</sub></span> = (1, x<sub>h1</sub>, …, x<sub>h,p−1</sub>)ᵀ<span class="eqn">(Eqn. 38)</span> &nbsp;&nbsp; <span class="sym" data-d="yh">ŷ<sub>h</sub></span> = <span class="sym" data-d="xht"><b>x</b><sub>h</sub>ᵀ</span><b>b</b><span class="eqn">(Eqn. 40)</span></div>
+      <ul>
+        <li data-d="xh"><b>x<sub>h</sub><span class="dshape">p × 1</span></b><span>The predictor values you're asking about. "h" just labels this particular setting. For traffic 6 and 2 competitors, x<sub>h</sub> = (1, 6, 2)ᵀ.</span></li>
+        <li data-d="xht"><b>x<sub>h</sub>ᵀ</b><span>The same values as a row, so x<sub>h</sub>ᵀb is a row times a column: 1·b<sub>0</sub> + 6·b<sub>1</sub> + 2·b<sub>2</sub>.</span></li>
+        <li data-d="yh"><b>ŷ<sub>h</sub></b><span>The estimated mean response: 3.774 + 6(2.934) + 2(−1.878) = 17.62. It's unbiased for the true mean E[y<sub>h</sub>] = x<sub>h</sub>ᵀβ (Eqns. 39 and 41).</span></li>
+      </ul>
+    </div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="s2">s<sup>2</sup>[ŷ<sub>h</sub>]</span> = MSE · <span class="sym" data-d="q"><b>x</b><sub>h</sub>ᵀ(XᵀX)<sup>−1</sup><b>x</b><sub>h</sub></span><span class="eqn">(Eqn. 43)</span> &nbsp;&nbsp; <span class="sym" data-d="ci">ŷ<sub>h</sub> ± t(1 − α/2; n − p) s[ŷ<sub>h</sub>]</span><span class="eqn">(Eqn. 44)</span></div>
+      <ul>
+        <li data-d="q"><b>x<sub>h</sub>ᵀ(XᵀX)<sup>−1</sup>x<sub>h</sub></b><span>A single number (row × matrix × column). It's small near the center of the data and grows as x<sub>h</sub> moves away from it.</span></li>
+        <li data-d="s2"><b>s<sup>2</sup>[ŷ<sub>h</sub>]</b><span>The estimated variance of ŷ<sub>h</sub>: how uncertain the <b>plane's height</b> is at x<sub>h</sub>. The lecture also writes it x<sub>h</sub>ᵀs²[b]x<sub>h</sub>, which is the same thing.</span></li>
+        <li data-d="ci"><b>Confidence interval</b><span>For the mean response E[y<sub>h</sub>].</span></li>
+      </ul>
+    </div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="sp">s<sup>2</sup>[pred]</span> = <span class="sym" data-d="mse">MSE</span> + <span class="sym" data-d="s2">s<sup>2</sup>[ŷ<sub>h</sub>]</span><span class="eqn">(Eqn. 46)</span> &nbsp;&nbsp; <span class="sym" data-d="pi">ŷ<sub>h</sub> ± t(1 − α/2; n − p) s[pred]</span><span class="eqn">(Eqn. 45)</span></div>
+      <ul>
+        <li data-d="mse"><b>MSE</b><span>The spread of one shop around the plane (its own random error).</span></li>
+        <li data-d="s2"><b>s<sup>2</sup>[ŷ<sub>h</sub>]</b><span>The uncertainty in where the plane is.</span></li>
+        <li data-d="sp"><b>s<sup>2</sup>[pred]</b><span>Both uncertainties added: MSE(1 + x<sub>h</sub>ᵀ(XᵀX)<sup>−1</sup>x<sub>h</sub>).</span></li>
+        <li data-d="pi"><b>Prediction interval</b><span>For one new observation y<sub>h(new)</sub>.</span></li>
+      </ul>
+    </div>
+    <p class="plain">The average of many shops is easier to pin down than one shop, because one shop also has its own random luck. So the prediction interval is always wider than the confidence interval.</p>
+    <div class="panel">
+      <div class="slider-row"><label for="hx1" style="min-width:170px">Traffic x<sub>h1</sub>: <b id="hx1v"></b></label><input type="range" id="hx1" min="2" max="8" step="0.5" value="6"></div>
+      <div class="slider-row"><label for="hx2" style="min-width:170px">Competitors x<sub>h2</sub>: <b id="hx2v"></b></label><input type="range" id="hx2" min="0" max="4" step="1" value="2"></div>
+      <svg class="chart" id="ci-svg" viewBox="0 0 640 170" role="img" aria-label="Confidence and prediction intervals"></svg>
+      <div class="readout" id="ci-read" aria-live="polite"></div>
+      <p class="hint" style="margin-bottom:0">Try traffic 5 and 2 competitors, the center of the data: the intervals are at their narrowest. Move toward a corner (traffic 2, 0 competitors) and both widen.</p>
+    </div>
+  </section>
+
+  <!-- 10 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">10 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>No hand calculations here. In class the software does the math, so these problems give you the output and ask you to read it and explain it. Try each one before opening the solution. The solutions explain <b>why</b>, so you can explain it too.</p>
+    <div class="prob-tools"><span class="hint">5 problems</span><button type="button" class="btn ghost" id="toggle-all">Show all solutions</button></div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Shapes and df</span><h4>Know your dimensions</h4></div>
+      <p>A study fits a model with 3 predictors to n = 25 observations.</p>
+      <ol type="a"><li>What is p? Give the shapes of X, <b>y</b>, <b>b</b>, XᵀX, H, and s²[<b>b</b>].</li><li>Give the df for SSR, SSE, and SSTO.</li><li>What t value do you need for a 95% confidence interval for β<sub>2</sub>? (Just name it.)</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">p = 4</span> (3 predictors + the intercept). Then:</p>
+        <ul>
+          <li>X: <b>25 × 4</b>, one row per observation, one column per coefficient.</li>
+          <li><b>y</b>: <b>25 × 1</b>, one response per observation.</li>
+          <li><b>b</b>: <b>4 × 1</b>, one estimate per coefficient.</li>
+          <li>XᵀX: (4 × 25)(25 × 4) = <b>4 × 4</b>. The inside numbers (25) cancel.</li>
+          <li>H = X(XᵀX)⁻¹Xᵀ: (25 × 4)(4 × 4)(4 × 25) = <b>25 × 25</b>. It maps y (25 values) to ŷ (25 values).</li>
+          <li>s²[b] = MSE(XᵀX)⁻¹: <b>4 × 4</b>, one row and column per coefficient.</li>
+        </ul>
+        <p class="why"><b class="k">Why:</b> anything about the <b>observations</b> has n in it, anything about the <b>coefficients</b> has p in it.</p>
+        <p><b>(b)</b> <b>SSR: p − 1 = 3. SSE: n − p = 21. SSTO: n − 1 = 24.</b> Check: 3 + 21 = 24. SSE loses one df per estimated coefficient (4), SSTO loses one for ȳ.</p>
+        <p><b>(c)</b> <span class="answer">t(0.975; 21)</span>. 95% means α = 0.05, the interval is two-sided so you use 1 − α/2 = 0.975, and the df is n − p = 21.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Reading the output</span><h4>The coefficient table</h4></div>
+      <p>A gym chain models <b>new memberships sold per month</b> (y) at 25 locations. The predictors are ad spend (x<sub>1</sub>, in $1,000s), classes offered per week (x<sub>2</sub>), and downtown (x<sub>3</sub> = 1 if the gym is downtown, 0 if not). The software prints:</p>
+      <div class="out"><table>
+        <thead><tr><th></th><th>coef</th><th>std err</th><th>t</th><th>P&gt;|t|</th><th>[0.025</th><th>0.975]</th></tr></thead>
+        <tbody>
+          <tr><td>Intercept</td><td>12.40</td><td>6.100</td><td>2.033</td><td>0.055</td><td>-0.286</td><td>25.086</td></tr>
+          <tr><td>ad_spend</td><td>3.85</td><td>0.920</td><td>4.185</td><td>0.000</td><td>1.937</td><td>5.763</td></tr>
+          <tr><td>classes</td><td>0.62</td><td>0.410</td><td>1.512</td><td>0.145</td><td>-0.233</td><td>1.473</td></tr>
+          <tr><td>downtown</td><td>9.10</td><td>3.700</td><td>2.459</td><td>0.023</td><td>1.405</td><td>16.795</td></tr>
+        </tbody>
+      </table></div>
+      <ol type="a"><li>Write the fitted regression function.</li><li>Interpret the ad_spend and downtown coefficients in words.</li><li>Which predictors are significant at α = 0.05? Which at α = 0.01?</li><li>The 95% confidence interval for classes is (−0.23, 1.47). What does that tell you, and how does it match (c)?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="math">ŷ = 12.40 + 3.85x<sub>1</sub> + 0.62x<sub>2</sub> + 9.10x<sub>3</sub></span>. The coef column lists b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub> in order, and each one multiplies its predictor.</p>
+        <p><b>(b)</b> <span class="answer">ad_spend:</span> each extra $1,000 in ads goes with about 3.85 more memberships per month on average, <b>for gyms with the same classes and location type</b>.</p>
+        <p><span class="answer">downtown:</span> downtown gyms sell about 9.1 more memberships per month on average than non-downtown gyms <b>with the same ad spend and classes</b>.</p>
+        <p class="why"><b class="k">Why downtown reads differently:</b> it's an indicator (Lecture 13). It doesn't go up "by 1 unit" in a smooth way. It switches between the baseline class (not downtown, x<sub>3</sub> = 0) and downtown (x<sub>3</sub> = 1), so its coefficient is the gap between the two groups.</p>
+        <p><b>(c)</b> Compare each P&gt;|t| with α. A p-value below α means conclude H<sub>a</sub>: β<sub>k</sub> ≠ 0.</p>
+        <ul>
+          <li>α = 0.05: <span class="answer">ad_spend (0.000) and downtown (0.023)</span>. classes (0.145) is not.</li>
+          <li>α = 0.01: <span class="answer">only ad_spend</span>. downtown's 0.023 is above 0.01.</li>
+        </ul>
+        <p class="why"><b class="k">Why the answers differ:</b> a smaller α demands stronger evidence. "0.000" just means the p-value rounds to 0 at three decimals, so it's smaller than any usual α.</p>
+        <p><b>(d)</b> The interval contains 0, so <span class="answer">β<sub>2</sub> = 0 is a plausible value</span>: there's no clear evidence that the number of classes matters once ad spend and location are in the model. This matches (c): a 95% interval contains 0 exactly when the test at α = 0.05 doesn't reject H<sub>0</sub>. It doesn't prove classes have no effect. The data just can't tell.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">ANOVA and F test</span><h4>Reading the ANOVA table</h4></div>
+      <p>Same gym model (n = 25, 3 predictors). The software's ANOVA table:</p>
+      <div style="overflow-x:auto"><table class="anova">
+        <thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p-value</th></tr></thead>
+        <tbody>
+          <tr><td>Regression</td><td>900</td><td>3</td><td>300.0</td><td>21.0</td><td>&lt; 0.001</td></tr>
+          <tr><td>Error</td><td>300</td><td>21</td><td>14.29</td><td></td><td></td></tr>
+          <tr><td>Total</td><td>1200</td><td>24</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <ol type="a"><li>Where do the df 3, 21, and 24 come from?</li><li>State H<sub>0</sub> and H<sub>a</sub> for the F test, and give the conclusion at α = 0.05.</li><li>Which number in the table estimates σ², the error variance?</li><li>What fraction of the variation in memberships does the model explain?</li><li>The F test is significant, but classes wasn't significant in Problem 2. Is that a contradiction?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> n = 25 and p = 4 (3 predictors + the intercept). <span class="answer">Regression: p − 1 = 3. Error: n − p = 21. Total: n − 1 = 24.</span> Error loses one df per estimated coefficient, and regression gets one per predictor. Check: 3 + 21 = 24.</p>
+        <p><b>(b)</b> H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = β<sub>3</sub> = 0 (no predictor is related to memberships). H<sub>a</sub>: not all of them are 0. The p-value is below 0.001, which is below 0.05, so <span class="answer">conclude H<sub>a</sub></span>: at least one predictor is related to memberships.</p>
+        <p class="why"><b class="k">Why F is so big:</b> F = MSR/MSE. If H<sub>0</sub> were true, MSR and MSE would both estimate σ² and F would be near 1. An F of 21 means the predictors explain far more than chance would.</p>
+        <p><b>(c)</b> <span class="answer">MSE = 14.29.</span> E[MSE] = σ², so MSE is the estimate of the error variance. Its square root is the typical size of a miss.</p>
+        <p><b>(d)</b> R² = SSR/SSTO = 900/1200 = <span class="answer">0.75, or 75%</span>. Regression's share of the total sum of squares is the explained part.</p>
+        <p><b>(e)</b> <span class="answer">No.</span> The F test checks all predictors <b>together</b>: is at least one useful? Yes, ad spend and downtown are. The t test checks <b>one</b> predictor with the others already in the model. Both results can be true at the same time.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">R² vs. adjusted R²</span><h4>Which model?</h4></div>
+      <p>The gym analyst fits four models and gets:</p>
+      <div style="overflow-x:auto"><table class="anova">
+        <thead><tr><th>Model</th><th style="text-align:left">Predictors</th><th>R²</th><th>R²<sub>a</sub></th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td style="text-align:left">ad spend</td><td>0.533</td><td>0.513</td></tr>
+          <tr><td>B</td><td style="text-align:left">ad spend, downtown</td><td>0.723</td><td>0.698</td></tr>
+          <tr><td>C</td><td style="text-align:left">ad spend, downtown, classes</td><td>0.750</td><td>0.714</td></tr>
+          <tr><td>D</td><td style="text-align:left">C + manager's birth month</td><td>0.752</td><td>0.702</td></tr>
+        </tbody>
+      </table></div>
+      <ol type="a"><li>R² goes up every time a predictor is added, even the manager's birth month. Why?</li><li>Which model does adjusted R² prefer? Why did it drop from C to D?</li><li>Should you just pick the model with the highest R²?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> Least squares picks the b's that make SSE as small as possible. With a new column, it could always give that column b = 0 and get the old SSE back, so <b>SSE can't go up</b>. SSTO doesn't change, so R² = 1 − SSE/SSTO <span class="answer">can't go down</span>. Any random column matches a little bit of the leftover noise, so R² ticks up a little.</p>
+        <p><b>(b)</b> <span class="answer">Model C</span> (0.714 is the highest R²<sub>a</sub>). R²<sub>a</sub> multiplies SSE/SSTO by the penalty (n − 1)/(n − p). Adding birth month raises p, so the penalty grows, but SSE barely drops (R² only rose 0.002). The penalty wins, so R²<sub>a</sub> drops.</p>
+        <p><b>(c)</b> <span class="answer">No.</span> R² always favors the biggest model, junk included. To compare models with different numbers of predictors, use R²<sub>a</sub> (or the Lecture 21 criteria like C<sub>p</sub>, AIC, and SBC).</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Mean response vs. prediction</span><h4>Reading interval output</h4></div>
+      <p>Back to the coffee shops. The chain is looking at two possible new locations. Python's <code>get_prediction(...).summary_frame()</code> prints (sales in $100s):</p>
+      <div class="out"><table>
+        <thead><tr><th></th><th>traffic</th><th>competitors</th><th>mean</th><th>mean_ci_lower</th><th>mean_ci_upper</th><th>obs_ci_lower</th><th>obs_ci_upper</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>5</td><td>2</td><td>14.69</td><td>12.96</td><td>16.42</td><td>9.50</td><td>19.88</td></tr>
+          <tr><td>B</td><td>2</td><td>0</td><td>9.64</td><td>5.10</td><td>14.18</td><td>2.97</td><td>16.31</td></tr>
+        </tbody>
+      </table></div>
+      <ol type="a"><li>The chain asks: "What are the average daily sales of all shops like location A?" Which interval answers that? Which one answers "What will one new shop at A sell?"</li><li>Why is the obs interval wider than the mean interval?</li><li>Why are both intervals wider for B than for A?</li><li>If the chain had data on 800 shops instead of 8, what would happen to each interval?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> Average of all shops like A: the <span class="answer">mean interval, (12.96, 16.42)</span>, about $1,296 to $1,642 per day. That's the confidence interval for E[y<sub>h</sub>]. One new shop: the <span class="answer">obs interval, (9.50, 19.88)</span>. That's the prediction interval for y<sub>h(new)</sub>. "mean" is ŷ<sub>h</sub>, and "obs" stands for a new observation.</p>
+        <p><b>(b)</b> s²[pred] = MSE + s²[ŷ<sub>h</sub>]. The mean interval only covers the uncertainty about <b>where the plane is</b>. One real shop also lands above or below the plane by its own random luck, estimated by MSE. The prediction interval adds both, so it's wider.</p>
+        <p><b>(c)</b> A (traffic 5, 2 competitors) sits exactly at the <b>center</b> of the data, the average traffic and average competitors. That's where the plane is pinned down best. B (traffic 2, no competitors) is at the <b>edge</b>, with few shops nearby, so the plane's height there is less certain. In the formula, x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub> grows as x<sub>h</sub> moves away from the center.</p>
+        <p><b>(d)</b> <span class="answer">The mean interval shrinks toward a single value</span>, because with lots of data the plane gets pinned down and s²[ŷ<sub>h</sub>] gets close to 0. <span class="answer">The obs interval shrinks a bit but stays wide</span>, because MSE (the shop-to-shop noise) doesn't go away with more data.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 11 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">11 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 7</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 12 SUMMARY -->
+  <section class="part" id="summary">
+    <div class="eyebrow">12 · Summary</div>
+    <h2>Lecture 14 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Least squares</h4><p>Minimize Q = Σ(y<sub>i</sub> − β<sub>0</sub> − β<sub>1</sub>x<sub>i1</sub> − ⋯)². Normal equations XᵀXb = Xᵀy, so b = (XᵀX)⁻¹Xᵀy.</p></div>
+      <div class="card"><h4>Fits and residuals</h4><p>ŷ = Xb = Hy with H = X(XᵀX)⁻¹Xᵀ (n × n). e = y − ŷ = (I − H)y. s²[e] = MSE(I − H). h<sub>ii</sub> = leverage.</p></div>
+      <div class="card"><h4>Sums of squares</h4><p>SSTO = yᵀ(I − J/n)y, SSE = eᵀe = yᵀy − bᵀXᵀy = yᵀ(I − H)y, SSR = yᵀ(H − J/n)y. SSTO = SSR + SSE.</p></div>
+      <div class="card"><h4>df and mean squares</h4><p>df: SSR p − 1, SSE n − p, SSTO n − 1. MSR = SSR/(p − 1), MSE = SSE/(n − p). E[MSE] = σ².</p></div>
+      <div class="card"><h4>Overall F test</h4><p>H<sub>0</sub>: β<sub>1</sub> = ⋯ = β<sub>p−1</sub> = 0. F* = MSR/MSE. Conclude H<sub>a</sub> if F* &gt; F(1 − α; p − 1, n − p).</p></div>
+      <div class="card"><h4>R² family</h4><p>R² = SSR/SSTO = 1 − SSE/SSTO, never drops when adding predictors. R²<sub>a</sub> = 1 − [(n − 1)/(n − p)]SSE/SSTO can drop. R = √R².</p></div>
+      <div class="card"><h4>Each β<sub>k</sub></h4><p>E[b] = β. s²[b] = MSE(XᵀX)⁻¹, s[b<sub>k</sub>] = √diagonal. t* = b<sub>k</sub>/s[b<sub>k</sub>]. CI: b<sub>k</sub> ± t(1 − α/2; n − p)s[b<sub>k</sub>].</p></div>
+      <div class="card"><h4>Mean and prediction</h4><p>ŷ<sub>h</sub> = x<sub>h</sub>ᵀb. s²[ŷ<sub>h</sub>] = MSE·x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub>. s²[pred] = MSE + s²[ŷ<sub>h</sub>]. Both intervals: ŷ<sub>h</sub> ± t(1 − α/2; n − p) × s.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+function ticks(lo, hi, want = 5){ const span = hi - lo, raw = span / want, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= want + 1); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function frame(svg, o){
+  svg.innerHTML = '';
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const L = o.L || 48, R = W - (o.Rpad || 14), T = 12, B = H - (o.xlab ? 38 : 22);
+  const px = x => L + (x - o.x0) / (o.x1 - o.x0) * (R - L), py = y => B - (y - o.y0) / (o.y1 - o.y0) * (B - T);
+  if (!o.noY) ticks(o.y0, o.y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+  if (!o.noX) ticks(o.x0, o.x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+  svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+  if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 5, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+  if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+  const path = (f, a = o.x0, b = o.x1, cls = 'fit', extra = {}) => { const pts = []; for (let k = 0; k <= 80; k++){ const x = a + (b - a) * k / 80, y = f(x); if (y >= o.y0 - 1e-9 && y <= o.y1 + 1e-9) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); } return svgEl('path', {d: pts.join(' '), class: cls, ...extra}, svg); };
+  return {px, py, L, R, T, B, path};
+}
+function matHTML(rows, cols, heads, cls){
+  let h = `<div class="mat" style="grid-template-columns:repeat(${cols}, auto)">`;
+  if (heads) heads.forEach(t => h += `<span class="head">${t}</span>`);
+  rows.forEach((r, i) => r.forEach((c, j) => h += `<span data-r="${i}" data-c="${j}" class="${cls ? cls(i, j) : ''}">${c}</span>`));
+  return h + '</div>';
+}
+const lab = (inner, name, shape) => `<div class="mlab">${inner}<span>${name}${shape ? ` <span class="shape">${shape}</span>` : ''}</span></div>`;
+/* decoders: hover or focus a symbol to highlight its meaning, and the reverse */
+document.querySelectorAll('.decoder').forEach(d => {
+  const on = k => { d.querySelectorAll('.on').forEach(n => n.classList.remove('on')); d.querySelectorAll(`[data-d="${k}"]`).forEach(n => n.classList.add('on')); };
+  const off = () => d.querySelectorAll('.on').forEach(n => n.classList.remove('on'));
+  d.querySelectorAll('[data-d]').forEach(n => {
+    if (n.classList.contains('sym')) n.setAttribute('tabindex', '0');
+    n.addEventListener('mouseenter', () => on(n.dataset.d)); n.addEventListener('focus', () => on(n.dataset.d));
+    n.addEventListener('mouseleave', off); n.addEventListener('blur', off);
+  });
+});
+/* show or hide all solutions */
+(function(){
+  const btn = document.getElementById('toggle-all');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('details.sol')];
+    const open = !all.every(x => x.open);
+    all.forEach(x => x.open = open);
+    btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+  });
+})();
+
+(function(){
+  const X1 = [2, 3, 5, 4, 6, 7, 8, 5], X2 = [3, 1, 2, 4, 1, 3, 2, 0], Y = [4.8, 11.6, 10.9, 7.8, 19.7, 20.1, 23.8, 18.8], n = 8;
+  const X = X1.map((a, i) => [1, a, X2[i]]);
+  const XtX = [[8, 40, 16], [40, 228, 78], [16, 78, 44]], Xty = [117.5, 673.4, 206.6];
+  const ADJ = [[3948, -512, -528], [-512, 96, 16], [-528, 16, 224]], DET = 2656;
+  const INV = ADJ.map(r => r.map(v => v / DET));
+  const B = INV.map(r => r.reduce((s, v, j) => s + v * Xty[j], 0));
+  const YH = X.map(r => r.reduce((s, v, j) => s + v * B[j], 0)), E = Y.map((y, i) => y - YH[i]);
+  const H = X.map(ri => X.map(rj => { let s = 0; for (let a = 0; a < 3; a++) for (let c = 0; c < 3; c++) s += ri[a] * INV[a][c] * rj[c]; return s; }));
+  const YB = Y.reduce((a, b) => a + b) / n, MSE = E.reduce((s, e) => s + e * e, 0) / 5, T975 = 2.5705818;
+  const sub = k => ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈'][k];
+  const cols = ['1', 'traffic', 'competitors'];
+
+  /* 1. y and X */
+  document.getElementById('yx').innerHTML = lab(matHTML(Y.map(v => [v.toFixed(1)]), 1, ['sales']), '<b>y</b>', '8 × 1') + '<span class="op">,</span>' + lab(matHTML(X, 3, ['1', 'traffic', 'comp.']), 'X', '8 × 3');
+
+  /* 2. least squares slider */
+  (function(){
+    const svg = document.getElementById('ls-svg'), s0 = document.getElementById('b0s'), s1 = document.getElementById('b1s');
+    const mx = 5, sxx = X1.reduce((s, x) => s + (x - mx) ** 2, 0), sxy = X1.reduce((s, x, i) => s + (x - mx) * (Y[i] - YB), 0);
+    const bb1 = sxy / sxx, bb0 = YB - bb1 * mx, QMAX = 300;
+    const qbar = document.getElementById('qbar');
+    const sc = document.getElementById('qscale');
+    [0, 50, 100, 150, 200, 250, 300].forEach(v => sc.insertAdjacentHTML('beforeend', `<span style="left:${v / QMAX * 100}%">${v}</span>`));
+    document.getElementById('qbest').style.left = (59.92 / QMAX * 100) + '%';
+    function draw(){
+      const b0 = +s0.value, b1 = +s1.value;
+      document.getElementById('b0v').textContent = fmt(b0, 1); document.getElementById('b1v').textContent = fmt(b1, 2);
+      const g = frame(svg, {x0: 0, x1: 9, y0: 0, y1: 30, xlab: 'foot traffic x₁ (100s of people per day)', ylab: 'daily sales y ($100s)'});
+      g.path(x => b0 + b1 * x, 0, 9, 'fit', {style: 'stroke:var(--accent);stroke-width:2.5'});
+      let Q = 0; const parts = [];
+      X1.forEach((x, i) => { const f = b0 + b1 * x, r = Y[i] - f; Q += r * r; parts.push(r * r);
+        svgEl('line', {x1: g.px(x), y1: g.py(Y[i]), x2: g.px(x), y2: g.py(Math.max(0, Math.min(30, f))), class: 'dev', 'stroke-width': 2.2}, svg); });
+      X1.forEach((x, i) => { svgEl('circle', {cx: g.px(x), cy: g.py(Y[i]), r: 6, class: 'pt'}, svg); svgEl('text', {x: g.px(x) + (i === 7 ? -14 : 8), y: g.py(Y[i]) - 8, class: 'tick'}, svg).textContent = i + 1; });
+      qbar.innerHTML = parts.map((v, i) => `<div style="width:${Math.min(v, QMAX) / QMAX * 100}%;background:color-mix(in srgb, var(--valid) ${55 + (i % 2) * 25}%, var(--surface))" title="shop ${i + 1}: ${fmt(v, 1)}">${v / QMAX > 0.035 ? i + 1 : ''}</div>`).join('');
+      const best = Math.abs(Q - 59.92) < 0.05;
+      document.getElementById('qread').innerHTML = best ? 'Q = 59.92 <span class="pill ok">minimum</span>' : `Q = ${fmt(Q, 2)}${Q > QMAX ? ' (off the scale)' : ''}`;
+    }
+    s0.addEventListener('input', draw); s1.addEventListener('input', draw);
+    document.getElementById('snap').addEventListener('click', () => { s0.value = bb0.toFixed(1); s1.value = bb1.toFixed(2); draw(); });
+    draw();
+  })();
+
+  /* 3. XtX and Xty clickable */
+  (function(){
+    const box = document.getElementById('xtx'), read = document.getElementById('xtx-read');
+    const colv = k => X.map(r => r[k]);
+    const nm = ['1', 'x₁', 'x₂'];
+    function draw(sel){
+      box.innerHTML = lab(matHTML(XtX, 3, null, (i, j) => 'click' + (sel && sel[0] === 'A' && sel[1] === i && sel[2] === j ? ' hl' : '')), 'XᵀX', '3 × 3') + '<span class="op">&nbsp;&nbsp;</span>' +
+        lab(matHTML(Xty.map(v => [v]), 1, null, (i) => 'click' + (sel && sel[0] === 'b' && sel[1] === i ? ' hl' : '')), 'Xᵀ<b>y</b>', '3 × 1');
+      const mats = box.querySelectorAll('.mat');
+      mats[0].querySelectorAll('span.click').forEach(c => bind(c, ['A', +c.dataset.r, +c.dataset.c]));
+      mats[1].querySelectorAll('span.click').forEach(c => bind(c, ['b', +c.dataset.r]));
+    }
+    function bind(c, s){ c.setAttribute('tabindex', '0'); const f = () => { draw(s); explain(s); }; c.addEventListener('click', f); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); }
+    function explain(s){
+      if (s[0] === 'A'){
+        const [_, i, j] = s, a = colv(i), b = colv(j);
+        const terms = a.map((v, k) => `${v}·${b[k]}`).join(' + ');
+        const name = i === 0 && j === 0 ? 'n, the number of shops' : (i === 0 || j === 0) ? `Σ${nm[Math.max(i, j)]}, the sum of ${cols[Math.max(i, j)]}` : i === j ? `Σ${nm[i]}², the sum of squared ${cols[i]}` : 'Σx₁x₂, the sum of traffic × competitors';
+        read.innerHTML = `<b>Row ${i + 1}, column ${j + 1} = ${XtX[i][j]}</b>: column "${cols[i]}" of X times column "${cols[j]}" of X.<br><span class="math">${terms} = ${XtX[i][j]}</span><br>This is ${name}.${i !== j ? ' The matrix is symmetric, so row ' + (j + 1) + ', column ' + (i + 1) + ' is the same number.' : ''}`;
+      } else {
+        const i = s[1], a = colv(i);
+        const terms = a.map((v, k) => `${v}·${Y[k]}`).join(' + ');
+        read.innerHTML = `<b>Row ${i + 1} = ${Xty[i]}</b>: column "${cols[i]}" of X times <b>y</b>.<br><span class="math">${terms} = ${Xty[i]}</span><br>This is ${i === 0 ? 'Σy, the sum of all sales' : 'Σ' + nm[i] + 'y, the sum of ' + cols[i] + ' × sales'}.`;
+      }
+    }
+    draw(null);
+  })();
+  document.getElementById('invm').innerHTML = lab(matHTML(INV.map(r => r.map(v => fmt(v, 5))), 3), '(XᵀX)<sup>−1</sup>', '3 × 3') + '<span class="op">=</span><span class="op" style="font-size:1.1rem">(1/2656)</span>' + lab(matHTML(ADJ, 3), '', '');
+  document.getElementById('bm').innerHTML = lab(matHTML(B.map(v => [fmt(v, 3)]), 1, null, () => 'hl'), '<b>b</b>', '3 × 1') + '<span class="op">=</span>' + lab(matHTML(INV.map(r => r.map(v => fmt(v, 5))), 3), '(XᵀX)<sup>−1</sup>', '3 × 3') + lab(matHTML(Xty.map(v => [v]), 1), 'Xᵀ<b>y</b>', '3 × 1');
+
+  /* 4. residual chart */
+  (function(){
+    const svg = document.getElementById('res-svg');
+    const g = frame(svg, {x0: 0.4, x1: 8.6, y0: 0, y1: 26, xlab: 'shop i', ylab: 'sales ($100s)', noX: true, Rpad: 40});
+    for (let i = 1; i <= 8; i++) svgEl('text', {x: g.px(i), y: g.B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = i;
+    Y.forEach((y, k) => {
+      const i = k + 1;
+      svgEl('line', {x1: g.px(i), y1: g.py(y), x2: g.px(i), y2: g.py(YH[k]), class: 'dev', 'stroke-width': 3}, svg);
+      svgEl('circle', {cx: g.px(i), cy: g.py(YH[k]), r: 6, fill: 'var(--surface)', stroke: 'var(--ink)', 'stroke-width': 2}, svg);
+      svgEl('circle', {cx: g.px(i), cy: g.py(y), r: 5, class: 'pt'}, svg);
+      svgEl('text', {x: g.px(i) + 10, y: (g.py(y) + g.py(YH[k])) / 2 + 4, class: 'lbl', fill: 'var(--valid)', style: 'font-size:11px'}, svg).textContent = fmt(E[k], 2);
+    });
+  })();
+
+  /* 4. hat heatmap */
+  (function(){
+    const t = document.getElementById('heat'), read = document.getElementById('heat-read');
+    let h = '<thead><tr><th></th>' + [1, 2, 3, 4, 5, 6, 7, 8].map(j => `<th>j = ${j}</th>`).join('') + '</tr></thead><tbody>';
+    H.forEach((r, i) => {
+      h += `<tr><th>i = ${i + 1}</th>` + r.map((v, j) => { const pct = Math.round(Math.min(1, Math.abs(v) / 0.5) * 70); const c = v >= 0 ? 'var(--accent)' : 'var(--valid)';
+        return `<td tabindex="0" data-i="${i}" data-j="${j}" style="background:color-mix(in srgb, ${c} ${pct}%, var(--surface));${pct > 40 ? 'color:#fff;' : ''}${i === j ? 'font-weight:700;' : ''}">${fmt(v, 3)}</td>`; }).join('') + '</tr>';
+    });
+    t.innerHTML = h + '</tbody>';
+    t.querySelectorAll('td').forEach(c => {
+      const f = () => {
+        t.querySelectorAll('.on,.rowon').forEach(x => x.classList.remove('on', 'rowon'));
+        c.classList.add('on'); c.parentElement.classList.add('rowon');
+        const i = +c.dataset.i, j = +c.dataset.j, row = H[i];
+        const terms = row.map((v, k) => `(${fmt(v, 3)})(${Y[k]})`).join(' + ');
+        read.innerHTML = `<b>h${sub(i + 1)}${sub(j + 1)} = ${fmt(H[i][j], 3)}</b>: the weight shop ${j + 1}'s sales get in shop ${i + 1}'s fitted value.${i === j ? ` This is a diagonal entry, the <b>leverage</b> of shop ${i + 1}.` : ''}<br>Row ${i + 1} builds ŷ${sub(i + 1)}: <span class="math" style="font-size:.9rem">${terms} = <b>${fmt(YH[i], 2)}</b></span>`;
+      };
+      c.addEventListener('click', f); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } });
+    });
+  })();
+
+  /* 5. SS table */
+  (function(){
+    const t = document.getElementById('sstab');
+    let h = '<thead><tr><th>Shop</th><th class="num">y<sub>i</sub></th><th class="num">ŷ<sub>i</sub></th><th class="num">Total y<sub>i</sub> − ȳ</th><th class="num">Explained ŷ<sub>i</sub> − ȳ</th><th class="num">Unexplained y<sub>i</sub> − ŷ<sub>i</sub></th></tr></thead><tbody>';
+    let a = 0, b = 0, c = 0;
+    Y.forEach((y, i) => { const d1 = y - YB, d2 = YH[i] - YB, d3 = E[i]; a += d1 * d1; b += d2 * d2; c += d3 * d3;
+      h += `<tr><td>${i + 1}</td><td class="num">${y.toFixed(1)}</td><td class="num">${fmt(YH[i], 2)}</td><td class="num">${fmt(d1, 2)}</td><td class="num">${fmt(d2, 2)}</td><td class="num">${fmt(d3, 2)}</td></tr>`; });
+    h += `<tr style="font-weight:700;border-top:2px solid var(--ink)"><td colspan="3">Sum of squares</td><td class="num">SSTO = ${fmt(a, 2)}</td><td class="num">SSR = ${fmt(b, 2)}</td><td class="num">SSE = ${fmt(c, 2)}</td></tr>`;
+    t.innerHTML = h + '</tbody>';
+    document.getElementById('sb-r').style.flex = b; document.getElementById('sb-r').textContent = 'SSR';
+    document.getElementById('sb-e').style.flex = c; document.getElementById('sb-e').textContent = 'SSE';
+  })();
+  document.getElementById('jdemo').innerHTML = lab(matHTML([[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]], 4), '<sup>1</sup>⁄<sub>4</sub> J', '4 × 4') +
+    lab(matHTML([['y₁'], ['y₂'], ['y₃'], ['y₄']], 1), '<b>y</b>', '4 × 1') + '<span class="op">=</span>' +
+    lab(matHTML([0, 1, 2, 3].map(() => ['(y₁+y₂+y₃+y₄)/4']), 1), '', '') + '<span class="op">=</span>' + lab(matHTML([['ȳ'], ['ȳ'], ['ȳ'], ['ȳ']], 1, null, () => 'hl'), '', '4 × 1');
+
+  /* 6. F distribution */
+  (function(){
+    const svg = document.getElementById('f-svg');
+    const CR = [3.7797, 5.7861, 13.2739], AL = ['0.10', '0.05', '0.01'];
+    const pdf = x => Math.pow(1 + 0.4 * x, -3.5); // F(2,5) density: (1 + 2x/5)^(-7/2)
+    function draw(k){
+      const g = frame(svg, {x0: 0, x1: 16, y0: 0, y1: 0.2, xlab: 'value of F* if H₀ were true', noY: true, L: 20, Rpad: 24});
+      const cp = svgEl('clipPath', {id: 'fclip'}, svg); svgEl('rect', {x: g.L, y: g.T, width: g.R - g.L, height: g.B - g.T}, cp);
+      const pts = []; for (let s = 0; s <= 160; s++){ const x = 16 * s / 160; pts.push([x, pdf(x)]); }
+      const tail = pts.filter(p => p[0] >= CR[k]);
+      svgEl('path', {d: `M${g.px(CR[k])},${g.py(0)} ` + tail.map(p => `L${g.px(p[0]).toFixed(1)},${g.py(p[1]).toFixed(1)}`).join(' ') + ` L${g.px(16)},${g.py(0)} Z`, fill: 'var(--valid)', 'fill-opacity': .55, 'clip-path': 'url(#fclip)'}, svg);
+      svgEl('path', {d: 'M' + pts.map(p => `${g.px(p[0]).toFixed(1)},${g.py(p[1]).toFixed(1)}`).join(' L'), class: 'fit', style: 'stroke:var(--accent)', 'clip-path': 'url(#fclip)'}, svg);
+      const lx = k === 2 ? g.px(CR[k]) - 6 : g.px(CR[k]) + 6, an = k === 2 ? 'end' : 'start';
+      svgEl('line', {x1: g.px(CR[k]), y1: g.py(0), x2: g.px(CR[k]), y2: g.py(0.12), stroke: 'var(--valid)', 'stroke-width': 2}, svg);
+      svgEl('text', {x: lx, y: g.py(0.12) + 4, class: 'lbl', fill: 'var(--valid)', 'text-anchor': an}, svg).textContent = `cutoff F(${(1 - +AL[k]).toFixed(2)}; 2, 5) = ${CR[k].toFixed(2)}`;
+      svgEl('text', {x: lx, y: g.py(0.12) + 20, class: 'lbl', fill: 'var(--valid)', style: 'font-weight:400', 'text-anchor': an}, svg).textContent = k === 2 ? `shaded area to the right = α = ${AL[k]}` : `shaded area = α = ${AL[k]}: conclude Hₐ out here`;
+      svgEl('text', {x: g.px(0.25), y: g.py(0.185), class: 'lbl', fill: 'var(--accent)'}, svg).textContent = '↑ curve keeps rising (zoomed in on the tail)';
+      svgEl('text', {x: g.px(1.6), y: g.py(0.02) - 8, class: 'lbl', fill: 'var(--accent)'}, svg).textContent = 'conclude H₀ here';
+      const ax = g.px(16) - 4, ay = g.py(0.175);
+      svgEl('path', {d: `M${ax - 70},${ay} L${ax},${ay} M${ax - 8},${ay - 6} L${ax},${ay} L${ax - 8},${ay + 6}`, stroke: 'var(--ink)', 'stroke-width': 2, fill: 'none'}, svg);
+      svgEl('text', {x: ax, y: ay - 10, class: 'lbl', fill: 'var(--ink)', 'text-anchor': 'end'}, svg).textContent = 'F* = 42.14 is way out here →';
+    }
+    document.querySelectorAll('#aseg button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#aseg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(+b.dataset.a); }));
+    draw(1);
+  })();
+
+  /* 7. R2 chart */
+  (function(){
+    const svg = document.getElementById('r2-svg');
+    const M = [['traffic only', 0.815, 0.784], ['traffic + competitors', 0.944, 0.922], ['+ junk digit', 0.946, 0.906]];
+    const g = frame(svg, {x0: 0, x1: 3, y0: 0.6, y1: 1, ylab: 'value', noX: true, L: 52});
+    M.forEach((m, k) => {
+      const cx = g.px(k + 0.5), w = 46;
+      [[m[1], 'var(--accent)', 'R²'], [m[2], 'var(--valid)', 'R²ₐ']].forEach(([v, c, nm], j) => {
+        const x = cx - w - 4 + j * (w + 8);
+        svgEl('rect', {x, y: g.py(v), width: w, height: g.py(0.6) - g.py(v), fill: c, rx: 3}, svg);
+        svgEl('text', {x: x + w / 2, y: g.py(v) - 6, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = v.toFixed(3);
+        svgEl('text', {x: x + w / 2, y: g.py(0.6) - 8, class: 'lbl', fill: '#fff', 'text-anchor': 'middle', style: 'stroke:none'}, svg).textContent = nm;
+      });
+      svgEl('text', {x: cx, y: g.B + 18, class: 'lbl', fill: 'var(--ink)', 'text-anchor': 'middle'}, svg).textContent = m[0];
+    });
+  })();
+
+  /* 8. s2[b] clickable */
+  (function(){
+    const box = document.getElementById('s2bm'), read = document.getElementById('s2b-read');
+    const S2 = INV.map(r => r.map(v => v * MSE)), nm = ['b₀ (intercept)', 'b₁ (traffic)', 'b₂ (competitors)'];
+    function draw(sel){
+      box.innerHTML = lab(matHTML(S2.map(r => r.map(v => fmt(v, 4))), 3, ['b₀', 'b₁', 'b₂'], (i, j) => 'click' + (i === j ? ' diag' : '') + (sel && sel[0] === i && sel[1] === j ? ' hl' : '')), 's²[<b>b</b>]', '3 × 3') +
+        '<span class="op">=</span><span class="op" style="font-size:1.05rem">3.623 ×</span>' + lab(matHTML(INV.map(r => r.map(v => fmt(v, 5))), 3), '(XᵀX)<sup>−1</sup>', '');
+      box.querySelector('.mat').querySelectorAll('span.click').forEach(c => { c.setAttribute('tabindex', '0'); const s = [+c.dataset.r, +c.dataset.c]; const f = () => { draw(s); explain(s); }; c.addEventListener('click', f); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+    }
+    function explain([i, j]){
+      const v = S2[i][j];
+      read.innerHTML = i === j ? `<b>s²[b${sub(i)}] = 3.623 × ${fmt(INV[i][j], 5)} = ${fmt(v, 4)}</b>: the estimated variance of ${nm[i]}. Its square root, <b>s[b${sub(i)}] = ${fmt(Math.sqrt(v), 3)}</b>, is the standard error you use in t tests and intervals.`
+        : `<b>s[b${sub(i)}, b${sub(j)}] = ${fmt(v, 4)}</b>: the estimated covariance between ${nm[i]} and ${nm[j]}. ${v < 0 ? 'Negative: in samples where one comes out too high, the other tends to come out too low.' : 'Positive: they tend to be too high or too low together.'} You need covariances for things like s²[ŷₕ], which combines several b's.`;
+    }
+    draw(null);
+  })();
+
+  /* 8. output columns */
+  (function(){
+    const t = document.getElementById('outtab'), read = document.getElementById('out-read');
+    const TXT = {
+      1: '<b>coef</b> = the estimates b₀, b₁, b₂ from b = (XᵀX)⁻¹Xᵀy (Section 3).',
+      2: '<b>std err</b> = s[bₖ] = √(diagonal entry k of s²[b]). For traffic: √0.1309 = 0.362.',
+      3: '<b>t</b> = t* = coef / std err (Eqn. 35). For traffic: 2.9337 / 0.362 = 8.107.',
+      4: '<b>P&gt;|t|</b> = the p-value for H₀: βₖ = 0, using a t distribution with n − p = 5 df. Below α means conclude Hₐ. The intercept (0.165) is not significant, the other two are.',
+      5: '<b>[0.025</b> = lower end of the 95% CI: coef − t(0.975; 5) × std err. For competitors: −1.8777 − 2.571 × 0.553 = −3.299.',
+      6: '<b>0.975]</b> = upper end of the 95% CI: coef + t(0.975; 5) × std err. For competitors: −1.8777 + 2.571 × 0.553 = −0.457.'
+    };
+    t.querySelectorAll('th[data-c]').forEach(th => { th.setAttribute('tabindex', '0'); const f = () => {
+      const c = +th.dataset.c; t.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+      th.classList.add('on'); t.querySelectorAll('tbody tr').forEach(r => r.children[c].classList.add('on')); read.innerHTML = TXT[c]; };
+      th.addEventListener('click', f); th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+  })();
+
+  /* quiz */
+  const QUIZ = [
+    {q: 'Least squares chooses b to do what?', o: ['Minimize the sum of the residuals', 'Minimize the sum of squared residuals', 'Maximize the number of exact fits', 'Make every residual the same size'], a: 1,
+     e: 'Q is the sum of squared misses, and b is the set of values that makes Q as small as possible. Plain residuals can cancel each other out, which is why they\'re squared.'},
+    {q: 'Which matrix turns y into the fitted values ŷ?', o: ['J', 'XᵀX', 'H', 'I'], a: 2,
+     e: 'ŷ = Hy, with H = X(XᵀX)⁻¹Xᵀ. It "puts the hat on y."'},
+    {q: 'A model has n = 30 and p = 4. What are the df for SSE?', o: ['26', '29', '3', '4'], a: 0,
+     e: 'SSE has n − p = 30 − 4 = 26 df. SSR has p − 1 = 3, and SSTO has n − 1 = 29.'},
+    {q: 'What does MSE estimate?', o: ['β', 'σ²', 'R²', 'ŷ'], a: 1,
+     e: 'E[MSE] = σ², the error variance. It\'s used everywhere σ² is unknown: in s²[b], s²[ŷₕ], and s²[pred].'},
+    {q: 'The overall F test gives a p-value of 0.0007, with α = 0.05. What do you conclude?', o: ['All βₖ equal 0', 'Every βₖ is not 0', 'Only β₁ is not 0', 'At least one βₖ is not 0'], a: 3,
+     e: 'The p-value is below α, so conclude Hₐ: at least one predictor is related to y. The F test doesn\'t say which one. The t tests do.'},
+    {q: 'You add a useless predictor to a model. What usually happens?', o: ['R² rises, R²ₐ can drop', 'R² drops, R²ₐ rises', 'Both always drop', 'Both always rise'], a: 0,
+     e: 'R² can never go down when a predictor is added. Adjusted R² charges for the lost degree of freedom, so it can drop.'},
+    {q: 'Why is a prediction interval wider than a confidence interval at the same xₕ?', o: ['It uses a larger t value', 'It uses fewer observations', 'It adds a new case\'s own error', 'It ignores the fitted plane'], a: 2,
+     e: 's²[pred] = MSE + s²[ŷₕ]. One new observation also varies around the plane by its own random error, estimated by MSE. Both intervals use the same t value.'}
+  ];
+  (function(){
+    const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+    let score = 0, answered = 0;
+    const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+    function render(){
+      score = 0; answered = 0; upd();
+      box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+      box.querySelectorAll('.qcard').forEach(card => {
+        const q = QUIZ[+card.dataset.q];
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const ok = +b.dataset.o === q.a;
+          card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          const fb = card.querySelector('.fb');
+          fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+          fb.hidden = false; answered++; if (ok) score++; upd();
+        }));
+      });
+    }
+    document.getElementById('quiz-reset').addEventListener('click', render);
+    render();
+  })();
+
+  /* 9. CI and PI */
+  (function(){
+    const svg = document.getElementById('ci-svg'), r1 = document.getElementById('hx1'), r2 = document.getElementById('hx2'), read = document.getElementById('ci-read');
+    function draw(){
+      const xh = [1, +r1.value, +r2.value];
+      document.getElementById('hx1v').textContent = fmt(xh[1], 1); document.getElementById('hx2v').textContent = xh[2];
+      const v = INV.map(r => r.reduce((s, a, j) => s + a * xh[j], 0)), q = xh.reduce((s, a, j) => s + a * v[j], 0);
+      const yh = xh.reduce((s, a, j) => s + a * B[j], 0), s2 = MSE * q, sp2 = MSE + s2, s = Math.sqrt(s2), sp = Math.sqrt(sp2);
+      const g = frame(svg, {x0: -5, x1: 35, y0: 0, y1: 3.1, xlab: 'daily sales ($100s)', noY: true, L: 20});
+      const bar = (lo, hi, y, c, label) => {
+        svgEl('line', {x1: g.px(lo), y1: g.py(y), x2: g.px(hi), y2: g.py(y), stroke: c, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-opacity': .85}, svg);
+        svgEl('text', {x: g.px(-4.5), y: g.py(y) - 12, class: 'lbl', fill: c}, svg).textContent = label;
+        svgEl('text', {x: g.px(lo) - 6, y: g.py(y) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = fmt(lo, 2);
+        svgEl('text', {x: g.px(hi) + 6, y: g.py(y) + 4, class: 'tick'}, svg).textContent = fmt(hi, 2);
+      };
+      svgEl('line', {x1: g.px(yh), y1: g.py(0.3), x2: g.px(yh), y2: g.py(2.75), stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3'}, svg);
+      svgEl('text', {x: g.px(yh), y: g.py(2.75) - 4, class: 'lbl', fill: 'var(--ink)', 'text-anchor': 'middle'}, svg).textContent = 'ŷₕ = ' + fmt(yh, 2);
+      bar(yh - T975 * sp, yh + T975 * sp, 0.8, 'var(--valid)', '95% prediction interval: one new shop');
+      bar(yh - T975 * s, yh + T975 * s, 2.0, 'var(--accent)', '95% confidence interval: mean of all such shops');
+      svgEl('circle', {cx: g.px(yh), cy: g.py(2.0), r: 5, fill: 'var(--ink)'}, svg);
+      svgEl('circle', {cx: g.px(yh), cy: g.py(0.8), r: 5, fill: 'var(--ink)'}, svg);
+      read.innerHTML = `x<sub>h</sub> = (1, ${fmt(xh[1], 1)}, ${xh[2]})ᵀ &nbsp;→&nbsp; ŷ<sub>h</sub> = ${fmt(B[0], 3)} + ${fmt(xh[1], 1)}(${fmt(B[1], 3)}) + ${xh[2]}(${fmt(B[2], 3)}) = <b>${fmt(yh, 2)}</b><br>
+        x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub> = <b>${fmt(q, 4)}</b> &nbsp;→&nbsp; s²[ŷ<sub>h</sub>] = 3.623 × ${fmt(q, 4)} = ${fmt(s2, 3)}, s = ${fmt(s, 3)}<br>
+        s²[pred] = 3.623 + ${fmt(s2, 3)} = ${fmt(sp2, 3)}, s = ${fmt(sp, 3)} &nbsp;&nbsp; (multiplier t(0.975; 5) = 2.571)`;
+    }
+    r1.addEventListener('input', draw); r2.addEventListener('input', draw); draw();
+  })();
+})();
+</script>
+</body>
+</html>

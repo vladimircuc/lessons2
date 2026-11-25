@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 13: Multiple Regression I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key points</a>
+    <a href="#s1">1 · One predictor</a>
+    <a href="#s2">2 · Two predictors</a>
+    <a href="#s3">3 · Coefficients</a>
+    <a href="#s4">4 · Many predictors</a>
+    <a href="#s5">5 · General linear model</a>
+    <a href="#s6">6 · Matrix form</a>
+    <a href="#practice">7 · Practice</a>
+    <a href="#quiz">8 · Quiz</a>
+    <a href="#summary">9 · Summary</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 13</div>
+    <h1>Multiple regression, part 1</h1>
+    <p class="lede">Predicting one number from several others at once. This page starts from simple regression and builds up one symbol at a time, so every equation in the lecture makes sense.</p>
+    <p style="margin-top:18px"><b>What you need to know for the exam.</b></p>
+    <ul class="keypoints">
+      <li><a href="#s4"><span class="kp-num">1</span><span>The form of the multiple regression model (Eqn. 4) and what the coefficients mean</span><span class="kp-go">Sections 1 to 4</span></a></li>
+      <li><a href="#s5"><span class="kp-num">2</span><span>The general linear regression model (Eqn. 7) and its different examples</span><span class="kp-go">Section 5</span></a></li>
+      <li><a href="#s6"><span class="kp-num">3</span><span>The matrix form of the general linear regression model</span><span class="kp-go">Section 6</span></a></li>
+    </ul>
+    <div class="how"><b>How to read this page.</b> Every main equation sits in a box with a list of its symbols underneath. <b>Hover over (or tab to) any symbol</b> with a dotted underline to highlight what it means, or hover over a line in the list to find the symbol. Each equation is followed by a plain-words version.</div>
+  </header>
+
+  <!-- 1 -->
+  <section class="part" id="s1">
+    <div class="eyebrow">1 · Start from what you know</div>
+    <h2>Simple regression: one predictor</h2>
+    <p>Regression predicts one number from other numbers. We'll use one running example: a coffee chain records 8 of its shops. For each shop it knows the <b>daily sales</b> (in $100s) and the <b>foot traffic</b>, how many people walk past per day (in 100s).</p>
+    <div class="panel">
+      <svg class="chart" id="simple-svg" viewBox="0 0 640 320" role="img" aria-label="Daily sales against foot traffic with a fitted line"></svg>
+      <p class="hint" style="margin-bottom:0">Each dot is a shop. The line is the regression line. The orange segment is shop 3's error: how far its real sales are from the line.</p>
+    </div>
+    <p>The model behind that line:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="y">y<sub>i</sub></span> = <span class="sym" data-d="b0">β<sub>0</sub></span> + <span class="sym" data-d="b1">β<sub>1</sub></span><span class="sym" data-d="x">x<sub>i</sub></span> + <span class="sym" data-d="e">ε<sub>i</sub></span></div>
+      <ul>
+        <li data-d="y"><b>y<sub>i</sub></b><span>The <b>response</b>: the number we want to predict, for observation <i>i</i>. Here, the sales of shop <i>i</i>.</span></li>
+        <li data-d="i"><b>i</b><span>Which observation (which row of data). i = 1 is the first shop, i = 2 the second, up to i = n. Here n = 8.</span></li>
+        <li data-d="x"><b>x<sub>i</sub></b><span>The <b>predictor</b> for observation <i>i</i>: shop <i>i</i>'s foot traffic. It's known, measured data.</span></li>
+        <li data-d="b0"><b>β<sub>0</sub></b><span>"Beta zero," the <b>intercept</b>: where the line crosses the y-axis, the average y when x = 0.</span></li>
+        <li data-d="b1"><b>β<sub>1</sub></b><span>"Beta one," the <b>slope</b>: how much the average y changes when x goes up by 1.</span></li>
+        <li data-d="e"><b>ε<sub>i</sub></b><span>"Epsilon i," the <b>error</b>: the random part, how far shop <i>i</i> lands above or below the line.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Each shop's sales = a starting value + (a slope × its traffic) + some random noise.</p>
+    <h3>Two ideas that show up everywhere</h3>
+    <ul>
+      <li><b>E[y] means "expected value of y"</b>, the average y you'd see over many observations with the same x. The errors average out to zero, so the average sits exactly on the line: <span class="math">E[y] = β<sub>0</sub> + β<sub>1</sub>x</span>. That's why the lecture calls the line the <b>regression function</b>: it gives the <b>mean</b> response.</li>
+      <li><b>Greek letters are the truth, Latin letters are estimates.</b> The true β's are unknown. From data we compute estimates called <b>b<sub>0</sub></b> and <b>b<sub>1</sub></b>. The β's are like the true average height of all adults, and the b's are the average of the people you measured.</li>
+    </ul>
+  </section>
+
+  <!-- 2 -->
+  <section class="part" id="s2">
+    <div class="eyebrow">2 · Lecture 13, first-order model with two predictors</div>
+    <h2>Adding a second predictor</h2>
+    <p>Traffic isn't the only thing that matters. The chain also counts the number of <b>competing cafés</b> nearby. Now each shop has two predictors. Click any cell in the table to see its symbol.</p>
+    <div class="panel">
+      <div style="overflow-x:auto"><table class="datatable" id="dtable"></table></div>
+      <div class="readout" id="dread" aria-live="polite" style="margin-top:10px">Click a number in the table.</div>
+    </div>
+    <p>With two predictors, each x needs <b>two</b> subscripts: the first says <b>which row</b> (shop), the second says <b>which predictor</b>. So x<sub>32</sub> is shop 3's value of predictor 2 (competitors).</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="y">y<sub>i</sub></span> = <span class="sym" data-d="b0">β<sub>0</sub></span> + <span class="sym" data-d="b1">β<sub>1</sub></span><span class="sym" data-d="x1">x<sub>i1</sub></span> + <span class="sym" data-d="b2">β<sub>2</sub></span><span class="sym" data-d="x2">x<sub>i2</sub></span> + <span class="sym" data-d="e">ε<sub>i</sub></span><span class="eqn">(Eqn. 1)</span></div>
+      <ul>
+        <li data-d="y"><b>y<sub>i</sub></b><span>Sales of shop <i>i</i>.</span></li>
+        <li data-d="x1"><b>x<sub>i1</sub></b><span>Shop <i>i</i>'s value of <b>predictor 1</b> (traffic). Read it "x sub i one."</span></li>
+        <li data-d="x2"><b>x<sub>i2</sub></b><span>Shop <i>i</i>'s value of <b>predictor 2</b> (competitors).</span></li>
+        <li data-d="b0"><b>β<sub>0</sub></b><span>Intercept: average sales when both predictors are 0.</span></li>
+        <li data-d="b1"><b>β<sub>1</sub></b><span>Effect of traffic on average sales, <b>with competitors held fixed</b>.</span></li>
+        <li data-d="b2"><b>β<sub>2</sub></b><span>Effect of competitors on average sales, <b>with traffic held fixed</b>.</span></li>
+        <li data-d="e"><b>ε<sub>i</sub></b><span>Shop <i>i</i>'s random error, as before.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Sales = a starting value + (an amount per unit of traffic) + (an amount per competitor) + noise. The lecture calls this a <b>first-order model</b> because each predictor appears only by itself (no squares, no products).</p>
+    <h3>The regression function is now a plane</h3>
+    <p>Take the average (the errors drop out) and you get <span class="math">E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + β<sub>2</sub>x<sub>2</sub></span> (Eqn. 2). With one predictor that was a line. With two, it's a flat surface, a <b>plane</b>, floating over the (x<sub>1</sub>, x<sub>2</sub>) floor.</p>
+    <div class="panel">
+      <svg class="chart" id="plane-svg" viewBox="0 0 640 360" role="img" aria-label="Regression plane in three dimensions with one observation above it"></svg>
+      <ul style="margin-bottom:0">
+        <li><b>The floor</b> holds every combination of x<sub>1</sub> and x<sub>2</sub>.</li>
+        <li><b>The blue plane</b> is the average y for each combination. This one is the lecture's example, E[y] = 10 + 2x<sub>1</sub> + 5x<sub>2</sub>.</li>
+        <li><b>The orange dot</b> is one real observation. Its height above the plane is its error ε<sub>i</sub> = y<sub>i</sub> − E[y<sub>i</sub>].</li>
+      </ul>
+    </div>
+    <p>The lecture also calls this a <b>regression surface</b> or <b>response surface</b>. Here it's flat, but with other kinds of terms (Section 5) it can curve.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="part" id="s3">
+    <div class="eyebrow">3 · Lecture 13, meaning of the coefficients</div>
+    <h2>What each β actually means</h2>
+    <p>The lecture's example: test-market sales, <span class="math">E[y] = 10 + 2x<sub>1</sub> + 5x<sub>2</sub></span> (Eqn. 3). Here y = sales in $10,000s, x<sub>1</sub> = point-of-sale spending and x<sub>2</sub> = TV spending, both in $1,000s.</p>
+    <ul class="steps">
+      <li><span><b>β<sub>0</sub> = 10</b> is the average sales when x<sub>1</sub> = 0 and x<sub>2</sub> = 0 (no spending at all). It only has a real meaning if zero spending is something that actually happened in the data. Otherwise it's just the number that positions the plane.</span></li>
+      <li><span><b>β<sub>1</sub> = 2:</b> spend $1,000 more on point-of-sale <b>while keeping TV spending the same</b>, and average sales go up 2 units = $20,000.</span></li>
+      <li><span><b>β<sub>2</sub> = 5:</b> spend $1,000 more on TV <b>while keeping point-of-sale spending the same</b>, and average sales go up 5 units = $50,000.</span></li>
+    </ul>
+    <p>Because each one describes the effect of one predictor with the others held constant, β<sub>1</sub> and β<sub>2</sub> are called <b>partial regression coefficients</b>.</p>
+    <h3>Seeing "held constant" in a picture</h3>
+    <p>A plane is hard to read, so here's a trick: <b>freeze x<sub>2</sub> at one value</b>. Then sales depend only on x<sub>1</sub>, and the plane becomes a line. Doing this for x<sub>2</sub> = 0, 1, 2, 3, 4 gives five lines, like slicing a loaf of bread.</p>
+    <div class="panel">
+      <div class="slider-row">
+        <label for="x2s">Freeze TV spending x<sub>2</sub> at: <b id="x2v">2</b></label>
+        <input type="range" id="x2s" min="0" max="4" step="1" value="2" aria-label="TV spending">
+        <div class="seg" role="group" aria-label="Model type" id="intseg">
+          <button type="button" data-m="0" aria-pressed="true">Additive</button>
+          <button type="button" data-m="1" aria-pressed="false">With interaction</button>
+        </div>
+      </div>
+      <svg class="chart" id="slice-svg" viewBox="0 0 640 300" role="img" aria-label="Lines of E[y] against x1 for each value of x2"></svg>
+      <div class="big-read" id="slice-read"></div>
+    </div>
+    <p><b>How to read it:</b> each gray line is one TV budget. The bright line is the budget you picked with the slider. The x-axis is point-of-sale spending, and the y-axis is average sales.</p>
+    <h3>Mode 1: additive (the model above)</h3>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Freeze x<sub>2</sub> at</th><th>Plug in</th><th>Line</th><th class="num">Slope</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td class="math">10 + 2x<sub>1</sub> + 5(0)</td><td class="math">10 + 2x<sub>1</sub></td><td class="num">2</td></tr>
+          <tr><td>2</td><td class="math">10 + 2x<sub>1</sub> + 5(2)</td><td class="math">20 + 2x<sub>1</sub></td><td class="num">2</td></tr>
+          <tr><td>4</td><td class="math">10 + 2x<sub>1</sub> + 5(4)</td><td class="math">30 + 2x<sub>1</sub></td><td class="num">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Every line has slope 2, so the lines are <b>parallel</b>. The effect of x<sub>1</sub> is the same no matter what x<sub>2</sub> is, and x<sub>2</sub> just moves the whole line up. The lecture says the predictors have <b>additive effects</b>, or <b>don't interact</b>. A first-order model always works this way.</p>
+    <h3>Mode 2: with interaction</h3>
+    <p>Add a term that multiplies the two predictors: <span class="math">E[y] = 10 + 2x<sub>1</sub> + 5x<sub>2</sub> + 0.8x<sub>1</sub>x<sub>2</sub></span>. Group the x<sub>1</sub> terms: the slope of x<sub>1</sub> is now <span class="math">2 + 0.8x<sub>2</sub></span>.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Freeze x<sub>2</sub> at</th><th>Line</th><th class="num">Slope of x<sub>1</sub></th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td class="math">10 + 2x<sub>1</sub></td><td class="num">2</td></tr>
+          <tr><td>2</td><td class="math">20 + 3.6x<sub>1</sub></td><td class="num">2 + 0.8(2) = 3.6</td></tr>
+          <tr><td>4</td><td class="math">30 + 5.2x<sub>1</sub></td><td class="num">2 + 0.8(4) = 5.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The slopes change, so the lines <b>fan out</b>. Point-of-sale spending works better when TV spending is higher. Now "the effect of x<sub>1</sub>" isn't one number, because it depends on x<sub>2</sub>. That's what <b>interaction</b> means.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="part" id="s4">
+    <div class="eyebrow">4 · Lecture 13, key point 1</div>
+    <h2>Any number of predictors</h2>
+    <p>The same pattern works for as many predictors as you want. The lecture writes it like this:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="y">y<sub>i</sub></span> = <span class="sym" data-d="b0">β<sub>0</sub></span> + β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i2</sub> + <span class="sym" data-d="dots">⋯</span> + <span class="sym" data-d="blast">β<sub>p−1</sub></span><span class="sym" data-d="xlast">x<sub>i,p−1</sub></span> + <span class="sym" data-d="e">ε<sub>i</sub></span><span class="eqn">(Eqn. 4)</span></div>
+      <ul>
+        <li data-d="p"><b>p</b><span>The number of <b>parameters</b>, meaning the number of β's <b>including β<sub>0</sub></b>.</span></li>
+        <li data-d="blast"><b>β<sub>p−1</sub></b><span>The last coefficient. Since the β's start at 0, the last one is number p − 1.</span></li>
+        <li data-d="xlast"><b>x<sub>i,p−1</sub></b><span>Observation <i>i</i>'s value of the last predictor. There are <b>p − 1 predictors</b> in total. The comma just separates the two subscripts.</span></li>
+        <li data-d="dots"><b>⋯</b><span>"And so on": keep adding β<sub>k</sub>x<sub>ik</sub> terms for every predictor in between.</span></li>
+        <li data-d="b0"><b>β<sub>0</sub></b><span>The intercept, as before.</span></li>
+        <li data-d="y"><b>y<sub>i</sub>, ε<sub>i</sub></b><span>Response and error for observation <i>i</i>, as before.</span></li>
+      </ul>
+    </div>
+    <p class="plain">y = intercept + one (coefficient × predictor) term per predictor + noise. With p − 1 predictors there are p coefficients in total.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Predictors in the model</th><th>β's</th><th class="num">p</th></tr></thead>
+        <tbody>
+          <tr><td>1 (traffic)</td><td class="math">β<sub>0</sub>, β<sub>1</sub></td><td class="num">2</td></tr>
+          <tr><td>2 (traffic, competitors)</td><td class="math">β<sub>0</sub>, β<sub>1</sub>, β<sub>2</sub></td><td class="num">3</td></tr>
+          <tr><td>5</td><td class="math">β<sub>0</sub>, …, β<sub>5</sub></td><td class="num">6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>The short way to write it: Σ</h3>
+    <div class="decoder">
+      <div class="formula">y<sub>i</sub> = β<sub>0</sub> + <span class="sym" data-d="sig">Σ</span><span class="sym" data-d="lim"><sub>k=1</sub><sup>p−1</sup></span> <span class="sym" data-d="term">β<sub>k</sub>x<sub>ik</sub></span> + ε<sub>i</sub><span class="eqn">(Eqn. 5)</span></div>
+      <ul>
+        <li data-d="sig"><b>Σ</b><span>Capital sigma, "the sum of." Add up the terms that follow.</span></li>
+        <li data-d="lim"><b>k = 1 to p − 1</b><span>The counter <i>k</i> goes from 1 up to p − 1, once for each predictor.</span></li>
+        <li data-d="term"><b>β<sub>k</sub>x<sub>ik</sub></b><span>The term for predictor <i>k</i>: its coefficient times its value for observation <i>i</i>.</span></li>
+      </ul>
+    </div>
+    <p>For 3 predictors, <span class="math">Σ<sub>k=1</sub><sup>3</sup> β<sub>k</sub>x<sub>ik</sub> = β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i2</sub> + β<sub>3</sub>x<sub>i3</sub></span>. It's the same model written in shorthand.</p>
+    <h3>The trick in Eqn. 6: x<sub>i0</sub> = 1</h3>
+    <p>β<sub>0</sub> looks different from the other terms because it isn't multiplied by anything. The lecture fixes that by inventing a "predictor 0" that always equals 1:</p>
+    <div class="panel"><div class="mathblock">y<sub>i</sub> = Σ<sub>k=0</sub><sup>p−1</sup> β<sub>k</sub>x<sub>ik</sub> + ε<sub>i</sub>, &nbsp;&nbsp; where x<sub>i0</sub> = 1 <span class="eqn">(Eqn. 6)</span></div></div>
+    <p class="plain">β<sub>0</sub> × 1 is still β<sub>0</sub>, so nothing changes. But now every term looks the same: a β times an x. This "always 1" predictor becomes the <b>column of 1s</b> in the X matrix in Section 6.</p>
+    <div class="callout accent">
+      <p><b>What a coefficient means, in general:</b> β<sub>k</sub> is the change in the mean response E[y] when x<sub>k</sub> goes up by 1 <b>and all other predictors are held constant</b>. With more than two predictors the regression function is a <b>hyperplane</b> (a plane in more dimensions). You can't draw it, but the meaning is the same.</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="part" id="s5">
+    <div class="eyebrow">5 · Lecture 13, key point 2</div>
+    <h2>The general linear regression model</h2>
+    <p>This is the big definition of the lecture. It looks like Eqn. 4, plus a precise statement of what's assumed:</p>
+    <div class="decoder">
+      <div class="formula">y<sub>i</sub> = <span class="sym" data-d="par">β<sub>0</sub> + β<sub>1</sub></span><span class="sym" data-d="xs">x<sub>i1</sub></span> + ⋯ + β<sub>p−1</sub>x<sub>i,p−1</sub> + <span class="sym" data-d="e">ε<sub>i</sub></span>, &nbsp; <span class="sym" data-d="ind">ε<sub>i</sub> independent</span> <span class="sym" data-d="N">N(0, σ<sup>2</sup>)</span><span class="eqn">(Eqn. 7)</span></div>
+      <ul>
+        <li data-d="par"><b>β<sub>0</sub>, …, β<sub>p−1</sub></b><span>The <b>parameters</b>: fixed but unknown numbers we want to estimate.</span></li>
+        <li data-d="xs"><b>x<sub>i1</sub>, …</b><span><b>Known constants</b>: the data you observed. They aren't random in this model.</span></li>
+        <li data-d="e"><b>ε<sub>i</sub></b><span>The random error for observation <i>i</i>.</span></li>
+        <li data-d="ind"><b>independent</b><span>One observation's error tells you nothing about another's.</span></li>
+        <li data-d="N"><b>N(0, σ<sup>2</sup>)</b><span>Read "normal with mean 0 and variance sigma squared." The errors follow a bell curve centered at 0. <b>σ<sup>2</sup></b> ("sigma squared") is the variance, how spread out the errors are. It's the same for every observation.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Each y is a fixed formula of the x's plus a random bell-curve error. The errors are centered at zero, equally spread for every observation, and unrelated to each other.</p>
+    <div class="panel">
+      <svg class="chart" id="bell-svg" viewBox="0 0 640 200" role="img" aria-label="Normal distribution of errors centered at zero"></svg>
+      <p class="hint" style="margin-bottom:0">N(0, σ²): most errors are small and near 0, and big errors are rare. σ (the square root of σ²) is the typical size of an error.</p>
+    </div>
+    <p><b>What follows from it (Eqns. 8 and 9):</b> since E[ε<sub>i</sub>] = 0, the average of y is <span class="math">E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + ⋯ + β<sub>p−1</sub>x<sub>p−1</sub></span>. So each y<sub>i</sub> is a normal variable whose mean is given by the formula and whose variance is σ<sup>2</sup>. Eqn. 8 is just Eqn. 7 rewritten with the x<sub>i0</sub> = 1 trick.</p>
+
+    <h3>The key idea: "linear" means linear in the β's</h3>
+    <p>"General" is the important word. The x's in Eqn. 7 <b>don't have to be different measured variables</b>. An x can be a square, a log, a product of two variables, or a 0/1 code. As long as the model has the right shape, it counts. The lecture states the shape like this:</p>
+    <div class="decoder">
+      <div class="formula">y<sub>i</sub> = <span class="sym" data-d="c">c<sub>i0</sub></span><span class="sym" data-d="bb">β<sub>0</sub></span> + c<sub>i1</sub>β<sub>1</sub> + ⋯ + c<sub>i,p−1</sub>β<sub>p−1</sub> + ε<sub>i</sub><span class="eqn">(Eqn. 21)</span></div>
+      <ul>
+        <li data-d="c"><b>c<sub>ik</sub></b><span>Any number you can <b>compute from the data alone</b>: x, x², log x, x<sub>1</sub>x<sub>2</sub>, a 0/1 code. No β inside it.</span></li>
+        <li data-d="bb"><b>β<sub>k</sub></b><span>Each β appears <b>once</b>, to the <b>first power</b>, simply multiplied by its c and then added.</span></li>
+      </ul>
+    </div>
+    <p class="plain">A model is "linear" when each unknown β just multiplies a number from the data and the pieces are added up. The graph of y against x can still curve.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Term in the model</th><th>OK?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td class="math">β<sub>2</sub>x<sup>2</sup></td><td><span class="pill ok">yes</span></td><td>x² is computed from data; β<sub>2</sub> just multiplies it.</td></tr>
+          <tr><td class="math">β<sub>3</sub> log x</td><td><span class="pill ok">yes</span></td><td>log x is computed from data.</td></tr>
+          <tr><td class="math">β<sub>4</sub>x<sub>1</sub>x<sub>2</sub></td><td><span class="pill ok">yes</span></td><td>The product x<sub>1</sub>x<sub>2</sub> is computed from data.</td></tr>
+          <tr><td class="math">β<sub>1</sub><sup>2</sup>x</td><td><span class="pill no">no</span></td><td>β<sub>1</sub> is squared.</td></tr>
+          <tr><td class="math">exp(β<sub>1</sub>x)</td><td><span class="pill no">no</span></td><td>β<sub>1</sub> is stuck inside a function.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The examples from the lecture</h3>
+    <p>Each case below looks curved or complicated, but it fits Eqn. 7 once you rename the terms.</p>
+    <div class="gallery" id="gallery"></div>
+
+    <h3>A closer look at qualitative predictors</h3>
+    <p>Some predictors are categories, like gender or disability status. Regression needs numbers, so we use <b>indicator variables</b> (also called dummy variables) that are 1 if an observation is in a class and 0 if not.</p>
+    <ul class="steps">
+      <li><span><b>The lecture's example:</b> hospital stay (y) predicted by age (x<sub>1</sub>) and gender. Define x<sub>2</sub> = 1 if female and 0 if male. The model is <span class="math">y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i2</sub> + ε<sub>i</sub></span> (Eqn. 11).</span></li>
+      <li><span><b>Males (x<sub>2</sub> = 0):</b> E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> (Eqn. 14). <b>Females (x<sub>2</sub> = 1):</b> E[y] = (β<sub>0</sub> + β<sub>2</sub>) + β<sub>1</sub>x<sub>1</sub> (Eqn. 15). Two parallel lines with the same slope.</span></li>
+      <li><span><b>What β<sub>2</sub> means:</b> how much longer (or shorter, if negative) the average stay is for females than for males <b>of the same age</b>. It's the vertical gap between the lines.</span></li>
+      <li><span><b>The rule: a variable with c classes needs c − 1 indicators.</b> The class with all indicators equal to 0 is the <b>baseline</b>, and β<sub>0</sub> belongs to it.</span></li>
+    </ul>
+    <p>Disability status has 3 classes, so it needs 2 indicators (x<sub>3</sub> and x<sub>4</sub>):</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Disability status</th><th class="num">x<sub>3</sub></th><th class="num">x<sub>4</sub></th><th>Intercept for this class</th></tr></thead>
+        <tbody>
+          <tr><td>Not disabled</td><td class="num">1</td><td class="num">0</td><td class="math">β<sub>0</sub> + β<sub>3</sub></td></tr>
+          <tr><td>Partially disabled</td><td class="num">0</td><td class="num">1</td><td class="math">β<sub>0</sub> + β<sub>4</sub></td></tr>
+          <tr><td>Fully disabled (baseline)</td><td class="num">0</td><td class="num">0</td><td class="math">β<sub>0</sub></td></tr>
+        </tbody>
+      </table>
+      <p class="hint" style="margin-bottom:0">Why not 3 indicators? For every patient the three would add up to 1, exactly the same as the "always 1" column for β<sub>0</sub>. Then the model couldn't tell β<sub>0</sub> apart from them. Lecture 19 covers this in detail.</p>
+    </div>
+
+    <div class="callout">
+      <p><b>A model that is NOT linear:</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> exp(β<sub>1</sub>x<sub>i</sub>) + ε<sub>i</sub></span>. β<sub>1</sub> sits inside the exponential, so you can't write it as c × β<sub>1</sub>. Because the error is added outside, taking a log doesn't fix it either. Models like this need nonlinear regression, which is outside this course.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="part" id="s6">
+    <div class="eyebrow">6 · Lecture 13, key point 3</div>
+    <h2>The matrix form</h2>
+    <p>Eqn. 7 is really <b>n separate equations</b>, one per observation. Here they are for the first 4 coffee shops (traffic, competitors):</p>
+    <div class="panel"><div class="mathblock" style="text-align:left;display:inline-block">
+      4.8 = β<sub>0</sub> + β<sub>1</sub>(2) + β<sub>2</sub>(3) + ε<sub>1</sub><br>
+      11.6 = β<sub>0</sub> + β<sub>1</sub>(3) + β<sub>2</sub>(1) + ε<sub>2</sub><br>
+      10.9 = β<sub>0</sub> + β<sub>1</sub>(5) + β<sub>2</sub>(2) + ε<sub>3</sub><br>
+      7.8 = β<sub>0</sub> + β<sub>1</sub>(4) + β<sub>2</sub>(4) + ε<sub>4</sub>
+    </div></div>
+    <p>Writing hundreds of these is impossible. Matrices pack them into <b>one</b> equation. A <b>vector</b> is a single column of numbers, and a <b>matrix</b> is a grid with rows and columns. Bold letters (<b>y</b>, <b>β</b>, <b>ε</b>) mean vectors, and capital X is a matrix. A shape like "4 × 3" means 4 rows and 3 columns.</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="y"><b>y</b></span> = <span class="sym" data-d="X">X</span><span class="sym" data-d="b"><b>β</b></span> + <span class="sym" data-d="e"><b>ε</b></span><span class="eqn">(Eqn. 26)</span></div>
+      <ul>
+        <li data-d="y"><b>y<span class="dshape">n × 1</span></b><span>All n responses stacked in one column.</span></li>
+        <li data-d="X"><b>X<span class="dshape">n × p</span></b><span>The data matrix (also called the design matrix). <b>One row per observation, one column per term</b>: first a column of 1s (for β<sub>0</sub>), then one column per predictor.</span></li>
+        <li data-d="b"><b>β<span class="dshape">p × 1</span></b><span>All p coefficients stacked in one column.</span></li>
+        <li data-d="e"><b>ε<span class="dshape">n × 1</span></b><span>All n errors stacked in one column.</span></li>
+      </ul>
+    </div>
+    <p class="plain">All the equations at once: the responses equal the data times the coefficients, plus the errors.</p>
+    <h3>Why this works: row times column</h3>
+    <p>Multiplying X by <b>β</b> takes each row of X, multiplies it entry by entry with <b>β</b>, and adds. That rebuilds one equation per row. Click a row of X.</p>
+    <div class="panel">
+      <div class="mrow" id="rowx"></div>
+      <div class="big-read" id="rowx-read" style="text-align:center;margin-top:14px;line-height:1.9"></div>
+    </div>
+
+    <h3>Building X for any model</h3>
+    <p><b>The rule:</b> first a column of 1s for β<sub>0</sub>. Then, for each β, a column holding <b>whatever that β multiplies</b> in the model, in the same order. Pick a model:</p>
+    <div class="panel">
+      <div class="chips" id="xb-chips" role="group" aria-label="Pick a model"></div>
+      <div class="big-read" id="xb-model" style="margin:14px 0 10px;text-align:center"></div>
+      <div class="mrow" id="xb-mats"></div>
+      <p class="hint" id="xb-note" style="text-align:center;margin-bottom:0"></p>
+    </div>
+
+    <h3>The assumptions in matrix language</h3>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="Ee">E[<b>ε</b>] = <b>0</b></span>, &nbsp;&nbsp; <span class="sym" data-d="ve">σ<sup>2</sup>[<b>ε</b>]</span> = <span class="sym" data-d="s2">σ<sup>2</sup></span><span class="sym" data-d="I">I</span></div>
+      <ul>
+        <li data-d="Ee"><b>E[ε] = 0</b><span>Every error has average 0. The bold <b>0</b> is a column of zeros.</span></li>
+        <li data-d="ve"><b>σ<sup>2</sup>[ε]</b><span>The <b>variance-covariance matrix</b> of the errors, an n × n table. The <b>diagonal</b> holds each error's variance, and <b>off the diagonal</b> are the covariances between pairs of errors (how much they move together).</span></li>
+        <li data-d="s2"><b>σ<sup>2</sup></b><span>The common error variance from N(0, σ²).</span></li>
+        <li data-d="I"><b>I</b><span>The <b>identity matrix</b>: 1s on the diagonal, 0s everywhere else. So σ²I has σ² on the diagonal and 0 elsewhere.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="mrow" id="sigI"></div>
+      <p class="hint" style="text-align:center;margin-bottom:0">For n = 4. Diagonal: every error has the same variance σ². Off-diagonal: 0, so the errors are uncorrelated. That's the matrix way of saying "independent, constant variance."</p>
+    </div>
+    <p><b>What follows (Eqns. 27 and 28):</b> <span class="math">E[<b>y</b>] = X<b>β</b></span>, because the errors average to zero. And <span class="math">σ²[<b>y</b>] = σ²I</span>, because X<b>β</b> is a fixed number for each row, and adding a fixed number doesn't change how spread out something is. So y has the same variance-covariance matrix as the errors.</p>
+  </section>
+
+  <!-- 7 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">7 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>No hand calculations here. In class the software does the math, so these problems are about reading models and explaining them. Try each one before opening the solution. The solutions explain <b>why</b>, so you can explain it too.</p>
+    <div class="prob-tools"><span class="hint">5 problems</span><button type="button" class="btn ghost" id="toggle-all">Show all solutions</button></div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Meaning of coefficients</span><h4>Interpret a fitted model</h4></div>
+      <p>For the 8 coffee shops, the fitted model is <span class="math">ŷ = 3.77 + 2.93x<sub>1</sub> − 1.88x<sub>2</sub></span>, where ŷ = predicted daily sales ($100s), x<sub>1</sub> = foot traffic (100s of people per day), and x<sub>2</sub> = number of competing cafés.</p>
+      <ol type="a"><li>Interpret 2.93 and −1.88 in words.</li><li>Does 3.77 have a useful meaning? (Traffic in the data ranges from 2 to 8.)</li><li>Shops A and B have the same traffic, but B has 2 more competing cafés. Which one does the model expect to sell more?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">2.93:</span> each extra 100 people per day is associated with about $293 more in average daily sales, <b>for shops with the same number of competitors</b>. <span class="answer">−1.88:</span> each extra competing café is associated with about $188 less in average daily sales, <b>for shops with the same traffic</b>.</p>
+        <p class="why"><b class="k">Why "with the same …":</b> in multiple regression each coefficient is a <b>partial</b> effect, the change from one predictor with the others held constant. That's the whole point of including both. You're comparing shops that differ in only one thing.</p>
+        <p><b>(b)</b> <span class="answer">No.</span> 3.77 is the predicted sales when traffic = 0 and competitors = 0. No shop in the data has zero traffic (the range is 2 to 8), so that point is outside the scope of the model. It's only the number that positions the plane.</p>
+        <p><b>(c)</b> <span class="answer">Shop A.</span> With traffic held the same, only the competitors term differs. Each extra competitor lowers average sales by about $188, so B is expected to sell about 2 × $188 = $376 less per day.</p>
+        <p class="why"><b class="k">Why only the competitors term matters:</b> the intercept and the traffic term are identical for both shops, so they cancel when you compare them. This is "holding traffic constant" in action.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Notation</span><h4>Reading the symbols</h4></div>
+      <p>A model uses 4 predictors.</p>
+      <ol type="a"><li>What is p?</li><li>Write out the model in full.</li><li>What does x<sub>53</sub> mean?</li><li>Write the model with Σ.</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">p = 5.</span> p counts all the β's: one for each predictor (4) plus β<sub>0</sub>. That's why the lecture says "p − 1 predictors."</p>
+        <p><b>(b)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i2</sub> + β<sub>3</sub>x<sub>i3</sub> + β<sub>4</sub>x<sub>i4</sub> + ε<sub>i</sub></span>. The last β is β<sub>4</sub> = β<sub>p−1</sub>, because counting starts at 0.</p>
+        <p><b>(c)</b> <span class="answer">Observation 5's value of predictor 3.</span> The first subscript is always the row (observation), and the second is the predictor.</p>
+        <p><b>(d)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> + Σ<sub>k=1</sub><sup>4</sup> β<sub>k</sub>x<sub>ik</sub> + ε<sub>i</sub></span>, or with the x<sub>i0</sub> = 1 trick, <span class="math">y<sub>i</sub> = Σ<sub>k=0</sub><sup>4</sup> β<sub>k</sub>x<sub>ik</sub> + ε<sub>i</sub></span>. Σ just means "add up these terms for k = 1, 2, 3, 4."</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">Qualitative predictors</span><h4>Adding a category</h4></div>
+      <p>The coffee chain wants to add <b>location type</b>, which has 3 classes: downtown, campus, and suburb. Traffic (x<sub>1</sub>) stays in the model.</p>
+      <ol type="a"><li>How many indicator variables do you need? Make a coding table.</li><li>Write the model and the response function for each location type.</li><li>What does the coefficient for campus mean?</li><li>Why not just code location as 1, 2, 3 in a single variable?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">c − 1 = 2 indicators.</span> Using suburb as the baseline: x<sub>2</sub> = 1 if downtown (else 0), x<sub>3</sub> = 1 if campus (else 0). Downtown = (1, 0), campus = (0, 1), suburb = (0, 0).</p>
+        <p class="why"><b class="k">Why only 2:</b> with 3 indicators, they'd add up to 1 for every shop, which duplicates the column of 1s for β<sub>0</sub>. The model couldn't separate β<sub>0</sub> from the indicators.</p>
+        <p><b>(b)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i2</sub> + β<sub>3</sub>x<sub>i3</sub> + ε<sub>i</sub></span>. Plug in each code:</p>
+        <ul>
+          <li>Downtown (1, 0): E[y] = (β<sub>0</sub> + β<sub>2</sub>) + β<sub>1</sub>x<sub>1</sub></li>
+          <li>Campus (0, 1): E[y] = (β<sub>0</sub> + β<sub>3</sub>) + β<sub>1</sub>x<sub>1</sub></li>
+          <li>Suburb (0, 0): E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub></li>
+        </ul>
+        <p>Three parallel lines: same slope for traffic, different starting heights.</p>
+        <p><b>(c) β<sub>3</sub> is how much higher (or lower) average sales are for campus shops than for suburb shops with the same traffic.</b> Each indicator's coefficient compares its class with the baseline.</p>
+        <p><b>(d)</b> Coding 1, 2, 3 forces the classes into an order and assumes equal steps: the model would say campus is exactly halfway between downtown and suburb. Categories have no such order or spacing, and indicators let each class have its own shift.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">General linear model</span><h4>Linear in the parameters or not?</h4></div>
+      <p>For each model, decide whether it's a general linear regression model. If not, can a transformation turn it into one?</p>
+      <p><b>(a)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i</sub> + β<sub>2</sub>√x<sub>i</sub> + ε<sub>i</sub></span> &nbsp; <b>(b)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i1</sub>x<sub>i2</sub> + ε<sub>i</sub></span><br><b>(c)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> + exp(β<sub>1</sub>x<sub>i</sub>) + ε<sub>i</sub></span> &nbsp; <b>(d)</b> <span class="math">y<sub>i</sub> = β<sub>0</sub> · x<sub>i</sub><sup>β<sub>1</sub></sup> · ε<sub>i</sub></span></p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>The test:</b> can every β be written as (something from the data) × β, all added together, with the error added at the end?</p>
+        <p><b>(a)</b> <span class="answer">Yes.</span> √x<sub>i</sub> is computed from the data. Rename z<sub>1</sub> = x<sub>i</sub> and z<sub>2</sub> = √x<sub>i</sub>, and it's y = β<sub>0</sub> + β<sub>1</sub>z<sub>1</sub> + β<sub>2</sub>z<sub>2</sub> + ε. A curve in x, but linear in the β's.</p>
+        <p><b>(b)</b> <span class="answer">Yes.</span> The product x<sub>i1</sub>x<sub>i2</sub> is computed from the data. It's an interaction term. Notice there's no column for x<sub>2</sub> alone, which is fine.</p>
+        <p><b>(c)</b> <span class="answer">No, and no transformation fixes it.</span> β<sub>1</sub> is inside exp(), so it can't be written as c × β<sub>1</sub>. A log doesn't help, because the log of a sum (β<sub>0</sub> + exp(…) + ε) doesn't split into separate pieces.</p>
+        <p><b>(d)</b> <span class="answer">Not as written, but yes after taking logs.</span> Logs turn products into sums and powers into multipliers:</p>
+        <div class="math" style="line-height:2">ln y<sub>i</sub> = ln β<sub>0</sub> + β<sub>1</sub> ln x<sub>i</sub> + ln ε<sub>i</sub></div>
+        <p>With y' = ln y, β<sub>0</sub>' = ln β<sub>0</sub>, x' = ln x, and ε' = ln ε, this is y' = β<sub>0</sub>' + β<sub>1</sub>x' + ε', a simple linear model. It works because the error multiplies, so the log turns it into an added error.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Matrix form and interaction</span><h4>Build X, then read the interaction</h4></div>
+      <p>Use the first 4 coffee shops: traffic x<sub>1</sub> = 2, 3, 5, 4 and competitors x<sub>2</sub> = 3, 1, 2, 4. The model has an interaction: <span class="math">y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + β<sub>2</sub>x<sub>i2</sub> + β<sub>3</sub>x<sub>i1</sub>x<sub>i2</sub> + ε<sub>i</sub></span>.</p>
+      <ol type="a"><li>Write out X and <b>β</b> with numbers, and give their shapes.</li><li>Group the terms that contain x<sub>1</sub>. What is the slope of traffic in this model?</li><li>Software estimates β<sub>3</sub> as a negative number. In words, what does that say about traffic in areas with more competitors? Would the slices from Section 3 be parallel?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> One column for each β: 1s for β<sub>0</sub>, x<sub>1</sub> for β<sub>1</sub>, x<sub>2</sub> for β<sub>2</sub>, and the <b>product</b> x<sub>1</sub>x<sub>2</sub> for β<sub>3</sub>.</p>
+        <div class="mrow" id="p5x"></div>
+        <p>X is <b>4 × 4</b> (4 shops, p = 4 coefficients), and <b>β</b> is <b>4 × 1</b>. Row 1, for example, gives β<sub>0</sub> + 2β<sub>1</sub> + 3β<sub>2</sub> + 6β<sub>3</sub>.</p>
+        <p><b>(b)</b> The terms with x<sub>1</sub> are β<sub>1</sub>x<sub>1</sub> and β<sub>3</sub>x<sub>1</sub>x<sub>2</sub>. Pull x<sub>1</sub> out: <span class="math">(β<sub>1</sub> + β<sub>3</sub>x<sub>2</sub>)x<sub>1</sub></span>. So the slope of traffic is <span class="answer">β<sub>1</sub> + β<sub>3</sub>x<sub>2</sub></span>.</p>
+        <p class="why"><b class="k">Why this matters:</b> the slope of traffic has x<sub>2</sub> in it, so it isn't one fixed number anymore. It changes with the number of competitors.</p>
+        <p><b>(c)</b> If β<sub>3</sub> is negative, then every extra competitor makes β<sub>1</sub> + β<sub>3</sub>x<sub>2</sub> smaller. In words: <span class="answer">extra foot traffic helps sales less in areas with more competition.</span> Maybe more of those walkers end up at the café next door.</p>
+        <p><span class="answer">Not parallel.</span> Each slice (one per number of competitors) has a different slope, so the lines fan out. That's interaction: the effect of one predictor depends on the level of another.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 8 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">8 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 6</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 9 SUMMARY -->
+  <section class="part" id="summary">
+    <div class="eyebrow">9 · Summary</div>
+    <h2>Lecture 13 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>The model (Eqn. 4)</h4><p>y<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + ⋯ + β<sub>p−1</sub>x<sub>i,p−1</sub> + ε<sub>i</sub>. p − 1 predictors, p coefficients. x<sub>ik</sub> = observation i, predictor k.</p></div>
+      <div class="card"><h4>Coefficients</h4><p>β<sub>k</sub> = change in mean y per 1-unit increase in x<sub>k</sub>, holding the other predictors constant (partial coefficients). β<sub>0</sub> only means something if all x = 0 is in range.</p></div>
+      <div class="card"><h4>Additive vs. interaction</h4><p>First-order model: parallel slices, effects add. With an x<sub>1</sub>x<sub>2</sub> term: slopes depend on the other predictor, lines fan out.</p></div>
+      <div class="card"><h4>General linear model (Eqn. 7)</h4><p>Same form, ε<sub>i</sub> independent N(0, σ²). The x's are known constants and can be any computed columns.</p></div>
+      <div class="card"><h4>"Linear"</h4><p>Linear in the β's: each β multiplies a number from the data, terms added. The curve can bend.</p></div>
+      <div class="card"><h4>Examples</h4><p>Several predictors; indicators (c − 1 for c classes); polynomials (x, x²); transformed y (log y, 1/y); interactions (x<sub>1</sub>x<sub>2</sub>); combinations.</p></div>
+      <div class="card"><h4>Matrix form</h4><p><b>y</b> = X<b>β</b> + <b>ε</b>. y: n × 1. X: n × p, a column of 1s plus one column per term. β: p × 1.</p></div>
+      <div class="card"><h4>Assumptions in matrices</h4><p>E[<b>ε</b>] = 0, σ²[<b>ε</b>] = σ²I. So E[<b>y</b>] = X<b>β</b> and σ²[<b>y</b>] = σ²I.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+function ticks(lo, hi, want = 5){ const span = hi - lo, raw = span / want, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= want + 1); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function frame(svg, o){
+  svg.innerHTML = '';
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const L = o.L || 48, R = W - (o.Rpad || 14), T = 12, B = H - (o.xlab ? 38 : 22);
+  const px = x => L + (x - o.x0) / (o.x1 - o.x0) * (R - L), py = y => B - (y - o.y0) / (o.y1 - o.y0) * (B - T);
+  if (!o.noY) ticks(o.y0, o.y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+  if (!o.noX) ticks(o.x0, o.x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+  svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+  if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 5, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+  if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+  const path = (f, a = o.x0, b = o.x1, cls = 'fit', extra = {}) => { const pts = []; for (let k = 0; k <= 80; k++){ const x = a + (b - a) * k / 80, y = f(x); if (y >= o.y0 - 1e-9 && y <= o.y1 + 1e-9) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); } return svgEl('path', {d: pts.join(' '), class: cls, ...extra}, svg); };
+  return {px, py, L, R, T, B, path};
+}
+function matHTML(rows, cols, heads, cls){
+  let h = `<div class="mat" style="grid-template-columns:repeat(${cols}, auto)">`;
+  if (heads) heads.forEach(t => h += `<span class="head">${t}</span>`);
+  rows.forEach((r, i) => r.forEach((c, j) => h += `<span data-r="${i}" data-c="${j}" class="${cls ? cls(i, j) : ''}">${c}</span>`));
+  return h + '</div>';
+}
+const lab = (inner, name, shape) => `<div class="mlab">${inner}<span>${name}${shape ? ` <span class="shape">${shape}</span>` : ''}</span></div>`;
+/* decoders: hover or focus a symbol to highlight its meaning, and the reverse */
+document.querySelectorAll('.decoder').forEach(d => {
+  const on = k => { d.querySelectorAll('.on').forEach(n => n.classList.remove('on')); d.querySelectorAll(`[data-d="${k}"]`).forEach(n => n.classList.add('on')); };
+  const off = () => d.querySelectorAll('.on').forEach(n => n.classList.remove('on'));
+  d.querySelectorAll('[data-d]').forEach(n => {
+    if (n.classList.contains('sym')) n.setAttribute('tabindex', '0');
+    n.addEventListener('mouseenter', () => on(n.dataset.d)); n.addEventListener('focus', () => on(n.dataset.d));
+    n.addEventListener('mouseleave', off); n.addEventListener('blur', off);
+  });
+});
+/* show or hide all solutions */
+(function(){
+  const btn = document.getElementById('toggle-all');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('details.sol')];
+    const open = !all.every(x => x.open);
+    all.forEach(x => x.open = open);
+    btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+  });
+})();
+
+(function(){
+  const T1 = [2, 3, 5, 4, 6, 7, 8, 5], C2 = [3, 1, 2, 4, 1, 3, 2, 0], S = [4.8, 11.6, 10.9, 7.8, 19.7, 20.1, 23.8, 18.8];
+
+  /* 1. simple regression chart */
+  (function(){
+    const n = T1.length, mx = T1.reduce((a, b) => a + b) / n, my = S.reduce((a, b) => a + b) / n;
+    const b1 = T1.reduce((s, x, i) => s + (x - mx) * (S[i] - my), 0) / T1.reduce((s, x) => s + (x - mx) ** 2, 0), b0 = my - b1 * mx;
+    const svg = document.getElementById('simple-svg');
+    const g = frame(svg, {x0: 0, x1: 9, y0: -5, y1: 26, xlab: 'foot traffic x (100s of people per day)', ylab: 'daily sales y ($100s)'});
+    svgEl('line', {x1: g.L, y1: g.py(0), x2: g.R, y2: g.py(0), class: 'zero'}, svg);
+    g.path(x => b0 + b1 * x, 0, 9);
+    const k = 2, yhat = b0 + b1 * T1[k];
+    svgEl('line', {x1: g.px(T1[k]), y1: g.py(S[k]), x2: g.px(T1[k]), y2: g.py(yhat), class: 'dev', 'stroke-width': 3}, svg);
+    svgEl('text', {x: g.px(T1[k]) + 8, y: (g.py(S[k]) + g.py(yhat)) / 2 + 4, class: 'lbl', fill: 'var(--valid)'}, svg).textContent = 'ε₃ (error)';
+    T1.forEach((x, i) => svgEl('circle', {cx: g.px(x), cy: g.py(S[i]), r: 6, class: 'pt'}, svg));
+    svgEl('circle', {cx: g.px(0), cy: g.py(b0), r: 5, fill: 'var(--good)'}, svg);
+    svgEl('text', {x: g.px(0) + 10, y: g.py(b0) + 16, class: 'lbl', fill: 'var(--good)'}, svg).textContent = 'intercept ≈ ' + b0.toFixed(1) + ': where the line crosses x = 0';
+    const xa = 6.5, xb = 7.5;
+    svgEl('path', {d: `M${g.px(xa)},${g.py(b0 + b1 * xa)} L${g.px(xb)},${g.py(b0 + b1 * xa)} L${g.px(xb)},${g.py(b0 + b1 * xb)}`, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2}, svg);
+    svgEl('text', {x: g.px(7), y: g.py(b0 + b1 * xa) + 16, class: 'lbl', fill: 'var(--accent)', 'text-anchor': 'middle'}, svg).textContent = '+1 in x';
+    svgEl('text', {x: g.px(xb) + 6, y: g.py(b0 + b1 * 7), class: 'lbl', fill: 'var(--accent)'}, svg).textContent = 'slope: +' + b1.toFixed(2) + ' in y';
+  })();
+
+  /* 2. data table */
+  (function(){
+    const t = document.getElementById('dtable'), read = document.getElementById('dread');
+    let h = '<thead><tr><th>Shop i</th><th class="num">Sales y<sub>i</sub></th><th class="num">Traffic x<sub>i1</sub></th><th class="num">Competitors x<sub>i2</sub></th></tr></thead><tbody>';
+    S.forEach((y, i) => { h += `<tr><td>${i + 1}</td><td class="cell" data-k="y" data-i="${i}" tabindex="0">${y.toFixed(1)}</td><td class="cell" data-k="1" data-i="${i}" tabindex="0">${T1[i]}</td><td class="cell" data-k="2" data-i="${i}" tabindex="0">${C2[i]}</td></tr>`; });
+    t.innerHTML = h + '</tbody>';
+    t.querySelectorAll('.cell').forEach(c => {
+      const f = () => {
+        t.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel');
+        const i = +c.dataset.i + 1, k = c.dataset.k;
+        read.innerHTML = k === 'y' ? `<b>y<sub>${i}</sub> = ${c.textContent}</b>: the response (sales) for shop ${i}.` : `<b>x<sub>${i}${k}</sub> = ${c.textContent}</b>: shop ${i}'s value of predictor ${k} (${k === '1' ? 'traffic' : 'competitors'}). First subscript = row ${i}, second = predictor ${k}.`;
+      };
+      c.addEventListener('click', f); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } });
+    });
+  })();
+
+  /* 2. plane */
+  (function(){
+    const svg = document.getElementById('plane-svg');
+    const ox = 90, oy = 320, sx = 34, bx = 30, by = 22, sy = 3.6;
+    const P = (x1, x2, y) => [ox + x1 * sx + x2 * bx, oy - y * sy - x2 * by];
+    const E = (x1, x2) => 10 + 2 * x1 + 5 * x2;
+    const pts = a => a.map(p => p.join(',')).join(' ');
+    svgEl('polygon', {points: pts([P(0, 0, 0), P(10, 0, 0), P(10, 4, 0), P(0, 4, 0)]), fill: 'var(--surface-2)', stroke: 'var(--rule)'}, svg);
+    for (let a = 0; a <= 10; a += 2) svgEl('line', {x1: P(a, 0, 0)[0], y1: P(a, 0, 0)[1], x2: P(a, 4, 0)[0], y2: P(a, 4, 0)[1], class: 'gridln'}, svg);
+    for (let b = 0; b <= 4; b++) svgEl('line', {x1: P(0, b, 0)[0], y1: P(0, b, 0)[1], x2: P(10, b, 0)[0], y2: P(10, b, 0)[1], class: 'gridln'}, svg);
+    svgEl('line', {x1: P(0, 0, 0)[0], y1: P(0, 0, 0)[1], x2: P(0, 0, 62)[0], y2: P(0, 0, 62)[1], class: 'ax'}, svg);
+    svgEl('text', {x: P(0, 0, 62)[0] - 6, y: P(0, 0, 62)[1] - 6, class: 'lbl', fill: 'var(--muted)'}, svg).textContent = 'y';
+    svgEl('text', {x: P(5, 0, 0)[0], y: P(5, 0, 0)[1] + 32, class: 'lbl', fill: 'var(--muted)', 'text-anchor': 'middle'}, svg).textContent = 'x₁ (left to right)';
+    svgEl('text', {x: P(10, 0, 0)[0] + 8, y: P(10, 0, 0)[1] + 4, class: 'tick'}, svg).textContent = 'x₂ = 0';
+    svgEl('text', {x: P(10, 4, 0)[0] + 8, y: P(10, 4, 0)[1] + 4, class: 'tick'}, svg).textContent = 'x₂ = 4';
+    svgEl('text', {x: P(10, 2, 0)[0] + 12, y: P(10, 2, 0)[1] + 4, class: 'lbl', fill: 'var(--muted)'}, svg).textContent = 'x₂ (front to back)';
+    [0, 5, 10].forEach(a => svgEl('text', {x: P(a, 0, 0)[0], y: P(a, 0, 0)[1] + 16, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = a);
+    [20, 40, 60].forEach(v => svgEl('text', {x: P(0, 0, v)[0] - 8, y: P(0, 0, v)[1] + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = v);
+    // vertical guides from the floor to the plane at corners
+    [[0, 0], [10, 0], [10, 4], [0, 4]].forEach(([a, b]) => svgEl('line', {x1: P(a, b, 0)[0], y1: P(a, b, 0)[1], x2: P(a, b, E(a, b))[0], y2: P(a, b, E(a, b))[1], stroke: 'var(--rule)', 'stroke-dasharray': '3 3'}, svg));
+    svgEl('polygon', {points: pts([P(0, 0, E(0, 0)), P(10, 0, E(10, 0)), P(10, 4, E(10, 4)), P(0, 4, E(0, 4))]), fill: 'var(--accent)', 'fill-opacity': .18, stroke: 'var(--accent)', 'stroke-width': 2}, svg);
+    for (let a = 2; a < 10; a += 2) svgEl('line', {x1: P(a, 0, E(a, 0))[0], y1: P(a, 0, E(a, 0))[1], x2: P(a, 4, E(a, 4))[0], y2: P(a, 4, E(a, 4))[1], stroke: 'var(--accent)', 'stroke-opacity': .35}, svg);
+    for (let b = 1; b < 4; b++) svgEl('line', {x1: P(0, b, E(0, b))[0], y1: P(0, b, E(0, b))[1], x2: P(10, b, E(10, b))[0], y2: P(10, b, E(10, b))[1], stroke: 'var(--accent)', 'stroke-opacity': .35}, svg);
+    const ox1 = 6, ox2 = 2, yo = 41, ey = E(ox1, ox2);
+    svgEl('line', {x1: P(ox1, ox2, 0)[0], y1: P(ox1, ox2, 0)[1], x2: P(ox1, ox2, ey)[0], y2: P(ox1, ox2, ey)[1], stroke: 'var(--muted)', 'stroke-dasharray': '3 3'}, svg);
+    svgEl('line', {x1: P(ox1, ox2, ey)[0], y1: P(ox1, ox2, ey)[1], x2: P(ox1, ox2, yo)[0], y2: P(ox1, ox2, yo)[1], stroke: 'var(--valid)', 'stroke-width': 3}, svg);
+    svgEl('circle', {cx: P(ox1, ox2, ey)[0], cy: P(ox1, ox2, ey)[1], r: 4, fill: 'var(--accent)'}, svg);
+    svgEl('circle', {cx: P(ox1, ox2, yo)[0], cy: P(ox1, ox2, yo)[1], r: 6.5, fill: 'var(--valid)', stroke: 'var(--surface)', 'stroke-width': 2}, svg);
+    svgEl('text', {x: P(ox1, ox2, yo)[0] + 10, y: P(ox1, ox2, yo)[1] + 2, class: 'lbl', fill: 'var(--valid)'}, svg).textContent = 'observation yᵢ = 41';
+    svgEl('text', {x: P(ox1, ox2, ey)[0] + 10, y: P(ox1, ox2, (ey + yo) / 2)[1] + 10, class: 'lbl', fill: 'var(--valid)'}, svg).textContent = 'error εᵢ = 41 − 32 = 9';
+    svgEl('text', {x: P(ox1, ox2, ey)[0] + 10, y: P(ox1, ox2, ey)[1] + 18, class: 'lbl', fill: 'var(--accent)'}, svg).textContent = 'E[y] = 32 on the plane at (6, 2)';
+    svgEl('text', {x: P(10, 4, E(10, 4))[0] - 4, y: P(10, 4, E(10, 4))[1] - 10, class: 'lbl', fill: 'var(--accent)', 'text-anchor': 'end'}, svg).textContent = 'E[y] = 10 + 2x₁ + 5x₂';
+  })();
+
+  /* 3. slices */
+  (function(){
+    const svg = document.getElementById('slice-svg'), s = document.getElementById('x2s'), read = document.getElementById('slice-read');
+    let inter = 0;
+    function draw(){
+      const x2 = +s.value; document.getElementById('x2v').textContent = x2;
+      const f = (x1, z) => 10 + 2 * x1 + 5 * z + (inter ? 0.8 * x1 * z : 0);
+      const g = frame(svg, {x0: 0, x1: 10, y0: 0, y1: inter ? 90 : 55, xlab: 'x₁ = point-of-sale spending ($1,000s)', ylab: 'average sales E[y]', Rpad: 64});
+      for (let z = 0; z <= 4; z++){
+        g.path(x1 => f(x1, z), 0, 10, 'fit', {style: z === x2 ? 'stroke:var(--accent);stroke-width:3.5' : 'stroke:var(--muted);stroke-opacity:.35;stroke-width:2'});
+        svgEl('text', {x: g.px(10) + 6, y: g.py(f(10, z)) + 4, class: 'tick', fill: z === x2 ? 'var(--accent)' : 'var(--muted)'}, svg).textContent = 'x₂ = ' + z;
+      }
+      const b0 = 10 + 5 * x2, slope = 2 + (inter ? 0.8 * x2 : 0);
+      read.innerHTML = `At x₂ = ${x2}: &nbsp; E[y] = ${b0} + ${fmt(slope, 1)}x₁ &nbsp; <span class="hint" style="font-family:var(--font-body)">${inter ? `Slope = 2 + 0.8(${x2}) = ${fmt(slope, 1)}. It changes with x₂: interaction.` : 'Slope is 2 for every x₂, so the lines are parallel.'}</span>`;
+    }
+    s.addEventListener('input', draw);
+    document.querySelectorAll('#intseg button').forEach(b => b.addEventListener('click', () => { inter = +b.dataset.m; document.querySelectorAll('#intseg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
+    draw();
+  })();
+
+  /* 5. bell curve */
+  (function(){
+    const svg = document.getElementById('bell-svg');
+    const g = frame(svg, {x0: -3.5, x1: 3.5, y0: 0, y1: 0.45, xlab: 'error ε (in units of σ)', noY: true, L: 20});
+    const pdf = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+    const pts = []; for (let k = 0; k <= 80; k++){ const z = -3.5 + 7 * k / 80; pts.push(`${g.px(z).toFixed(1)},${g.py(pdf(z)).toFixed(1)}`); }
+    svgEl('path', {d: `M${g.px(-3.5)},${g.py(0)} L${pts.join(' L')} L${g.px(3.5)},${g.py(0)} Z`, fill: 'var(--accent)', 'fill-opacity': .14}, svg);
+    svgEl('path', {d: 'M' + pts.join(' L'), class: 'fit', style: 'stroke:var(--accent)'}, svg);
+    svgEl('line', {x1: g.px(0), y1: g.py(0), x2: g.px(0), y2: g.py(0.4), class: 'zero'}, svg);
+    svgEl('text', {x: g.px(0) + 6, y: g.py(0.42), class: 'lbl', fill: 'var(--ink)'}, svg).textContent = 'mean 0';
+    svgEl('line', {x1: g.px(0), y1: g.py(pdf(1)), x2: g.px(1), y2: g.py(pdf(1)), stroke: 'var(--valid)', 'stroke-width': 2.5}, svg);
+    svgEl('text', {x: g.px(1) + 6, y: g.py(pdf(1)) + 4, class: 'lbl', fill: 'var(--valid)'}, svg).textContent = 'σ: typical size of an error';
+  })();
+
+  /* 5. gallery */
+  (function(){
+    const box = document.getElementById('gallery');
+    const G = [
+      {t: 'Several different predictors (1.2.1)', f: 'y = β₀ + β₁x₁ + β₂x₂ + ⋯ + ε', p: 'The basic case: each x is a separate measured variable, like traffic and competitors. A first-order model, so no interaction.', draw: null},
+      {t: 'Qualitative predictor (1.2.2)', f: 'y = β₀ + β₁x₁ + β₂x₂ + ε, &nbsp; x₂ = 1 if female, 0 if male', p: 'The indicator x₂ is a column of 0s and 1s. It shifts the intercept by β₂ for females, which gives two parallel lines. Details below the cards.',
+       draw: s => { const g = frame(s, {x0: 20, x1: 80, y0: 0, y1: 12, xlab: 'age', L: 30}); g.path(x => 2 + 0.08 * x, 20, 80, 'fit', {style: 'stroke:var(--accent);stroke-width:2.5'}); g.path(x => 4.5 + 0.08 * x, 20, 80, 'fit', {style: 'stroke:var(--valid);stroke-width:2.5'}); svgEl('text', {x: g.px(24), y: g.py(10.6), class: 'lbl', style: 'font-size:11px', fill: 'var(--valid)'}, s).textContent = 'female: (β₀ + β₂) + β₁·age'; svgEl('text', {x: g.px(24), y: g.py(1.4), class: 'lbl', style: 'font-size:11px', fill: 'var(--accent)'}, s).textContent = 'male: β₀ + β₁·age'; }},
+      {t: 'Polynomial (1.2.3)', f: 'y = β₀ + β₁x + β₂x² + ε &nbsp; → &nbsp; let x₁ = x, x₂ = x²', p: 'The curve bends, but x² is just a column you compute. Each β still just multiplies a column, so it\'s linear in the β\'s.',
+       draw: s => { const g = frame(s, {x0: 0, x1: 10, y0: 0, y1: 30, xlab: 'x', L: 30}); g.path(x => 4 + 6 * x - 0.45 * x * x, 0, 10, 'curve'); }},
+      {t: 'Transformed response (1.2.4)', f: 'log y = β₀ + β₁x₁ + β₂x₂ + β₃x₃ + ε &nbsp; → &nbsp; let y\' = log y', p: 'y itself grows in a curve, but log y follows a plain first-order model. Same idea for 1/y: let y\' = 1/y.',
+       draw: s => { const g = frame(s, {x0: 0, x1: 10, y0: 0, y1: 40, xlab: 'x', L: 30}); g.path(x => Math.exp(0.35 * x + 0.3), 0, 10, 'curve'); }},
+      {t: 'Interaction (1.2.5)', f: 'y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε &nbsp; → &nbsp; let x₃ = x₁x₂', p: 'The effect of x₁ depends on x₂, so the slices fan out (Section 3). The product is just another computed column.',
+       draw: s => { const g = frame(s, {x0: 0, x1: 10, y0: 0, y1: 70, xlab: 'x₁', L: 30}); [0, 1, 2, 3].forEach(z => g.path(x => 8 + 1.5 * x + 4 * z + 0.9 * x * z, 0, 10, 'fit', {style: `stroke:var(--accent);stroke-opacity:${0.35 + z * 0.2};stroke-width:2.5`})); }},
+      {t: 'Combination of cases (1.3)', f: 'y = β₀ + β₁x₁ + β₂x₁² + β₃x₂ + β₄x₂² + β₅x₁x₂ + ε', p: 'Squares and an interaction together. Rename z₁ = x₁, z₂ = x₁², z₃ = x₂, z₄ = x₂², z₅ = x₁x₂, and it\'s y = β₀ + β₁z₁ + ⋯ + β₅z₅ + ε: still a general linear model.', draw: null}
+    ];
+    G.forEach(c => {
+      const d = document.createElement('div'); d.className = 'gcard';
+      d.innerHTML = `<h4>${c.t}</h4><div class="f">${c.f}</div>`;
+      if (c.draw){ const s = svgEl('svg', {viewBox: '0 0 320 170', class: 'chart', role: 'img', 'aria-label': c.t}); d.appendChild(s); c.draw(s); }
+      d.insertAdjacentHTML('beforeend', `<p>${c.p}</p>`);
+      box.appendChild(d);
+    });
+  })();
+
+  /* 6. row times beta */
+  (function(){
+    const X = [[1, 2, 3], [1, 3, 1], [1, 5, 2], [1, 4, 4]], Y = [4.8, 11.6, 10.9, 7.8];
+    const box = document.getElementById('rowx'), read = document.getElementById('rowx-read');
+    function draw(r){
+      box.innerHTML = lab(matHTML(Y.map(v => [v]), 1, null, i => i === r ? 'hl' : ''), '<b>y</b>', '4 × 1') + '<span class="op">=</span>' +
+        lab(matHTML(X, 3, ['1', 'traffic', 'comp.'], i => 'click' + (i === r ? ' hl' : '')), 'X', '4 × 3') +
+        lab(matHTML([['β₀'], ['β₁'], ['β₂']], 1, null, () => r >= 0 ? 'hl' : ''), '<b>β</b>', '3 × 1') + '<span class="op">+</span>' +
+        lab(matHTML([1, 2, 3, 4].map(i => [`ε<sub>${i}</sub>`]), 1, null, i => i === r ? 'hl' : ''), '<b>ε</b>', '4 × 1');
+      box.querySelectorAll('.mat span.click').forEach(c => { c.setAttribute('tabindex', '0'); c.addEventListener('click', () => draw(+c.dataset.r)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); draw(+c.dataset.r); } }); });
+      const x = X[r], i = r + 1;
+      read.innerHTML = `Row ${i} of X times <b>β</b>: (1)(β₀) + (${x[1]})(β₁) + (${x[2]})(β₂) = β₀ + ${x[1]}β₁ + ${x[2]}β₂<br>Add ε<sub>${i}</sub> and you get shop ${i}'s equation: &nbsp; <b>${Y[r]} = β₀ + ${x[1]}β₁ + ${x[2]}β₂ + ε<sub>${i}</sub></b>`;
+    }
+    draw(0);
+  })();
+
+  /* 6. X builder */
+  (function(){
+    const xi = (k, i) => `x<sub>${i}${k}</sub>`;
+    const M = [
+      {lab: 'First-order', model: 'y<sub>i</sub> = β₀ + β₁x<sub>i1</sub> + β₂x<sub>i2</sub> + ε<sub>i</sub>', heads: ['1', 'x₁', 'x₂'], cell: i => ['1', xi(1, i), xi(2, i)], y: i => `y<sub>${i}</sub>`, note: 'β₁ multiplies x₁ and β₂ multiplies x₂, so those are the columns.'},
+      {lab: 'Interaction', model: 'y<sub>i</sub> = β₀ + β₁x<sub>i1</sub> + β₂x<sub>i2</sub> + β₃x<sub>i1</sub>x<sub>i2</sub> + ε<sub>i</sub>', heads: ['1', 'x₁', 'x₂', 'x₁x₂'], cell: i => ['1', xi(1, i), xi(2, i), xi(1, i) + xi(2, i)], y: i => `y<sub>${i}</sub>`, note: 'β₃ multiplies the product x₁x₂, so the product gets its own column.'},
+      {lab: 'Polynomial', model: 'y<sub>i</sub> = β₀ + β₁x<sub>i</sub> + β₂x<sub>i</sub>² + ε<sub>i</sub>', heads: ['1', 'x', 'x²'], cell: i => ['1', `x<sub>${i}</sub>`, `x<sub>${i}</sub>²`], y: i => `y<sub>${i}</sub>`, note: 'β₂ multiplies x², so x² is a column, even though it comes from the same variable.'},
+      {lab: 'Indicator', model: 'y<sub>i</sub> = β₀ + β₁x<sub>i1</sub> + β₂x<sub>i2</sub> + ε<sub>i</sub>, &nbsp; x₂ = 1 if female', heads: ['1', 'age', 'female'], cell: i => ['1', ['35', '62', '48', '27'][i - 1], ['1', '0', '0', '1'][i - 1]], y: i => `y<sub>${i}</sub>`, note: 'With example numbers: the indicator column holds only 0s and 1s.'},
+      {lab: 'log y', model: 'log y<sub>i</sub> = β₀ + β₁x<sub>i1</sub> + β₂x<sub>i2</sub> + ε<sub>i</sub>', heads: ['1', 'x₁', 'x₂'], cell: i => ['1', xi(1, i), xi(2, i)], y: i => `log y<sub>${i}</sub>`, note: 'The log is on the response, so it goes in the y vector. X doesn\'t change.'}
+    ];
+    const chips = document.getElementById('xb-chips');
+    chips.innerHTML = M.map((m, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${m.lab}</button>`).join('');
+    const sub = ['₀', '₁', '₂', '₃', '₄'];
+    function show(i){
+      const m = M[i], p = m.heads.length;
+      chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+      document.getElementById('xb-model').innerHTML = m.model;
+      document.getElementById('xb-mats').innerHTML =
+        lab(matHTML([1, 2, 3, 4].map(r => [m.y(r)]), 1), '<b>y</b>', '4 × 1') + '<span class="op">=</span>' +
+        lab(matHTML([1, 2, 3, 4].map(m.cell), p, m.heads), 'X', `4 × ${p}`) + lab(matHTML(m.heads.map((_, k) => ['β' + sub[k]]), 1), '<b>β</b>', `${p} × 1`) + '<span class="op">+</span>' +
+        lab(matHTML([1, 2, 3, 4].map(r => [`ε<sub>${r}</sub>`]), 1), '<b>ε</b>', '4 × 1');
+      document.getElementById('xb-note').textContent = m.note + ` p = ${p}.`;
+    }
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+    show(0);
+  })();
+
+  /* 6. sigma squared I */
+  document.getElementById('sigI').innerHTML = lab(matHTML([0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => i === j ? 'σ²' : '0')), 4, null, (i, j) => i === j ? 'diag' : ''), 'σ²[<b>ε</b>] = σ²I', '4 × 4');
+
+  /* quiz */
+  const QUIZ = [
+    {q: 'In a first-order model with x₁ and x₂, what does β₁ measure?', o: ['Change in mean y per unit of x₁, with x₂ rising', 'Change in mean y per unit of x₁, with x₂ fixed', 'Mean value of y when x₁ equals zero', 'Total change in y across all values of x₁'], a: 1,
+     e: 'β₁ is a partial regression coefficient: the change in E[y] when x₁ goes up by 1 and every other predictor stays the same.'},
+    {q: 'You add the term β₃x₁x₂ to a first-order model. What changes?', o: ['The slope of x₁ depends on x₂', 'The model is no longer linear', 'x₁ and x₂ become correlated', 'The intercept becomes zero'], a: 0,
+     e: 'Group the x₁ terms: (β₁ + β₃x₂)x₁. The slope of x₁ now changes with x₂, so the slices fan out. The model is still linear in the β\'s.'},
+    {q: 'Which model is NOT a general linear regression model?', o: ['y = β₀ + β₁x + β₂x² + ε', 'y = β₀ + β₁ log x + ε', 'y = β₀ + exp(β₁x) + ε', 'y = β₀ + β₁x₁x₂ + ε'], a: 2,
+     e: 'β₁ is stuck inside exp(), so it can\'t be written as (a number from the data) × β₁. The others only use computed columns: x², log x, and x₁x₂.'},
+    {q: 'A qualitative predictor has 4 classes. How many indicator variables does the model need?', o: ['2', '3', '4', '5'], a: 1,
+     e: 'c − 1 = 3. The class with all indicators equal to 0 is the baseline. A 4th indicator would duplicate the column of 1s.'},
+    {q: 'A model has n = 50 observations and 3 predictors. What is the shape of X?', o: ['50 × 3', '3 × 50', '50 × 4', '4 × 50'], a: 2,
+     e: 'One row per observation (50) and one column per coefficient. 3 predictors plus the column of 1s gives p = 4 columns.'},
+    {q: 'What does σ²[ε] = σ²I say about the errors?', o: ['Different variances, uncorrelated', 'Same variance, correlated', 'Every error equals σ²', 'Same variance, uncorrelated'], a: 3,
+     e: 'The diagonal holds each error\'s variance, and they\'re all σ². The 0s off the diagonal mean no two errors are correlated.'}
+  ];
+  (function(){
+    const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+    let score = 0, answered = 0;
+    const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+    function render(){
+      score = 0; answered = 0; upd();
+      box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+      box.querySelectorAll('.qcard').forEach(card => {
+        const q = QUIZ[+card.dataset.q];
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const ok = +b.dataset.o === q.a;
+          card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          const fb = card.querySelector('.fb');
+          fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+          fb.hidden = false; answered++; if (ok) score++; upd();
+        }));
+      });
+    }
+    document.getElementById('quiz-reset').addEventListener('click', render);
+    render();
+  })();
+
+  /* practice 5 */
+  document.getElementById('p5x').innerHTML = lab(matHTML([[1, 2, 3, 6], [1, 3, 1, 3], [1, 5, 2, 10], [1, 4, 4, 16]], 4, ['1', 'x₁', 'x₂', 'x₁x₂']), 'X', '4 × 4') + lab(matHTML([['β₀'], ['β₁'], ['β₂'], ['β₃']], 1), '<b>β</b>', '4 × 1');
+})();
+</script>
+</body>
+</html>
