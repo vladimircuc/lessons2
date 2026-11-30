@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 15: Diagnostics for Multiple Regression</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+
+.trio{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px}
+.quad{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
+.trio figure,.quad figure{margin:0}
+.trio figcaption,.quad figcaption{font-size:.84rem; color:var(--muted); text-align:center; margin-top:2px}
+.quad figcaption b{color:var(--ink)}
+.spm-wrap{display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:18px; align-items:center}
+.corrt td,.corrt th{text-align:center; font-family:var(--font-mono); font-size:.86rem; padding:8px 6px}
+.corrt td{cursor:pointer; border:2px solid var(--surface)}
+.corrt td.sel{outline:2px solid var(--ink); outline-offset:-2px}
+.spm rect.cellbg{fill:transparent; cursor:pointer}
+.spm rect.cellbg:hover{fill:var(--accent-tint)}
+.spm rect.cellbg.sel{fill:var(--mark); stroke:var(--mark-ring)}
+.tag-lbl{font-family:var(--font-mono); font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px}
+.okline{color:var(--good); font-weight:600}
+.badline{color:var(--bad); font-weight:600}
+div.out{font-family:var(--font-mono); font-size:.82rem; overflow-x:auto}
+div.out table{min-width:520px}
+div.out td,div.out th{text-align:right; padding:6px 8px}
+div.out td:first-child,div.out th:first-child{text-align:left}
+@media (max-width:680px){ .trio,.quad,.spm-wrap{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key points</a>
+    <a href="#s1">1 · Why check</a>
+    <a href="#s2">2 · Look at the data</a>
+    <a href="#s3">3 · Residual plots</a>
+    <a href="#s4">4 · Tests</a>
+    <a href="#s5">5 · Lack of fit</a>
+    <a href="#s6">6 · Fixes</a>
+    <a href="#s7">7 · Python workflow</a>
+    <a href="#practice">8 · Practice</a>
+    <a href="#quiz">9 · Quiz</a>
+    <a href="#summary">10 · Summary</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 15</div>
+    <h1>Diagnostics for multiple regression</h1>
+    <p class="lede">Lecture 14 fit the model and tested it. But those tests and intervals are only trustworthy if the model's assumptions hold. This lecture is about checking them, mostly with pictures, and fixing the model when something is off.</p>
+    <p style="margin-top:18px"><b>What you need to know for the exam.</b></p>
+    <ul class="keypoints">
+      <li><a href="#s1"><span class="kp-num">1</span><span>Diagnostics: most of the methods from simple regression still apply</span><span class="kp-go">Sections 1 to 4</span></a></li>
+      <li><a href="#s5"><span class="kp-num">2</span><span>The F test for lack of fit works the same way</span><span class="kp-go">Section 5</span></a></li>
+      <li><a href="#s6"><span class="kp-num">3</span><span>Remedial measures are very similar</span><span class="kp-go">Section 6</span></a></li>
+      <li><a href="#s2"><span class="kp-num">4</span><span>Plotting with seaborn, and 3D plots with axes3d</span><span class="kp-go">Sections 2 and 7</span></a></li>
+      <li><a href="#s7"><span class="kp-num">5</span><span>Using smf.ols for multiple regression and to get the ANOVA table</span><span class="kp-go">Section 7</span></a></li>
+    </ul>
+    <div class="how"><b>How to read this page.</b> Equations sit in boxes with their symbols listed underneath. <b>Hover over (or tab to) any symbol</b> with a dotted underline to see what it means. Most sections have a plot you can play with. The running example is a made-up coffee chain with 24 shops: daily sales (y, in $100s), foot traffic (x<sub>1</sub>, in 100s of people per day), and competing cafés nearby (x<sub>2</sub>).</div>
+  </header>
+
+  <!-- 1 -->
+  <section class="part" id="s1">
+    <div class="eyebrow">1 · Why diagnostics</div>
+    <h2>The model makes promises. Check them.</h2>
+    <p>Every lecture starts by recalling the model. The part after "where" is a list of assumptions:</p>
+    <div class="decoder">
+      <div class="formula">y<sub>i</sub> = <span class="sym" data-d="L">β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + ⋯ + β<sub>p−1</sub>x<sub>i,p−1</sub></span> + e<sub>i</sub>, &nbsp; e<sub>i</sub> <span class="sym" data-d="I">independent</span> <span class="sym" data-d="N">N</span>(0, <span class="sym" data-d="E">σ<sup>2</sup></span>)<span class="eqn">(Eqn. 1)</span></div>
+      <ul>
+        <li data-d="L"><b>Linear form</b><span>The average of y really follows this formula. No missing curves, missing interactions, or missing variables.</span></li>
+        <li data-d="I"><b>Independent</b><span>One observation's error tells you nothing about another's. Mostly a worry when data is collected over time.</span></li>
+        <li data-d="N"><b>Normal</b><span>The errors follow a bell curve. The t tests, F tests, and intervals from Lecture 14 rely on this.</span></li>
+        <li data-d="E"><b>Equal variance</b><span>σ² is the same for every observation. The errors aren't more spread out for big shops than small ones.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Remember the four assumptions as <b>LINE</b>: Linear, Independent, Normal, Equal variance. If one is badly broken, the p-values and intervals from Lecture 14 can't be trusted, even if R² looks great.</p>
+    <p>We can't see the true errors e<sub>i</sub>, but we can see the <b>residuals</b> (real minus fitted), which are our best stand-in for them. So most diagnostics are <b>plots of the residuals</b>. The good news, and the lecture's first key point: these are the same tools as in simple regression. The only new idea is that there are more things to plot residuals against.</p>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Assumption</th><th>What breaking it looks like</th><th>Main check</th></tr></thead>
+        <tbody>
+          <tr><td><b>L</b>inear form</td><td>Residuals curve (a U or an arch) instead of a flat band</td><td>Residuals vs. ŷ and vs. each x. Lack-of-fit F test</td></tr>
+          <tr><td><b>I</b>ndependent</td><td>Residuals drift or follow each other over time</td><td>Residuals vs. time order</td></tr>
+          <tr><td><b>N</b>ormal</td><td>Lopsided or long-tailed residuals</td><td>QQ plot, box plot. D'Agostino K², Kolmogorov-Smirnov</td></tr>
+          <tr><td><b>E</b>qual variance</td><td>A funnel: residuals spread out more on one side</td><td>|residuals| vs. ŷ. Brown-Forsythe, Breusch-Pagan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="part" id="s2">
+    <div class="eyebrow">2 · Lecture 15, Sections 1.1 and 1.2</div>
+    <h2>Look at the data before fitting anything</h2>
+    <p>Start with each variable on its own: box plots, dot plots, or histograms show the range, the center, gaps, and odd values. Then look at the variables <b>in pairs</b>.</p>
+    <h3>The scatter plot matrix</h3>
+    <p>A grid of scatter plots, one for every pair of variables. The rule for reading it: <b>the row name is the y-axis, the column name is the x-axis</b>. The diagonal has a histogram of each variable instead, since plotting a variable against itself is pointless. Click any cell.</p>
+    <div class="panel">
+      <div class="spm-wrap">
+        <svg class="chart spm" id="spm" viewBox="0 0 470 470" role="img" aria-label="Scatter plot matrix of sales, traffic, and competitors"></svg>
+        <div>
+          <p class="tag-lbl">Correlation matrix</p>
+          <table class="corrt" id="corrt"></table>
+          <div class="readout" id="spm-read" aria-live="polite" style="margin-top:12px">Click a cell in the grid or the table.</div>
+        </div>
+      </div>
+    </div>
+    <p>What to look for:</p>
+    <ul>
+      <li><b>Row 1 (sales vs. each predictor):</b> how strong each relationship with y is, and whether it's straight or curved.</li>
+      <li><b>The other cells (predictor vs. predictor):</b> whether the predictors are related to each other. Here traffic and competitors go up together: busy areas attract more cafés.</li>
+      <li><b>Gaps and outliers:</b> empty regions or points far from the rest.</li>
+      <li><b>Rows and columns are mirror images.</b> Sales vs. traffic and traffic vs. sales show the same points with the axes swapped.</li>
+    </ul>
+    <h3>The correlation matrix</h3>
+    <p>The numbers behind the grid. Each entry is the simple correlation r between two variables, laid out in the same order as the plots:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="d">1</span> &nbsp; <span class="sym" data-d="ry">r<sub>y1</sub></span> &nbsp; r<sub>y2</sub> &nbsp; ⋯ &nbsp; and below it &nbsp; <span class="sym" data-d="r12">r<sub>12</sub></span>, r<sub>13</sub>, …</div>
+      <ul>
+        <li data-d="ry"><b>r<sub>yk</sub></b><span>Correlation between y and predictor k. Between −1 and 1. Near ±1 means the points hug a straight line, near 0 means no straight-line pattern.</span></li>
+        <li data-d="r12"><b>r<sub>12</sub></b><span>Correlation between predictors x<sub>1</sub> and x<sub>2</sub>. Big values warn that the predictors overlap (Lecture 18 calls this multicollinearity).</span></li>
+        <li data-d="d"><b>1 on the diagonal</b><span>Every variable is perfectly correlated with itself. The matrix is <b>symmetric</b>, because r<sub>12</sub> = r<sub>21</sub>.</span></li>
+      </ul>
+    </div>
+    <div class="callout">
+      <p><b>Pairs don't tell the whole story.</b> Sales and competitors have a correlation of about −0.05, almost nothing. Yet in the fitted model, competitors is a strong predictor (b<sub>2</sub> = −1.66). The reason: competitors show up where traffic is high, and the extra traffic hides the cafés' negative effect in a two-variable plot. The regression compares shops <b>with the same traffic</b>, which a pairwise plot can't do. So use the matrix to spot patterns and problems, not to decide which predictors matter.</p>
+    </div>
+    <h3>The 3D scatter plot</h3>
+    <p>With two predictors you can plot all three variables at once. Drag the slider to spin it, like the lecture's <code>ax.view_init(azim=angle)</code>. Turn on the fitted plane to see how close the points sit to it.</p>
+    <div class="panel">
+      <div class="slider-row"><label for="az" style="min-width:170px">Rotation angle: <b id="azv"></b></label><input type="range" id="az" min="0" max="360" step="1" value="300">
+        <div class="seg" role="group" aria-label="Show plane" id="plseg"><button type="button" data-p="0" aria-pressed="true">Points only</button><button type="button" data-p="1" aria-pressed="false">With fitted plane</button></div></div>
+      <svg class="chart" id="d3" viewBox="0 0 640 420" role="img" aria-label="Rotatable 3D scatter plot of sales, traffic, and competitors"></svg>
+      <p class="hint" style="margin-bottom:0">Turn on the plane and drag to about 229°. You're now looking along the plane's edge: the plane becomes a line, and the points hug it in a thin band. That's the sign a flat plane (a first-order model) is a reasonable choice. The orange segments are the residuals.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="part" id="s3">
+    <div class="eyebrow">3 · Lecture 15, Section 1.3</div>
+    <h2>Residual plots</h2>
+    <p>After fitting, plot the residuals e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub>. If the model is right, the residuals are just noise, so <b>every residual plot should look like a shapeless cloud around 0</b>. Any pattern means the model missed something.</p>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Plot the residuals against…</th><th>What it checks</th></tr></thead>
+        <tbody>
+          <tr><td>Fitted values ŷ</td><td>Is the overall form right? Is the variance constant? Any outliers?</td></tr>
+          <tr><td>Each predictor x<sub>k</sub></td><td>Does that predictor need a curve (like x<sub>k</sub><sup>2</sup>)? Does the spread grow with it?</td></tr>
+          <tr><td>Predictors <b>not</b> in the model</td><td>Should that variable be added?</td></tr>
+          <tr><td>Interaction terms like x<sub>1</sub>x<sub>2</sub></td><td>Should an interaction term be added?</td></tr>
+          <tr><td>Time order</td><td>Are the errors independent? Only if the data was collected over time.</td></tr>
+          <tr><td>|e| or e² vs. ŷ (or vs. each x)</td><td>Is the variance constant? A trend means no.</td></tr>
+          <tr><td>Normal QQ plot, box plot</td><td>Are the errors roughly normal?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>The diagnostic lab</h3>
+    <p>Pick a situation. Each one is a model fit to data with one specific problem. The three plots are the ones you'll use most.</p>
+    <div class="panel">
+      <div class="chips" id="lab-chips" role="group" aria-label="Pick a situation"></div>
+      <div class="trio" style="margin-top:12px">
+        <figure><svg class="chart" id="lab1" viewBox="0 0 300 240" role="img" aria-label="Residuals vs fitted"></svg><figcaption>Residuals vs. fitted</figcaption></figure>
+        <figure><svg class="chart" id="lab2" viewBox="0 0 300 240" role="img" aria-label="Absolute residuals vs fitted"></svg><figcaption>|Residuals| vs. fitted</figcaption></figure>
+        <figure><svg class="chart" id="lab3" viewBox="0 0 300 240" role="img" aria-label="Normal QQ plot of residuals"></svg><figcaption>Normal QQ plot</figcaption></figure>
+      </div>
+      <div class="readout" id="lab-read" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <h3>How to read a QQ plot</h3>
+    <p>A QQ plot ("quantile-quantile") asks: do the residuals look like they came from a bell curve?</p>
+    <ul class="steps">
+      <li><span><b>Sort</b> the residuals from smallest to largest (and standardize them).</span></li>
+      <li><span>For each one, find where the value with the <b>same rank</b> would be in a perfect normal sample of the same size. For example, the smallest of 40 normal values is usually around −2.2.</span></li>
+      <li><span><b>Plot</b> the real values (up) against the ideal normal values (across). If the residuals are normal, the points fall along the <b>straight 45° line</b>.</span></li>
+    </ul>
+    <p>The shapes to know: a <b>straight line</b> means normal. A <b>curve that bends up at the right end</b> means right-skewed (a long tail of big positive residuals). An <b>S-shape</b> means the tails are too heavy or too light. <b>One point far off the line</b> at an end is an outlier.</p>
+
+    <h3>Residuals against each predictor and the interaction</h3>
+    <p>For the coffee data, here are the residuals against traffic, competitors, and the product traffic × competitors (to check for an interaction, as the lecture does with x<sub>1</sub>x<sub>2</sub>).</p>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Data set" id="ixseg"><button type="button" data-k="0" aria-pressed="true">Coffee data</button><button type="button" data-k="1" aria-pressed="false">Data with a missed interaction</button></div>
+      <div class="trio" style="margin-top:12px">
+        <figure><svg class="chart" id="rx1" viewBox="0 0 300 220" role="img" aria-label="Residuals vs traffic"></svg><figcaption id="rx1c">Residuals vs. traffic x<sub>1</sub></figcaption></figure>
+        <figure><svg class="chart" id="rx2" viewBox="0 0 300 220" role="img" aria-label="Residuals vs competitors"></svg><figcaption id="rx2c">Residuals vs. competitors x<sub>2</sub></figcaption></figure>
+        <figure><svg class="chart" id="rx3" viewBox="0 0 300 220" role="img" aria-label="Residuals vs the interaction term"></svg><figcaption>Residuals vs. x<sub>1</sub>x<sub>2</sub></figcaption></figure>
+      </div>
+      <div class="readout" id="ix-read" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="part" id="s4">
+    <div class="eyebrow">4 · Lecture 15, Sections 1.4 and 1.5</div>
+    <h2>Formal tests: putting a number on it</h2>
+    <p>Plots are judgment calls. These tests give a p-value instead. They work exactly as in simple regression: you run them on the residuals.</p>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Test</th><th>Checks</th><th>H<sub>0</sub> (the boring case)</th><th class="num">Coffee data p-value</th></tr></thead>
+        <tbody>
+          <tr><td>D'Agostino K²</td><td>Normality</td><td>Errors are normal</td><td class="num" id="t-k2"></td></tr>
+          <tr><td>Kolmogorov-Smirnov</td><td>Normality</td><td>Errors are normal</td><td class="num" id="t-ks"></td></tr>
+          <tr><td>Brown-Forsythe (Levene)</td><td>Equal variance</td><td>Variance is the same in every group</td><td class="num" id="t-bf"></td></tr>
+          <tr><td>Breusch-Pagan</td><td>Equal variance</td><td>Variance doesn't change with the predictors</td><td class="num" id="t-bp"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout accent">
+      <p><b>The twist: here you want a big p-value.</b> In Lecture 14, H<sub>0</sub> was "the predictors do nothing," and a small p-value was good news. For these tests, H<sub>0</sub> is "<b>the assumption holds</b>." A small p-value (below α) means the assumption looks broken. A large one means no evidence of a problem. All four coffee p-values are well above 0.05, so the data passes.</p>
+    </div>
+    <ul>
+      <li><b>Brown-Forsythe</b> splits the residuals into two groups (for example, small ŷ vs. large ŷ) and checks whether their spreads differ.</li>
+      <li><b>Breusch-Pagan</b> checks whether the squared residuals go up or down with the predictors.</li>
+      <li><b>D'Agostino K²</b> checks whether the residuals are lopsided (skewness) or have unusual tails (kurtosis). <b>Kolmogorov-Smirnov</b> measures the biggest gap between the residuals' distribution and a normal one.</li>
+    </ul>
+    <p>In Python (e is the residuals, X the data matrix with the column of 1s, ŷ the fitted values):</p>
+    <pre class="out">from scipy import stats
+from statsmodels.stats.diagnostic import het_breuschpagan
+
+stats.normaltest(e)                       # D'Agostino K²
+stats.kstest(e / e.std(), 'norm')         # Kolmogorov-Smirnov (on standardized residuals)
+low, high = e[yhat &lt;= yhat.median()], e[yhat &gt; yhat.median()]
+stats.levene(low, high, center='median')  # Brown-Forsythe
+het_breuschpagan(e, X)                    # Breusch-Pagan: 2nd value is the p-value</pre>
+    <p class="plain">Plots first, tests second. The tests answer "is this pattern bigger than chance?" With small data they can miss real problems, and with huge data they flag tiny harmless ones. Use them with the plots, not instead of them.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="part" id="s5">
+    <div class="eyebrow">5 · Lecture 15, Section 1.6</div>
+    <h2>The F test for lack of fit</h2>
+    <p>This test asks one question: <b>is the model's form right?</b> For example, is a flat plane enough, or does the surface really curve?</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="h0">H<sub>0</sub>: E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + ⋯ + β<sub>p−1</sub>x<sub>p−1</sub></span> &nbsp;&nbsp; vs. &nbsp;&nbsp; <span class="sym" data-d="ha">H<sub>a</sub>: E[y] ≠ β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + ⋯</span></div>
+      <ul>
+        <li data-d="h0"><b>H<sub>0</sub></b><span>The model's formula describes the average y correctly. The model fits.</span></li>
+        <li data-d="ha"><b>H<sub>a</sub></b><span>The true average follows some other shape. The model has <b>lack of fit</b>.</span></li>
+      </ul>
+    </div>
+    <h3>The trick: repeated x settings</h3>
+    <p>The test needs <b>replicates</b>: several observations at exactly the same x values. With two predictors, that means the same x<sub>1</sub> <b>and</b> the same x<sub>2</sub>. For example, three shops that each have traffic 5 and 2 competitors form one group.</p>
+    <p>Within a group, the x's are identical, so any difference in y can only be random noise. That gives a measure of pure noise that <b>doesn't depend on the model</b> at all. Then we compare: are the group averages as close to the fitted model as the noise alone would allow?</p>
+    <p>The picture is easiest with one predictor: 6 x values, each observed 3 times (n = 18, c = 6 groups, p = 2).</p>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Truth" id="lofseg"><button type="button" data-k="ok" aria-pressed="true">Straight-line truth</button><button type="button" data-k="bad" aria-pressed="false">Curved truth</button></div>
+      <svg class="chart" id="lof" viewBox="0 0 640 300" role="img" aria-label="Replicate groups, group means, and the fitted line"></svg>
+      <div class="sbar" style="margin-top:6px"><div class="r" id="lof-pe" style="background:var(--muted)"></div><div class="e" id="lof-lf"></div></div>
+      <div class="sbar-lab"><span>SSPE: noise within groups</span><span>SSLF: group means vs. the line</span></div>
+      <div class="readout" id="lof-read" aria-live="polite"></div>
+    </div>
+    <p><b>Gray segments</b> run from each point to its group's average (the diamond): that's <b>pure error</b>. <b>Orange segments</b> run from each group average to the fitted line: that's <b>lack of fit</b>. With the straight-line truth, the orange segments are tiny. With the curved truth, the line can't reach the group averages.</p>
+    <h3>The formulas</h3>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="pe">SSPE</span> = <span class="sym" data-d="ss">Σ<sub>j</sub> Σ<sub>i</sub></span> (<span class="sym" data-d="yij">y<sub>ij</sub></span> − <span class="sym" data-d="yj">ȳ<sub>j</sub></span>)<sup>2</sup> &nbsp;&nbsp;&nbsp; <span class="sym" data-d="lf">SSLF</span> = SSE − SSPE</div>
+      <ul>
+        <li data-d="pe"><b>SSPE</b><span><b>Pure error sum of squares</b>: how much the observations vary around their own group's average. The lecture also writes it SSE(F), the error of a "full" model that gives every group its own average.</span></li>
+        <li data-d="yij"><b>y<sub>ij</sub></b><span>Observation i in group j.</span></li>
+        <li data-d="yj"><b>ȳ<sub>j</sub></b><span>The average y of group j ("y-bar sub j").</span></li>
+        <li data-d="ss"><b>Σ<sub>j</sub> Σ<sub>i</sub></b><span>Add up over every observation i inside each group, then over all groups j.</span></li>
+        <li data-d="lf"><b>SSLF</b><span><b>Lack-of-fit sum of squares</b>: the part of the model's error (SSE) that isn't pure noise. It's how far the group averages are from the fitted surface.</span></li>
+      </ul>
+    </div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="F">F*</span> = <sup>SSLF</sup>⁄<sub><span class="sym" data-d="d1">c − p</span></sub> ÷ <sup>SSPE</sup>⁄<sub><span class="sym" data-d="d2">n − c</span></sub> = <sup>MSLF</sup>⁄<sub>MSPE</sub> &nbsp;&nbsp; If F* &gt; F(1 − α; c − p, n − c), conclude H<sub>a</sub></div>
+      <ul>
+        <li data-d="d2"><b>n − c</b><span>df for pure error. <b>c</b> is the number of distinct x settings (groups). Each group's average uses up one df.</span></li>
+        <li data-d="d1"><b>c − p</b><span>df for lack of fit: (n − p) − (n − c). The c group averages minus the p coefficients the model uses to try to match them.</span></li>
+        <li data-d="F"><b>F*</b><span>Lack of fit per df divided by pure noise per df. Near 1: the model misses by about what noise explains. Much bigger: the model's shape is wrong.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Split the model's error into "noise you'd get anyway" and "the model missing the group averages." If the second part is too big compared with the first, the model's form is wrong.</p>
+    <div class="callout"><p><b>No replicates, no test.</b> If every observation has a different combination of x values, every group has one point, SSPE = 0, and the test can't be done. With several predictors, exact repeats are rare unless the study was designed to have them.</p></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="part" id="s6">
+    <div class="eyebrow">6 · Lecture 15, Section 1.7</div>
+    <h2>Remedial measures: fixing what the diagnostics find</h2>
+    <p>Same ideas as in simple regression, with more options because there are more predictors.</p>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Problem</th><th>How it shows up</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Curve in one predictor</td><td>U or arch in residuals vs. that x</td><td>Add x<sub>k</sub><sup>2</sup>, or transform that x (log x, √x)</td></tr>
+          <tr><td>Interaction</td><td>Pattern in residuals vs. x<sub>1</sub>x<sub>2</sub></td><td>Add the term x<sub>1</sub>x<sub>2</sub></td></tr>
+          <tr><td>Missing variable</td><td>Pattern in residuals vs. a variable not in the model</td><td>Add that variable</td></tr>
+          <tr><td>Unequal variance</td><td>Funnel in residuals vs. ŷ, trend in |e| vs. ŷ</td><td>Transform y (log y, √y)</td></tr>
+          <tr><td>Skewed errors</td><td>QQ plot bends at one end</td><td>Transform y</td></tr>
+          <tr><td>Outlier</td><td>One point far from the rest</td><td>Check it for a data error first. Lecture 23 covers formal outlier tools.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Transforming y</b> helps with skewed errors and unequal variance at the same time, which often show up together.</li>
+      <li><b>Transforming an x</b> helps when that one predictor's effect is curved.</li>
+      <li>A transformation can sometimes even remove an interaction.</li>
+    </ul>
+    <div class="callout accent"><p><b>Always re-check.</b> After any fix, refit and run the diagnostics again. A fix that solves one problem can create another. That loop (fit, diagnose, fix, refit) is the core of model building, which Lecture 20 returns to.</p></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="part" id="s7">
+    <div class="eyebrow">7 · Lecture 15, Section 2 (example)</div>
+    <h2>The whole workflow in Python</h2>
+    <p>The lecture's Section 2 runs one full analysis from start to finish. Here's the same sequence on the coffee data. In class the code does the math. The skill is knowing <b>which plot or table to make, and how to read it</b>.</p>
+
+    <p class="tag-lbl">Step 1 · Look at the data (seaborn and axes3d)</p>
+    <pre class="out">import seaborn as sns
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
+sns.pairplot(df)        # scatter plot matrix (Section 2 of this page)
+df.corr()               # correlation matrix
+
+fig = plt.figure()
+ax = fig.add_subplot(111, projection='3d')
+ax.scatter(df['traffic'], df['competitors'], df['sales'])
+ax.view_init(azim=135)  # rotate to another angle</pre>
+    <p><span class="okline">Verdict:</span> sales rise with traffic, and the points lie close to a plane, so a first-order model is a reasonable start.</p>
+
+    <p class="tag-lbl">Step 2 · Fit the model with smf.ols</p>
+    <pre class="out">import statsmodels.formula.api as smf
+lm = smf.ols('sales ~ traffic + competitors', data=df).fit()
+print(lm.summary())</pre>
+    <div class="out"><table>
+      <thead><tr><th></th><th>coef</th><th>std err</th><th>t</th><th>P&gt;|t|</th><th>[0.025</th><th>0.975]</th></tr></thead>
+      <tbody id="sumtab"></tbody>
+    </table></div>
+    <p class="hint" id="sumline"></p>
+    <p><b>Why smf.ols?</b> The lecture uses two ways to fit. <code>sm.OLS(y, X)</code> needs you to build X yourself, including <code>sm.add_constant</code> for the column of 1s. <code>smf.ols('y ~ x1 + x2', data=df)</code> takes a formula, adds the intercept for you, and works with <code>anova_lm</code> for the ANOVA table. Same numbers either way.</p>
+
+    <p class="tag-lbl">Step 3 · Check the residuals</p>
+    <pre class="out">e, yhat = lm.resid, lm.fittedvalues
+plt.plot(yhat, e, 'o')                                  # vs fitted values
+plt.plot(df['traffic'], e, 'o')                         # vs each predictor
+plt.plot(df['traffic'] * df['competitors'], e, 'o')     # vs the interaction
+plt.plot(yhat, np.abs(e), 'o')                          # |e| vs fitted
+sm.qqplot(e, fit=True, line='45')                       # QQ plot</pre>
+    <div class="trio">
+      <figure><svg class="chart" id="w1" viewBox="0 0 300 220" role="img" aria-label="Coffee residuals vs fitted"></svg><figcaption>Residuals vs. fitted</figcaption></figure>
+      <figure><svg class="chart" id="w2" viewBox="0 0 300 220" role="img" aria-label="Coffee absolute residuals vs fitted"></svg><figcaption>|Residuals| vs. fitted</figcaption></figure>
+      <figure><svg class="chart" id="w3" viewBox="0 0 300 220" role="img" aria-label="Coffee QQ plot"></svg><figcaption>QQ plot</figcaption></figure>
+    </div>
+    <p><span class="okline">Verdict:</span> no curve, no funnel, no trend against x<sub>1</sub>, x<sub>2</sub>, or x<sub>1</sub>x<sub>2</sub> (Section 3), and the QQ plot is straight. The tests in Section 4 agree. The data isn't collected over time, so a time-order plot isn't needed. <b>All diagnostics support the model.</b></p>
+
+    <p class="tag-lbl">Step 4 · ANOVA table with anova_lm</p>
+    <pre class="out">import statsmodels.api as sm
+sm.stats.anova_lm(lm)</pre>
+    <div class="out"><table>
+      <thead><tr><th></th><th>df</th><th>sum_sq</th><th>mean_sq</th><th>F</th><th>PR(&gt;F)</th></tr></thead>
+      <tbody id="anovatab"></tbody>
+    </table></div>
+    <div class="callout"><p><b>Read this table carefully.</b> It doesn't print one "Regression" row like the Lecture 14 table. It prints <b>one row per predictor</b>, and those rows <b>add up to SSR</b>: <span id="ssrsum"></span>. The F values in those rows test each predictor in order, not all of them together (Lecture 16 explains these "extra sums of squares"). For the overall F test, use the summary's F-statistic, or compute MSR/MSE from SSR with p − 1 = 2 df and SSE with n − p = 21 df.</p></div>
+
+    <p class="tag-lbl">Step 5 · Only now, use the Lecture 14 tools</p>
+    <p>With the diagnostics passed, the F test, R², t tests, and intervals can be trusted: <span id="step5"></span> The lecture finishes the same way, with a confidence interval for a mean response and prediction intervals for two new cities.</p>
+  </section>
+
+  <!-- 8 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">8 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>No hand calculations. Each problem gives you plots or software output to read and explain. Try each one before opening the solution.</p>
+    <div class="prob-tools"><span class="hint">5 problems</span><button type="button" class="btn ghost" id="toggle-all">Show all solutions</button></div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Correlation matrix</span><h4>Before fitting</h4></div>
+      <p>A bike-share company models <b>daily rides</b> at 40 stations using the number of nearby offices, nearby bus stops, and the average temperature. <code>df.corr()</code> gives:</p>
+      <div style="overflow-x:auto"><table class="corrt">
+        <thead><tr><th></th><th>rides</th><th>offices</th><th>bus_stops</th><th>temp</th></tr></thead>
+        <tbody>
+          <tr><th>rides</th><td>1.00</td><td>0.82</td><td>0.74</td><td>0.21</td></tr>
+          <tr><th>offices</th><td>0.82</td><td>1.00</td><td>0.88</td><td>0.05</td></tr>
+          <tr><th>bus_stops</th><td>0.74</td><td>0.88</td><td>1.00</td><td>0.02</td></tr>
+          <tr><th>temp</th><td>0.21</td><td>0.05</td><td>0.02</td><td>1.00</td></tr>
+        </tbody>
+      </table></div>
+      <ol type="a"><li>Which predictor has the strongest straight-line relationship with rides?</li><li>Which two predictors are strongly related to each other? Why could that be a problem?</li><li>Why is the diagonal all 1s, and why does the bottom-left half mirror the top-right?</li><li>In <code>sns.pairplot(df)</code>, where is the plot with rides on the y-axis and temperature on the x-axis?</li><li>Temperature's correlation with rides is only 0.21. Does that prove temperature doesn't matter?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">offices (0.82).</span> Read the rides row (or column): 0.82 is the largest value apart from the 1.00 on the diagonal.</p>
+        <p><b>(b)</b> <span class="answer">offices and bus_stops (0.88).</span> They carry mostly the same information: busy office areas also have lots of bus stops. With both in the model it's hard to tell their separate effects apart, so their coefficients get unstable and their standard errors big. That's <b>multicollinearity</b>, covered in Lecture 18.</p>
+        <p><b>(c)</b> Each variable has correlation 1 with itself. The correlation of offices with rides is the same number as rides with offices, so the matrix is <b>symmetric</b>.</p>
+        <p><b>(d)</b> <span class="answer">Row "rides," column "temp"</span> (top row, last column). The row name is the y-axis, and the column name is the x-axis.</p>
+        <p><b>(e)</b> <span class="answer">No.</span> Correlation only measures <b>straight-line</b> relationships. Rides might go up with temperature and then drop on very hot days, an arch that a straight line misses. And as with the coffee competitors, a predictor can matter once the others are held constant even if its pairwise correlation is small. That's why you look at the plots, not just the numbers.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Residual plots</span><h4>Diagnose each plot</h4></div>
+      <p>Four different models, four plots of residuals against fitted values. For each, say whether there's a problem, which assumption it points to, and what you'd try.</p>
+      <div class="quad" id="p2q"></div>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>A:</b> <span class="answer">Unequal variance.</span> The residuals fan out as ŷ grows (a funnel), so σ² isn't constant. Confirm with |e| vs. ŷ or Breusch-Pagan, then try transforming y (log y or √y).</p>
+        <p><b>B:</b> <span class="answer">No problem.</span> A shapeless band around 0 with even spread. This is what you want to see.</p>
+        <p><b>C:</b> <span class="answer">Wrong form (curvature).</span> The residuals make a U: positive at both ends, negative in the middle. The model's straight form misses a curve. Plot residuals against each x to find which predictor curves, then add its square (like x<sub>k</sub><sup>2</sup>) or transform it. The lack-of-fit test could confirm it if there are replicates.</p>
+        <p><b>D:</b> <span class="answer">An outlier.</span> The band looks fine except for one point far above it. Check that observation for a data entry error first. Lecture 23 covers formal ways to flag outliers.</p>
+        <p class="why"><b class="k">Why residuals vs. ŷ is the first plot:</b> ŷ combines all the predictors, so one plot checks the overall form, the variance, and outliers at once.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">QQ plots and normality</span><h4>Are the errors normal?</h4></div>
+      <p>Two models, two QQ plots of the residuals. <code>stats.normaltest(e)</code> gives p = <span id="p3a"></span> for model A and p &lt; 0.001 for model B.</p>
+      <div class="quad" id="p3q"></div>
+      <ol type="a"><li>What is H<sub>0</sub> for the normality test?</li><li>Which model's errors look non-normal? Use both the plot and the test.</li><li>Describe the shape of B's QQ plot and what it means.</li><li>What would you try for model B?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">H<sub>0</sub>: the errors are normally distributed.</span> As with all the assumption tests, H<sub>0</sub> is the "everything is fine" case.</p>
+        <p><b>(b)</b> <span class="answer">Model B.</span> Its p-value is below 0.05, so reject normality. Model A's p-value is large, so there's no evidence of a problem, and its points follow the line.</p>
+        <p><b>(c)</b> B's points sit <b>above the line at the right end</b>: its largest residuals are much bigger than a normal distribution would produce. The left end flattens out above the line too, because its smallest residuals aren't as extreme as normal ones would be. Together that bow shape means a long right tail: the errors are <b>right-skewed</b>.</p>
+        <p><b>(d)</b> <span class="answer">Transform y</span>, for example log y or √y. These pull in a long right tail. Then refit and check the QQ plot again.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">Constant variance tests</span><h4>Reading the test output</h4></div>
+      <p>For a model of monthly electricity use by household, the software reports:</p>
+      <pre class="out">Breusch-Pagan:   LM statistic = 10.32   p-value = 0.016
+Brown-Forsythe:  W statistic  =  4.89   p-value = 0.033</pre>
+      <ol type="a"><li>What is H<sub>0</sub> for these tests?</li><li>What do you conclude at α = 0.05?</li><li>Which plot would you make to see the problem?</li><li>In Lecture 14, a small p-value was usually the result you hoped for. Why is it bad news here?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">H<sub>0</sub>: the error variance is constant.</span> For Breusch-Pagan: the variance doesn't change with the predictors. For Brown-Forsythe: the groups have the same spread.</p>
+        <p><b>(b)</b> Both p-values are below 0.05, so <span class="answer">reject H<sub>0</sub>: the variance doesn't look constant.</span> The two tests agree.</p>
+        <p><b>(c)</b> Residuals vs. ŷ (look for a funnel) or |residuals| vs. ŷ (look for an upward trend). To find which predictor the spread depends on, plot |e| against each x.</p>
+        <p><b>(d)</b> In Lecture 14, H<sub>0</sub> was "the predictors do nothing," so rejecting it meant the model was useful. Here H<sub>0</sub> is "the assumption holds," so rejecting it means an assumption is broken. Same rule (small p rejects H<sub>0</sub>), but H<sub>0</sub> means something different.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Lack of fit</span><h4>Is the plane the right shape?</h4></div>
+      <p>A lab measures crop yield (y) at 10 combinations of fertilizer (x<sub>1</sub>) and water (x<sub>2</sub>), with 3 plots at each combination. They fit a first-order model with both predictors. The lack-of-fit test gives F* = 4.21 with p-value = 0.004.</p>
+      <ol type="a"><li>What are n, c, and p?</li><li>What are the df for pure error and for lack of fit?</li><li>State H<sub>0</sub> and H<sub>a</sub>, and the conclusion at α = 0.05.</li><li>What would you try next?</li><li>Why could they run this test at all, when many studies can't?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">n = 30</span> (10 combinations × 3 plots). <span class="answer">c = 10</span> distinct (x<sub>1</sub>, x<sub>2</sub>) settings. <span class="answer">p = 3</span> (β<sub>0</sub>, β<sub>1</sub>, β<sub>2</sub>).</p>
+        <p><b>(b)</b> Pure error: n − c = 30 − 10 = <span class="answer">20</span>. Lack of fit: c − p = 10 − 3 = <span class="answer">7</span>. Together they give SSE's n − p = 27.</p>
+        <p><b>(c)</b> H<sub>0</sub>: E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + β<sub>2</sub>x<sub>2</sub> (the plane is the right shape). H<sub>a</sub>: it isn't. Since 0.004 &lt; 0.05, <span class="answer">conclude H<sub>a</sub>: the first-order model has lack of fit.</span> The group averages are farther from the plane than the within-group noise can explain.</p>
+        <p><b>(d)</b> Look at residuals vs. x<sub>1</sub>, vs. x<sub>2</sub>, and vs. x<sub>1</sub>x<sub>2</sub> to see what's missing. A curve suggests adding x<sub>1</sub><sup>2</sup> or x<sub>2</sub><sup>2</sup> (yield often levels off with too much fertilizer). A pattern against x<sub>1</sub>x<sub>2</sub> suggests adding the interaction. Then refit and test again.</p>
+        <p><b>(e)</b> They have <b>replicates</b>: 3 plots at each exact setting. That gives a measure of pure noise (SSPE) that doesn't depend on the model. Without repeats, SSPE would be 0 and the test couldn't be done.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 9 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">9 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 8</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 10 SUMMARY -->
+  <section class="part" id="summary">
+    <div class="eyebrow">10 · Summary</div>
+    <h2>Lecture 15 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Why diagnostics</h4><p>Lecture 14's tests assume LINE: Linear form, Independent, Normal, Equal-variance errors. Check with residuals before trusting any p-value.</p></div>
+      <div class="card"><h4>Look at the data</h4><p>Scatter plot matrix (row = y-axis, column = x-axis), correlation matrix (symmetric, 1s on the diagonal), 3D scatter plot. sns.pairplot, df.corr(), axes3d.</p></div>
+      <div class="card"><h4>Residual plots</h4><p>vs. ŷ, vs. each x, vs. omitted variables, vs. x<sub>1</sub>x<sub>2</sub>, vs. time, |e| vs. ŷ, QQ plot. Good = shapeless band around 0.</p></div>
+      <div class="card"><h4>Reading patterns</h4><p>U or arch = wrong form. Funnel = unequal variance. Bent QQ = non-normal. Lone far point = outlier.</p></div>
+      <div class="card"><h4>Tests</h4><p>Normality: D'Agostino K², Kolmogorov-Smirnov. Variance: Brown-Forsythe, Breusch-Pagan. H<sub>0</sub> = assumption holds, so a small p-value means trouble.</p></div>
+      <div class="card"><h4>Lack-of-fit F test</h4><p>Needs replicates. SSPE = Σ<sub>j</sub>Σ<sub>i</sub>(y<sub>ij</sub> − ȳ<sub>j</sub>)², SSLF = SSE − SSPE. F* = [SSLF/(c − p)] / [SSPE/(n − c)].</p></div>
+      <div class="card"><h4>Fixes</h4><p>Add x², x<sub>1</sub>x<sub>2</sub>, or a missing variable. Transform y for skew or unequal variance, transform an x for a curve. Then re-check.</p></div>
+      <div class="card"><h4>Python</h4><p>smf.ols('y ~ x1 + x2', data=df).fit() fits with an intercept. sm.stats.anova_lm(lm) gives one row per predictor, and those rows add up to SSR.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const D = {"main": {"x1": [4.6, 3.4, 2.6, 6.6, 5.2, 8.9, 8.0, 7.9, 2.4, 5.9, 6.3, 2.4, 5.3, 4.3, 3.5, 7.6, 4.9, 2.7, 4.6, 8.4, 4.7, 3.3, 2.5, 5.6], "x2": [1, 0, 3, 3, 1, 2, 5, 2, 2, 4, 0, 2, 2, 0, 1, 4, 2, 1, 1, 5, 3, 3, 2, 4], "y": [18.5, 14.6, 7.6, 18.3, 17.7, 26.9, 15.2, 22.2, 8.1, 10.3, 19.3, 9.9, 13.7, 15.3, 12.7, 17.7, 12.9, 9.0, 14.5, 18.1, 12.4, 10.7, 8.2, 15.5], "yh": [15.414, 14.131, 7.196, 17.0, 16.885, 24.295, 17.115, 21.844, 8.364, 13.626, 21.239, 8.364, 15.472, 16.337, 12.718, 17.793, 14.491, 10.757, 15.414, 18.095, 12.343, 8.911, 8.609, 12.891], "e": [3.086, 0.469, 0.404, 1.3, 0.815, 2.605, -1.915, 0.356, -0.264, -3.326, -1.939, 1.536, -1.772, -1.037, -0.018, -0.093, -1.591, -1.757, -0.914, 0.005, 0.057, 1.789, -0.409, 2.609], "corr": [[1.0, 0.821, -0.047], [0.821, 1.0, 0.443], [-0.047, 0.443, 1.0]], "tests": {"k2": 0.94, "ks": 0.968, "bf": 0.753, "bp": 0.561}, "params": [5.7972, 2.451, -1.6581], "se": [0.961, 0.194, 0.269], "tv": [6.033, 12.624, -6.167], "pv": [0.0, 0.0, 0.0], "ci": [[3.799, 7.796], [2.047, 2.855], [-2.217, -1.099]], "r2": 0.8838, "r2a": 0.8728, "F": 79.89, "Fp": 1.53e-10, "mse": 2.9022, "sse": 60.947, "ssr": 463.693, "ssto": 524.64, "anova": {"ss": [353.328, 110.365, 60.947], "df": [1, 1, 21], "F": [121.744, 38.028, null], "p": [3.37e-10, 4.06e-06, null]}, "qq": [[-1.947, -1.498, -1.236, -1.039, -0.875, -0.732, -0.603, -0.483, -0.37, -0.261, -0.156, -0.052, 0.052, 0.156, 0.261, 0.37, 0.483, 0.603, 0.732, 0.875, 1.039, 1.236, 1.498, 1.947], [-2.043, -1.191, -1.176, -1.088, -1.079, -0.977, -0.637, -0.561, -0.251, -0.162, -0.057, -0.011, 0.003, 0.035, 0.219, 0.248, 0.288, 0.501, 0.799, 0.944, 1.099, 1.6, 1.603, 1.896]], "x1x2": [4.6, 0.0, 7.8, 19.8, 5.2, 17.8, 40.0, 15.8, 4.8, 23.6, -0.0, 4.8, 10.6, 0.0, 3.5, 30.4, 9.8, 2.7, 4.6, 42.0, 14.1, 9.9, 5.0, 22.4]}, "sc": {"healthy": {"yh": [7.263, 7.29, 7.404, 7.824, 7.97, 9.913, 10.015, 10.581, 10.725, 10.984, 11.158, 11.55, 11.679, 12.094, 12.476, 12.526, 13.696, 15.024, 15.396, 15.426, 15.935, 16.07, 16.239, 16.252, 16.931, 17.97, 18.139, 18.19, 18.263, 19.368, 20.839, 21.137, 21.215, 21.64, 21.795, 22.56, 22.976, 23.327, 24.59, 24.705], "e": [-0.374, -0.018, -0.09, -2.142, -0.057, 2.041, -2.606, 1.258, 0.077, -1.134, 3.097, 1.125, -2.011, 0.037, 0.85, -0.374, 1.048, -0.119, 1.063, 2.298, -1.073, 0.337, -0.726, 0.219, -1.868, -0.871, -0.254, 1.499, 1.895, -2.029, -1.148, 1.166, -3.055, -0.599, -0.01, 2.175, 1.277, -0.342, -0.378, -0.186], "qq": [[-2.156, -1.746, -1.512, -1.34, -1.201, -1.081, -0.976, -0.88, -0.792, -0.709, -0.631, -0.557, -0.485, -0.417, -0.35, -0.284, -0.22, -0.156, -0.094, -0.031, 0.031, 0.094, 0.156, 0.22, 0.284, 0.35, 0.417, 0.485, 0.557, 0.631, 0.709, 0.792, 0.88, 0.976, 1.081, 1.201, 1.34, 1.512, 1.746, 2.156], [-2.175, -1.855, -1.525, -1.444, -1.431, -1.329, -0.817, -0.807, -0.763, -0.62, -0.517, -0.426, -0.269, -0.266, -0.266, -0.243, -0.181, -0.132, -0.085, -0.064, -0.041, -0.013, -0.007, 0.027, 0.055, 0.156, 0.24, 0.605, 0.746, 0.757, 0.801, 0.83, 0.895, 0.909, 1.067, 1.349, 1.453, 1.548, 1.636, 2.204]], "tests": {"k2": 0.988, "ks": 0.75, "bf": 0.783, "bp": 0.827}, "r2": 0.933}, "curve": {"yh": [-2.073, -2.02, -1.792, -0.956, -0.667, 3.197, 3.398, 4.524, 4.811, 5.325, 5.671, 6.451, 6.708, 7.532, 8.292, 8.392, 10.718, 13.359, 14.098, 14.158, 15.17, 15.438, 15.773, 15.8, 17.15, 19.215, 19.552, 19.654, 19.798, 21.994, 24.919, 25.513, 25.667, 26.512, 26.82, 28.341, 29.169, 29.866, 32.377, 32.605], "e": [4.931, 5.162, 4.878, 2.435, 3.835, 2.412, -1.443, 0.926, -0.191, -1.456, 1.738, -0.242, -2.875, -1.611, -1.27, -2.287, -1.866, -3.224, -2.321, -1.336, -4.036, -2.899, -3.732, -2.974, -4.503, -3.28, -2.693, -1.26, -0.901, -3.232, -1.005, 1.217, -2.06, 0.478, 1.169, 4.083, 4.056, 3.376, 5.801, 6.197], "qq": [[-2.156, -1.746, -1.512, -1.34, -1.201, -1.081, -0.976, -0.88, -0.792, -0.709, -0.631, -0.557, -0.485, -0.417, -0.35, -0.284, -0.22, -0.156, -0.094, -0.031, 0.031, 0.094, 0.156, 0.22, 0.284, 0.35, 0.417, 0.485, 0.557, 0.631, 0.709, 0.792, 0.88, 0.976, 1.081, 1.201, 1.34, 1.512, 1.746, 2.156], [-1.459, -1.307, -1.209, -1.062, -1.047, -1.044, -0.963, -0.939, -0.931, -0.872, -0.752, -0.741, -0.667, -0.604, -0.522, -0.472, -0.467, -0.433, -0.411, -0.408, -0.325, -0.292, -0.078, -0.062, 0.155, 0.3, 0.379, 0.394, 0.563, 0.781, 0.789, 1.094, 1.242, 1.314, 1.323, 1.58, 1.597, 1.672, 1.879, 2.008]], "tests": {"k2": 0.062, "ks": 0.204, "bf": 0.448, "bp": 0.361}, "r2": 0.92}, "funnel": {"yh": [7.402, 7.428, 7.539, 7.945, 8.085, 9.963, 10.06, 10.607, 10.747, 10.997, 11.165, 11.544, 11.669, 12.069, 12.438, 12.487, 13.617, 14.901, 15.26, 15.289, 15.781, 15.911, 16.074, 16.087, 16.743, 17.746, 17.91, 17.959, 18.03, 19.097, 20.518, 20.807, 20.882, 21.292, 21.442, 22.181, 22.583, 22.922, 24.142, 24.253], "e": [-0.355, -0.312, -0.313, -0.63, -0.272, 0.701, -1.216, 0.539, -0.037, -0.69, 1.743, 0.689, -1.343, 0.029, 0.687, -0.272, 1.116, -0.02, 1.523, 3.146, -1.359, 0.637, -0.908, 0.481, -2.837, -1.415, -0.296, 2.99, 3.763, -4.167, -2.709, 3.102, -7.729, -1.491, 0.077, 6.379, 3.884, -1.035, -1.362, -0.718], "qq": [[-2.156, -1.746, -1.512, -1.34, -1.201, -1.081, -0.976, -0.88, -0.792, -0.709, -0.631, -0.557, -0.485, -0.417, -0.35, -0.284, -0.22, -0.156, -0.094, -0.031, 0.031, 0.094, 0.156, 0.22, 0.284, 0.35, 0.417, 0.485, 0.557, 0.631, 0.709, 0.792, 0.88, 0.976, 1.081, 1.201, 1.34, 1.512, 1.746, 2.156], [-3.292, -1.775, -1.208, -1.154, -0.635, -0.603, -0.58, -0.579, -0.572, -0.518, -0.441, -0.387, -0.306, -0.294, -0.268, -0.151, -0.133, -0.133, -0.126, -0.116, -0.116, -0.016, -0.009, 0.012, 0.033, 0.205, 0.229, 0.271, 0.293, 0.294, 0.299, 0.475, 0.649, 0.742, 1.274, 1.322, 1.34, 1.603, 1.654, 2.718]], "tests": {"k2": 0.027, "ks": 0.216, "bf": 0.008, "bp": 0.009}, "r2": 0.824}, "skew": {"yh": [7.523, 7.55, 7.667, 8.092, 8.24, 10.21, 10.312, 10.886, 11.033, 11.295, 11.471, 11.869, 12.0, 12.42, 12.807, 12.858, 14.044, 15.391, 15.767, 15.798, 16.314, 16.451, 16.622, 16.635, 17.324, 18.376, 18.548, 18.6, 18.674, 19.793, 21.285, 21.587, 21.666, 22.096, 22.254, 23.029, 23.451, 23.807, 25.087, 25.203], "e": [-2.116, 1.849, -1.053, -2.596, 0.27, -1.548, 3.866, -0.769, -0.473, -1.664, -2.575, 9.23, -1.58, 1.945, -2.281, 3.428, -2.561, -0.691, -2.374, -2.167, 0.931, 3.26, -1.075, 0.633, -0.179, -1.501, 2.359, 1.496, -1.796, -0.942, 0.004, 0.006, -2.337, 9.122, -2.503, 0.586, 0.324, -1.872, -0.992, -1.665], "qq": [[-2.156, -1.746, -1.512, -1.34, -1.201, -1.081, -0.976, -0.88, -0.792, -0.709, -0.631, -0.557, -0.485, -0.417, -0.35, -0.284, -0.22, -0.156, -0.094, -0.031, 0.031, 0.094, 0.156, 0.22, 0.284, 0.35, 0.417, 0.485, 0.557, 0.631, 0.709, 0.792, 0.88, 0.976, 1.081, 1.201, 1.34, 1.512, 1.746, 2.156], [-0.937, -0.93, -0.925, -0.904, -0.857, -0.844, -0.824, -0.782, -0.764, -0.676, -0.649, -0.601, -0.601, -0.57, -0.559, -0.542, -0.388, -0.38, -0.358, -0.34, -0.278, -0.249, -0.171, -0.065, 0.002, 0.002, 0.098, 0.117, 0.212, 0.229, 0.336, 0.54, 0.668, 0.702, 0.852, 1.177, 1.238, 1.396, 3.294, 3.333]], "tests": {"k2": 0.0, "ks": 0.156, "bf": 0.701, "bp": 0.987}, "r2": 0.787}, "outlier": {"yh": [7.31, 7.338, 7.456, 7.888, 8.037, 10.034, 10.138, 10.72, 10.868, 11.134, 11.313, 11.716, 11.849, 12.275, 12.668, 12.72, 13.922, 15.287, 15.669, 15.7, 16.223, 16.362, 16.535, 16.549, 17.246, 18.313, 18.488, 18.54, 18.615, 19.75, 21.262, 21.569, 21.649, 22.085, 22.245, 23.031, 23.458, 23.819, 25.117, 25.235], "e": [-0.422, -0.067, -0.142, -2.206, -0.124, 1.92, -2.73, 1.118, -0.067, -1.285, 2.941, 0.959, -2.18, -0.144, 0.658, -0.567, 0.823, -0.382, 0.791, 2.024, -1.36, 0.045, -1.022, -0.077, -2.183, -1.215, -0.602, 12.149, 1.543, -2.411, -1.571, 0.734, -3.489, -1.044, -0.459, 1.704, 0.794, -0.834, -0.905, -0.716], "qq": [[-2.156, -1.746, -1.512, -1.34, -1.201, -1.081, -0.976, -0.88, -0.792, -0.709, -0.631, -0.557, -0.485, -0.417, -0.35, -0.284, -0.22, -0.156, -0.094, -0.031, 0.031, 0.094, 0.156, 0.22, 0.284, 0.35, 0.417, 0.485, 0.557, 0.631, 0.709, 0.792, 0.88, 0.976, 1.081, 1.201, 1.34, 1.512, 1.746, 2.156], [-1.446, -1.131, -0.999, -0.914, -0.905, -0.904, -0.651, -0.564, -0.532, -0.503, -0.433, -0.423, -0.375, -0.345, -0.297, -0.25, -0.235, -0.19, -0.175, -0.158, -0.06, -0.059, -0.051, -0.032, -0.028, -0.028, 0.019, 0.273, 0.304, 0.328, 0.329, 0.341, 0.397, 0.463, 0.64, 0.706, 0.796, 0.839, 1.219, 5.034]], "tests": {"k2": 0.0, "ks": 0.169, "bf": 0.461, "bp": 0.592}, "r2": 0.834}}, "inter": {"x1x2": [0.27, 4.01, 8.04, 2.31, 7.91, 23.5, 2.12, 0.14, 5.49, 23.82, 7.27, 14.07, 1.38, 0.44, 7.12, 17.18, 7.86, 6.47, 2.69, 3.72, 0.87, 8.85, 10.13, 2.48, 11.31, 4.49, 0.71, 17.75, 28.44, 0.22, 15.25, 2.45, 0.62, 0.59, 5.2, 6.34, 12.6, 8.93, 7.13, 3.45], "e": [4.304, -1.349, 1.344, -2.566, -4.999, 6.507, -1.05, 4.231, -5.494, 3.607, 1.667, 2.946, -4.4, 1.844, -4.313, 4.123, -0.045, -0.946, -3.337, -0.583, -6.879, -4.923, 0.747, 0.297, -1.429, -1.064, 1.273, 1.863, 8.534, 4.259, -1.675, 3.061, 4.822, -3.092, 0.287, -4.216, -0.966, -2.618, 0.425, -0.196]}, "lof": {"x": [1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 6.0, 6.0, 6.0], "ok": {"y": [3.97, 4.04, 4.32, 7.69, 6.07, 6.08, 8.65, 10.25, 8.17, 10.37, 11.17, 11.13, 13.35, 12.49, 12.16, 13.8, 15.3, 14.81], "b": [2.3907, 2.076], "sse": 7.678, "sspe": 6.511, "sslf": 1.167, "F": 0.538, "p": 0.711, "crit": 3.259}, "bad": {"y": [4.05, 4.12, 4.4, 9.11, 7.49, 7.5, 10.17, 11.77, 9.69, 10.75, 11.55, 11.51, 11.35, 10.49, 10.16, 8.18, 9.68, 9.19], "b": [5.6773, 0.936], "sse": 63.627, "sspe": 6.511, "sslf": 57.116, "F": 26.316, "p": 7.33e-06, "crit": 3.259}}};
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+function ticks(lo, hi, want = 5){ const span = hi - lo, raw = span / want, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= want + 1); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function frame(svg, o){
+  svg.innerHTML = '';
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const L = o.L || 48, R = W - (o.Rpad || 14), T = 12, B = H - (o.xlab ? 38 : 22);
+  const px = x => L + (x - o.x0) / (o.x1 - o.x0) * (R - L), py = y => B - (y - o.y0) / (o.y1 - o.y0) * (B - T);
+  if (!o.noY) ticks(o.y0, o.y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+  if (!o.noX) ticks(o.x0, o.x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+  svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+  if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 5, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+  if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+  const path = (f, a = o.x0, b = o.x1, cls = 'fit', extra = {}) => { const pts = []; for (let k = 0; k <= 80; k++){ const x = a + (b - a) * k / 80, y = f(x); if (y >= o.y0 - 1e-9 && y <= o.y1 + 1e-9) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); } return svgEl('path', {d: pts.join(' '), class: cls, ...extra}, svg); };
+  return {px, py, L, R, T, B, path};
+}
+function matHTML(rows, cols, heads, cls){
+  let h = `<div class="mat" style="grid-template-columns:repeat(${cols}, auto)">`;
+  if (heads) heads.forEach(t => h += `<span class="head">${t}</span>`);
+  rows.forEach((r, i) => r.forEach((c, j) => h += `<span data-r="${i}" data-c="${j}" class="${cls ? cls(i, j) : ''}">${c}</span>`));
+  return h + '</div>';
+}
+const lab = (inner, name, shape) => `<div class="mlab">${inner}<span>${name}${shape ? ` <span class="shape">${shape}</span>` : ''}</span></div>`;
+/* decoders: hover or focus a symbol to highlight its meaning, and the reverse */
+document.querySelectorAll('.decoder').forEach(d => {
+  const on = k => { d.querySelectorAll('.on').forEach(n => n.classList.remove('on')); d.querySelectorAll(`[data-d="${k}"]`).forEach(n => n.classList.add('on')); };
+  const off = () => d.querySelectorAll('.on').forEach(n => n.classList.remove('on'));
+  d.querySelectorAll('[data-d]').forEach(n => {
+    if (n.classList.contains('sym')) n.setAttribute('tabindex', '0');
+    n.addEventListener('mouseenter', () => on(n.dataset.d)); n.addEventListener('focus', () => on(n.dataset.d));
+    n.addEventListener('mouseleave', off); n.addEventListener('blur', off);
+  });
+});
+/* show or hide all solutions */
+(function(){
+  const btn = document.getElementById('toggle-all');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('details.sol')];
+    const open = !all.every(x => x.open);
+    all.forEach(x => x.open = open);
+    btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+  });
+})();
+
+(function(){
+  const M = D.main, SC = D.sc;
+  const ext = (a, pad = 0.08) => { const lo = Math.min(...a), hi = Math.max(...a), s = (hi - lo) || 1; return [lo - s * pad, hi + s * pad]; };
+  const sym = a => { const m = Math.max(...a.map(Math.abs)) * 1.12; return [-m, m]; };
+
+  function scatter(svg, xs, ys, o = {}){
+    const [x0, x1] = o.xr || ext(xs), [y0, y1] = o.yr || (o.resid ? sym(ys) : ext(ys));
+    const g = frame(svg, {x0, x1, y0, y1, xlab: o.xlab, ylab: o.ylab, L: o.L || 40, Rpad: 10});
+    if (o.resid) svgEl('line', {x1: g.L, y1: g.py(0), x2: g.R, y2: g.py(0), class: 'zero'}, svg);
+    if (o.line) svgEl('line', {x1: g.px(o.line[0]), y1: g.py(o.line[0]), x2: g.px(o.line[1]), y2: g.py(o.line[1]), stroke: 'var(--valid)', 'stroke-width': 1.8}, svg);
+    xs.forEach((x, i) => svgEl('circle', {cx: g.px(x), cy: g.py(ys[i]), r: o.r || 4, class: 'pt'}, svg));
+    return g;
+  }
+  const residPlot = (svg, xs, e, xlab) => scatter(svg, xs, e, {resid: true, xlab, ylab: 'residual'});
+  const absPlot = (svg, xs, e, xlab) => scatter(svg, xs, e.map(Math.abs), {xlab, ylab: '|residual|', yr: [0, Math.max(...e.map(Math.abs)) * 1.12]});
+  const qqPlot = (svg, q) => { const lim = Math.max(...q[0].map(Math.abs), ...q[1].map(Math.abs)) * 1.08; return scatter(svg, q[0], q[1], {xr: [-lim, lim], yr: [-lim, lim], line: [-lim, lim], xlab: 'normal quantiles', ylab: 'residual quantiles'}); };
+
+  /* 2. scatter plot matrix */
+  (function(){
+    const svg = document.getElementById('spm'), V = [M.y, M.x1, M.x2], NM = ['sales', 'traffic', 'competitors'];
+    const L = 34, B = 30, S = (470 - L - 6) / 3, pad = 10;
+    const rngs = V.map(v => ext(v, 0.1));
+    let sel = [0, 1];
+    function draw(){
+      svg.innerHTML = '';
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++){
+        const X0 = L + c * S, Y0 = 6 + r * S, w = S - pad, h = S - pad;
+        const bg = svgEl('rect', {x: X0, y: Y0, width: w, height: h, class: 'cellbg' + (sel[0] === r && sel[1] === c ? ' sel' : ''), rx: 4}, svg);
+        svgEl('rect', {x: X0, y: Y0, width: w, height: h, fill: 'none', stroke: 'var(--rule)', rx: 4, 'pointer-events': 'none'}, svg);
+        bg.setAttribute('tabindex', '0'); bg.setAttribute('role', 'button'); bg.setAttribute('aria-label', r === c ? `Histogram of ${NM[r]}` : `${NM[r]} against ${NM[c]}`);
+        const go = () => pick(r, c); bg.addEventListener('click', go); bg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        if (r === c){
+          const v = V[r], [lo, hi] = rngs[r], nb = 6, cnt = Array(nb).fill(0);
+          v.forEach(x => cnt[Math.min(nb - 1, Math.floor((x - lo) / (hi - lo) * nb))]++);
+          const mx = Math.max(...cnt);
+          cnt.forEach((k, b) => svgEl('rect', {x: X0 + 4 + b * (w - 8) / nb, y: Y0 + h - 4 - k / mx * (h - 14), width: (w - 8) / nb - 2, height: k / mx * (h - 14), fill: 'var(--accent)', 'fill-opacity': .55, 'pointer-events': 'none'}, svg));
+        } else {
+          const [x0, x1] = rngs[c], [y0, y1] = rngs[r];
+          V[c].forEach((x, i) => svgEl('circle', {cx: X0 + 4 + (x - x0) / (x1 - x0) * (w - 8), cy: Y0 + h - 4 - (V[r][i] - y0) / (y1 - y0) * (h - 8), r: 3, class: 'pt', 'pointer-events': 'none'}, svg));
+        }
+        if (c === 0) svgEl('text', {x: 14, y: Y0 + h / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 14 ${Y0 + h / 2})`}, svg).textContent = NM[r];
+        if (r === 2) svgEl('text', {x: X0 + w / 2, y: 470 - 8, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = NM[c];
+      }
+    }
+    const t = document.getElementById('corrt');
+    function table(){
+      let h = '<thead><tr><th></th>' + NM.map(n => `<th>${n}</th>`).join('') + '</tr></thead><tbody>';
+      M.corr.forEach((row, r) => { h += `<tr><th style="text-align:left">${NM[r]}</th>` + row.map((v, c) => { const pct = Math.round(Math.abs(v) * 60), col = v >= 0 ? 'var(--accent)' : 'var(--valid)';
+        return `<td tabindex="0" data-r="${r}" data-c="${c}" class="${sel[0] === r && sel[1] === c ? 'sel' : ''}" style="background:color-mix(in srgb, ${col} ${pct}%, var(--surface));${pct > 40 ? 'color:#fff' : ''}">${fmt(v, 2)}</td>`; }).join('') + '</tr>'; });
+      t.innerHTML = h + '</tbody>';
+      t.querySelectorAll('td').forEach(td => { const go = () => pick(+td.dataset.r, +td.dataset.c); td.addEventListener('click', go); td.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    }
+    function pick(r, c){
+      sel = [r, c]; draw(); table();
+      const v = M.corr[r][c], read = document.getElementById('spm-read');
+      if (r === c) { read.innerHTML = `<b>Diagonal: ${NM[r]}</b>. The grid shows its histogram (how its values are spread out). In the table, the correlation of a variable with itself is always 1.`; return; }
+      const str = Math.abs(v) > 0.7 ? 'strong' : Math.abs(v) > 0.3 ? 'moderate' : 'almost no';
+      const extra = (r === 0 && c === 2) || (r === 2 && c === 0) ? ' Yet in the model, competitors matters a lot: see the callout below.' : (r + c === 3 ? ' The two predictors overlap somewhat: busy areas attract more cafés.' : '');
+      read.innerHTML = `<b>Row ${NM[r]}, column ${NM[c]}</b>: ${NM[r]} on the y-axis, ${NM[c]} on the x-axis. r = ${fmt(v, 2)}: ${str} ${v >= 0 ? 'positive' : 'negative'} straight-line relationship.${extra}`;
+    }
+    pick(0, 1);
+  })();
+
+  /* 2. 3D scatter */
+  (function(){
+    const svg = document.getElementById('d3'), az = document.getElementById('az');
+    let plane = 0;
+    const [ax0, ax1] = [2, 9], [bx0, bx1] = [0, 5], [cz0, cz1] = [5, 28];
+    const nx = v => (v - ax0) / (ax1 - ax0) * 2 - 1, ny = v => (v - bx0) / (bx1 - bx0) * 2 - 1, nz = v => (v - cz0) / (cz1 - cz0) * 2 - 1;
+    const el = 18 * Math.PI / 180, cx = 320, cy = 215, sc = 120;
+    function proj(x, y, z, a){
+      const xr = x * Math.cos(a) - y * Math.sin(a), yr = x * Math.sin(a) + y * Math.cos(a);
+      return [cx + sc * xr, cy - sc * (z * Math.cos(el) + yr * Math.sin(el)) * 0.95, yr];
+    }
+    const P = M.params, fz = (a, b) => P[0] + P[1] * a + P[2] * b;
+    function draw(){
+      const a = +az.value * Math.PI / 180; document.getElementById('azv').textContent = az.value + '°';
+      svg.innerHTML = '';
+      const line = (p, q, at) => { const A = proj(...p, a), B = proj(...q, a); return svgEl('line', {x1: A[0], y1: A[1], x2: B[0], y2: B[1], ...at}, svg); };
+      // floor grid and box
+      const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      for (let k = 0; k < 4; k++){ const p = C[k], q = C[(k + 1) % 4]; line([p[0], p[1], -1], [q[0], q[1], -1], {stroke: 'var(--rule)', 'stroke-width': 1.5}); line([p[0], p[1], -1], [p[0], p[1], 1], {stroke: 'var(--rule)', 'stroke-dasharray': '3 4'}); }
+      for (let t = -0.5; t <= 0.51; t += 0.5){ line([t, -1, -1], [t, 1, -1], {class: 'gridln'}); line([-1, t, -1], [1, t, -1], {class: 'gridln'}); }
+      const lab = (p, txt) => { const A = proj(...p, a); svgEl('text', {x: A[0], y: A[1], class: 'lbl', fill: 'var(--muted)', 'text-anchor': 'middle'}, svg).textContent = txt; };
+      lab([0, -1.32, -1.1], 'traffic x₁'); lab([1.32, 0, -1.1], 'competitors x₂'); lab([-1.08, -1.08, 1.14], 'sales y');
+      if (plane){
+        const g = [];
+        for (let i = 0; i <= 4; i++){ const tx = ax0 + (ax1 - ax0) * i / 4; line([nx(tx), -1, nz(fz(tx, bx0))], [nx(tx), 1, nz(fz(tx, bx1))], {stroke: 'var(--accent)', 'stroke-opacity': .45}); }
+        for (let j = 0; j <= 5; j++){ const tb = bx0 + (bx1 - bx0) * j / 5; line([-1, ny(tb), nz(fz(ax0, tb))], [1, ny(tb), nz(fz(ax1, tb))], {stroke: 'var(--accent)', 'stroke-opacity': .45}); }
+      }
+      const pts = M.x1.map((v, i) => { const p = [nx(v), ny(M.x2[i]), nz(M.y[i])]; return {p, q: proj(...p, a), i}; }).sort((u, v) => v.q[2] - u.q[2]);
+      pts.forEach(({p, q, i}) => {
+        if (plane){ const f = proj(p[0], p[1], nz(fz(M.x1[i], M.x2[i])), a); svgEl('line', {x1: q[0], y1: q[1], x2: f[0], y2: f[1], stroke: 'var(--valid)', 'stroke-width': 1.5}, svg); }
+        const dep = (q[2] + 1.5) / 3;
+        svgEl('circle', {cx: q[0], cy: q[1], r: 4 + 2.5 * (1 - dep), class: 'pt', 'fill-opacity': 0.55 + 0.4 * (1 - dep)}, svg);
+      });
+    }
+    az.addEventListener('input', draw);
+    document.querySelectorAll('#plseg button').forEach(b => b.addEventListener('click', () => { plane = +b.dataset.p; document.querySelectorAll('#plseg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
+    draw();
+  })();
+
+  /* 3. diagnostic lab */
+  (function(){
+    const L = [
+      {k: 'healthy', lab: 'Healthy model', v: '<span class="okline">No problems.</span> Residuals vs. fitted is a shapeless band around 0. |e| shows no trend, so the variance is constant. The QQ points follow the line, so the errors look normal.'},
+      {k: 'curve', lab: 'Curved truth', v: '<span class="badline">Wrong form.</span> Residuals vs. fitted makes a U: positive at both ends, negative in the middle. The true relationship curves, and the straight model misses it. Fix: add a squared term or transform a predictor.'},
+      {k: 'funnel', lab: 'Unequal variance', v: '<span class="badline">Unequal variance.</span> The residuals fan out as ŷ grows (a funnel), and |e| trends upward. Breusch-Pagan p {bp}, Brown-Forsythe p {bf}. Fix: transform y (log y or √y).'},
+      {k: 'skew', lab: 'Skewed errors', v: '<span class="badline">Non-normal errors.</span> Most residuals are small and negative, with a few big positive ones. The QQ plot bends up at the right end: a long right tail. D\'Agostino K² p {k2}. Fix: transform y.'},
+      {k: 'outlier', lab: 'One outlier', v: '<span class="badline">An outlier.</span> One point sits far above the band in every plot, and it pulls the top of the QQ plot off the line. Check it for a data error first. Lecture 23 covers outlier tools.'}
+    ];
+    const chips = document.getElementById('lab-chips');
+    chips.innerHTML = L.map((c, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${c.lab}</button>`).join('');
+    function show(i){
+      const c = L[i], s = SC[c.k];
+      chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+      residPlot(document.getElementById('lab1'), s.yh, s.e, 'fitted ŷ');
+      absPlot(document.getElementById('lab2'), s.yh, s.e, 'fitted ŷ');
+      qqPlot(document.getElementById('lab3'), s.qq);
+      const t = s.tests, f = v => v < 0.001 ? '< 0.001' : '= ' + fmt(v, 3);
+      document.getElementById('lab-read').innerHTML = c.v.replace('{bp}', f(t.bp)).replace('{bf}', f(t.bf)).replace('{k2}', f(t.k2));
+    }
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+    show(0);
+  })();
+
+  /* 3. residuals vs predictors and interaction */
+  (function(){
+    function show(k){
+      document.querySelectorAll('#ixseg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === k)));
+      if (k === 0){
+        residPlot(document.getElementById('rx1'), M.x1, M.e, 'traffic x₁');
+        residPlot(document.getElementById('rx2'), M.x2, M.e, 'competitors x₂');
+        residPlot(document.getElementById('rx3'), M.x1x2, M.e, 'x₁x₂');
+        document.getElementById('ix-read').innerHTML = '<span class="okline">No patterns.</span> Each plot is a shapeless band around 0, so no predictor needs a curve and no interaction term is needed. This matches the lecture\'s conclusion for its example.';
+        document.querySelectorAll('#rx1,#rx2').forEach(s => s.parentElement.style.opacity = 1);
+      } else {
+        const I = D.inter;
+        residPlot(document.getElementById('rx3'), I.x1x2, I.e, 'x₁x₂');
+        document.querySelectorAll('#rx1,#rx2').forEach(s => s.parentElement.style.opacity = .25);
+        document.getElementById('ix-read').innerHTML = '<span class="badline">A missed interaction.</span> This data was made with an x₁x₂ effect, but the model only has x₁ and x₂. Residuals vs. x₁x₂ show a clear pattern instead of a flat band: they dip below 0 in the middle and climb well above 0 for the largest products. Fix: add the term β₃x₁x₂. (The first two plots are faded: they belong to the coffee data.)';
+      }
+    }
+    document.querySelectorAll('#ixseg button').forEach(b => b.addEventListener('click', () => show(+b.dataset.k)));
+    show(0);
+  })();
+
+  /* 4. test p-values */
+  ['k2', 'ks', 'bf', 'bp'].forEach(k => document.getElementById('t-' + k).textContent = fmt(M.tests[k], 3));
+
+  /* 5. lack of fit */
+  (function(){
+    const svg = document.getElementById('lof'), X = D.lof.x;
+    function show(k){
+      document.querySelectorAll('#lofseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+      const d = D.lof[k], Y = d.y;
+      const g = frame(svg, {x0: 0.4, x1: 6.6, y0: 2, y1: 17, xlab: 'x', ylab: 'y', Rpad: 14});
+      g.path(x => d.b[0] + d.b[1] * x, 0.4, 6.6, 'fit', {style: 'stroke:var(--ink);stroke-width:2'});
+      for (let v = 1; v <= 6; v++){
+        const idx = X.map((x, i) => x === v ? i : -1).filter(i => i >= 0), mean = idx.reduce((s, i) => s + Y[i], 0) / idx.length, fit = d.b[0] + d.b[1] * v;
+        idx.forEach((i, j) => { const xx = v + (j - 1) * 0.12; svgEl('line', {x1: g.px(xx), y1: g.py(Y[i]), x2: g.px(xx), y2: g.py(mean), stroke: 'var(--muted)', 'stroke-width': 2}, svg); });
+        svgEl('line', {x1: g.px(v + 0.24), y1: g.py(mean), x2: g.px(v + 0.24), y2: g.py(fit), stroke: 'var(--valid)', 'stroke-width': 3.5}, svg);
+        svgEl('line', {x1: g.px(v - 0.2), y1: g.py(mean), x2: g.px(v + 0.28), y2: g.py(mean), stroke: 'var(--muted)', 'stroke-dasharray': '2 2'}, svg);
+        idx.forEach((i, j) => svgEl('circle', {cx: g.px(v + (j - 1) * 0.12), cy: g.py(Y[i]), r: 4.5, class: 'pt'}, svg));
+        const mx = g.px(v), my = g.py(mean);
+        svgEl('path', {d: `M${mx},${my - 7} L${mx + 7},${my} L${mx},${my + 7} L${mx - 7},${my} Z`, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+      }
+      const tot = d.sspe + d.sslf;
+      document.getElementById('lof-pe').style.flex = d.sspe; document.getElementById('lof-pe').textContent = 'SSPE ' + fmt(d.sspe, 2);
+      document.getElementById('lof-lf').style.flex = d.sslf; document.getElementById('lof-lf').textContent = d.sslf / tot > 0.12 ? 'SSLF ' + fmt(d.sslf, 2) : '';
+      const pv = d.p < 0.001 ? '< 0.001' : '= ' + fmt(d.p, 3);
+      document.getElementById('lof-read').innerHTML = `SSE = ${fmt(d.sse, 2)} = SSPE ${fmt(d.sspe, 2)} + SSLF ${fmt(d.sslf, 2)}. &nbsp; df: pure error n − c = 18 − 6 = 12, lack of fit c − p = 6 − 2 = 4.<br>F* = (${fmt(d.sslf, 2)}/4) ÷ (${fmt(d.sspe, 2)}/12) = <b>${fmt(d.F, 2)}</b>, cutoff F(0.95; 4, 12) = ${fmt(d.crit, 2)}, p-value ${pv}. ` +
+        (d.F > d.crit ? '<span class="badline">Conclude Hₐ: the straight line doesn\'t fit.</span>' : '<span class="okline">Conclude H₀: no evidence of lack of fit.</span>');
+    }
+    document.querySelectorAll('#lofseg button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+    show('ok');
+  })();
+
+  /* 7. workflow outputs */
+  (function(){
+    const nm = ['Intercept', 'traffic', 'competitors'];
+    document.getElementById('sumtab').innerHTML = nm.map((n, k) => `<tr><td>${n}</td><td>${fmt(M.params[k], 4)}</td><td>${fmt(M.se[k], 3)}</td><td>${fmt(M.tv[k], 3)}</td><td>${fmt(M.pv[k], 3)}</td><td>${fmt(M.ci[k][0], 3)}</td><td>${fmt(M.ci[k][1], 3)}</td></tr>`).join('').replace(/−/g, '-');
+    document.getElementById('sumline').textContent = `R-squared ${fmt(M.r2, 3)}, Adj. R-squared ${fmt(M.r2a, 3)}, F-statistic ${fmt(M.F, 2)}, Prob (F-statistic) ${M.Fp}, No. Observations 24, Df Residuals 21, Df Model 2.`;
+    const A = M.anova, rn = ['traffic', 'competitors', 'Residual'];
+    document.getElementById('anovatab').innerHTML = rn.map((n, k) => `<tr><td>${n}</td><td>${A.df[k]}.0</td><td>${fmt(A.ss[k], 3)}</td><td>${fmt(A.ss[k] / A.df[k], 3)}</td><td>${A.F[k] === null ? 'NaN' : fmt(A.F[k], 3)}</td><td>${A.p[k] === null ? 'NaN' : A.p[k].toExponential(2).replace(/e([+-])(\d)$/, 'e$10$2')}</td></tr>`).join('');
+    document.getElementById('ssrsum').textContent = `${fmt(A.ss[0], 2)} + ${fmt(A.ss[1], 2)} = ${fmt(M.ssr, 2)} = SSR`;
+    document.getElementById('step5').textContent = `F* = ${fmt(M.F, 2)} with a p-value of ${M.Fp}, so sales are related to traffic and competitors. R² = ${fmt(M.r2, 3)} and adjusted R² = ${fmt(M.r2a, 3)}: adjusting for 2 predictors barely changes it. Both coefficients are significant.`;
+    residPlot(document.getElementById('w1'), M.yh, M.e, 'fitted ŷ');
+    absPlot(document.getElementById('w2'), M.yh, M.e, 'fitted ŷ');
+    qqPlot(document.getElementById('w3'), M.qq);
+  })();
+
+  /* 8. practice plots */
+  (function(){
+    const q2 = document.getElementById('p2q'), order = [['A', 'funnel'], ['B', 'healthy'], ['C', 'curve'], ['D', 'outlier']];
+    q2.innerHTML = order.map(([l]) => `<figure><svg class="chart" id="p2${l}" viewBox="0 0 300 210" role="img" aria-label="Residual plot ${l}"></svg><figcaption><b>Plot ${l}</b></figcaption></figure>`).join('');
+    order.forEach(([l, k]) => residPlot(document.getElementById('p2' + l), SC[k].yh, SC[k].e, 'fitted ŷ'));
+    const q3 = document.getElementById('p3q');
+    q3.innerHTML = ['A', 'B'].map(l => `<figure><svg class="chart" id="p3${l}" viewBox="0 0 300 230" role="img" aria-label="QQ plot ${l}"></svg><figcaption><b>Model ${l}</b></figcaption></figure>`).join('');
+    qqPlot(document.getElementById('p3A'), SC.healthy.qq); qqPlot(document.getElementById('p3B'), SC.skew.qq);
+    document.getElementById('p3a').textContent = fmt(SC.healthy.tests.k2, 2);
+  })();
+
+  /* 9. quiz */
+  const QUIZ = [
+    {q: 'In a scatter plot matrix, the plot in row "sales" and column "traffic" shows what?', o: ['Sales on the y-axis', 'Sales on the x-axis', 'Traffic on the y-axis', 'A histogram of sales'], a: 0,
+     e: 'The row name is the y-axis and the column name is the x-axis. So this cell plots sales (up) against traffic (across).'},
+    {q: 'Residuals vs. fitted values form a funnel that widens to the right. Which assumption is in doubt?', o: ['Linear form', 'Constant variance', 'Normal errors', 'Independent errors'], a: 1,
+     e: 'A funnel means the spread of the errors grows with ŷ, so σ² isn\'t the same for every observation.'},
+    {q: 'Residuals vs. fitted values show a clear U shape. What is a good first fix?', o: ['Drop the intercept', 'Use a larger α', 'Add a squared term', 'Collect fewer data'], a: 2,
+     e: 'A U means the model\'s straight form misses a curve. Find which predictor curves (residuals vs. each x) and add its square, or transform it.'},
+    {q: 'The Breusch-Pagan test gives p = 0.62. What do you conclude?', o: ['Variance is not constant', 'Errors are not normal', 'Variance looks constant', 'The model does not fit'], a: 2,
+     e: 'H₀ is "the variance is constant." A large p-value means no evidence against it, so the assumption looks fine.'},
+    {q: 'In a normal QQ plot of the residuals, points close to the straight line suggest what?', o: ['Constant variance', 'Normal errors', 'No outliers at all', 'A high R²'], a: 1,
+     e: 'The QQ plot compares the sorted residuals with ideal normal values. Following the line means the residuals look normal.'},
+    {q: 'What does the lack-of-fit F test need in the data?', o: ['A large R²', 'Normal predictors', 'Time-ordered data', 'Repeated x settings'], a: 3,
+     e: 'Replicates at the same x values give SSPE, a measure of pure noise that doesn\'t depend on the model. Without them, the test can\'t be done.'},
+    {q: 'n = 30, c = 10 distinct x settings, and p = 3. What are the df for pure error?', o: ['7', '27', '20', '10'], a: 2,
+     e: 'Pure error has n − c = 30 − 10 = 20 df. Lack of fit has c − p = 7, and together they make SSE\'s n − p = 27.'},
+    {q: 'Why plot the residuals against x₁x₂?', o: ['To check normality', 'To find the intercept', 'To compute R²', 'To check for interaction'], a: 3,
+     e: 'A pattern against the product x₁x₂ means the model is missing an interaction term, so β₃x₁x₂ should be added.'}
+  ];
+  (function(){
+    const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+    let score = 0, answered = 0;
+    const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+    function render(){
+      score = 0; answered = 0; upd();
+      box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+      box.querySelectorAll('.qcard').forEach(card => {
+        const q = QUIZ[+card.dataset.q];
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const ok = +b.dataset.o === q.a;
+          card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          const fb = card.querySelector('.fb');
+          fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+          fb.hidden = false; answered++; if (ok) score++; upd();
+        }));
+      });
+    }
+    document.getElementById('quiz-reset').addEventListener('click', render);
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
