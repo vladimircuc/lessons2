@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap List Practice 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181b);--ink:light-dark(#1b1b1b,#ececec);--muted:light-dark(#5b5f66,#a3a8b0);--line:light-dark(#d9dde2,#30343a);--panel:light-dark(#f4f6f8,#1f2226);--accent:#d94d11}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.rules{max-width:70ch;color:var(--muted);margin:0}
+.rules b{color:var(--ink)}
+.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:600}
+h3{font-size:22px;font-weight:800;margin:32px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 12px;font-size:15px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,300px);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.qh{font-size:14px;color:var(--muted);margin-bottom:6px}
+.qh b{color:var(--ink)}
+.blkwrap{overflow-x:auto;padding-bottom:4px}
+.q input{font:16px "Libre Franklin",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.q input:focus{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:640px){.q{grid-template-columns:1fr}}
+.b{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:5px;padding:4px 8px;border-radius:7px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.b.list{background:#d94d11}
+.b.op{background:#62c213}
+.b.var{background:#f3761d;border-radius:12px}
+.b.set{background:#f3761d}
+.b.pred{border-radius:3px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);padding:4px 16px}
+.b.col{flex-direction:column;align-items:flex-start;gap:3px}
+.b.col>.row{display:inline-flex;align-items:center;gap:5px}
+.ring{display:inline-flex;align-items:center;padding:3px 5px;border-radius:10px;background:#8a8f96;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.s{display:inline-block;background:#fff;color:#111;font-weight:400;padding:1px 6px;font-size:13px;min-width:16px;text-align:center}
+.s.n{border-radius:10px}
+.s.t{border-radius:2px}
+.s.e{width:18px;height:18px;border-radius:2px;padding:0}
+.s.d::after{content:" ▾";font-size:11px}
+.lbl{white-space:nowrap}
+.note{margin-top:28px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Snap list practice 2</h1>
+  <p class="rules">For each question, write what the block <b>reports</b>. Put <b>{ }</b> around anything that is a list, separate items with commas, and only use spaces when an item has them. Work from the inside out and write the middle step if it helps.</p>
+  <div class="data">
+    <div class="card"><h2>List 1: movies (title, year, genre, minutes)</h2><div id="d1"></div></div>
+    <div class="card"><h2>List 2: mixed</h2><div id="d2"></div></div>
+  </div>
+  <div id="qs"></div>
+  <p class="note">Tip: when unsure, build the block in Snap and click it to check.</p>
+</div></div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=(cls,...p)=>({k:'b',cls,p});
+const L=(...p)=>B('list',...p), O=(...p)=>B('op',...p), P=(...p)=>B('op pred',...p), LP=(...p)=>B('list pred',...p);
+const V=name=>B('var',name);
+const n=x=>({k:'s',c:'n',x}), t=x=>({k:'s',c:'t',x}), e=()=>({k:'s',c:'e',x:''}), d=x=>({k:'s',c:'d n',x});
+const R=x=>({k:'ring',x});
+const r=nd=>{
+  if(typeof nd==='string')return `<span class="lbl">${esc(nd)}</span>`;
+  if(nd.k==='s')return `<span class="s ${nd.c}">${esc(nd.x)}</span>`;
+  if(nd.k==='ring')return `<span class="ring">${r(nd.x)}</span>`;
+  if(nd.k==='col')return `<span class="b list col"><span class="row"><span class="lbl">list</span></span>${nd.rows.map(x=>`<span class="row">${r(x)}</span>`).join('')}</span>`;
+  return `<span class="b ${nd.cls}">${nd.p.map(r).join('')}</span>`;
+};
+const movies=[['Up',2009,'animated',96],['Inception',2010,'scifi',148],['Frozen',2013,'animated',102],['Black Panther',2018,'action',134],['Soul',2020,'animated',100],['Dune',2021,'scifi',155],['Barbie',2023,'comedy',114],['Inside Out 2',2024,'animated',96]];
+const mixed=['sun',14,'moon',3,'star',250,'sky'];
+const slot=x=>typeof x==='number'?n(x):t(x);
+document.getElementById('d1').innerHTML=r(B('set','set',d('movies'),'to',{k:'col',rows:movies.map(row=>L('list',...row.map(slot)))}));
+document.getElementById('d2').innerHTML=r(B('set','set',d('mixed'),'to',L('list',...mixed.map(slot))));
+const mv=V('movies'), mx=V('mixed');
+const item=(i,of)=>L('item',typeof i==='object'?i:d(i),'of',of);
+const map=(f,over)=>L('map',R(f),'over',over);
+const keep=(f,from)=>L('keep items',R(f),'from',from);
+const comb=(lst,f)=>L('combine',lst,'using',R(f));
+const lenText=x=>O(d('length'),'of text',x);
+const sections=[
+ ['Movies','Each item of movies is a whole row: {title, year, genre, minutes}.',[
+  L('index of',t('scifi'),'in',item(6,mv)),
+  keep(LP(e(),'contains',t('animated')),mv),
+  item(1,map(P(item(4,e()),'>',n(120)),mv)),
+  map(O('letter',d(1),'of',item(1,e())),mv),
+  item(2,item(4,map(L('all but first of',e()),mv))),
+  keep(P(lenText(e()),'=',n(4)),map(item(1,e()),mv)),
+  comb(map(item(4,e()),keep(P(item(3,e()),'=',t('scifi')),mv)),O(e(),'+',e())),
+  comb(map(O('letter',d(1),'of',e()),map(item(3,e()),mv)),O('join',e(),e())),
+  O('split',item(1,item(8,mv)),'by',t('word')),
+  map(item(1,e()),keep(P(n(2012),'<',item(2,e()),'<',n(2021)),mv)),
+  L('length of',keep(P(item(4,e()),'<',n(110)),mv)),
+  P('is',item(2,item(3,mv)),'a',t('number'),'?'),
+  item(1,keep(P(item(4,e()),'=',n(96)),mv)),
+ ]],
+ ['Mixed','Words and numbers in one flat list.',[
+  keep(P('is',e(),'a',t('number'),'?'),mx),
+  comb(mx,O('join',e(),e())),
+  map(O('join',e(),e()),keep(P('is',e(),'a',t('text'),'?'),mx)),
+  comb(keep(P('is',e(),'a',t('number'),'?'),mx),O(e(),'×',e())),
+  map(lenText(e()),mx),
+  item(L('index of',t('moon'),'in',mx),map(lenText(e()),mx)),
+  keep(P(O('letter',d(1),'of',e()),'=',t('s')),mx),
+ ]],
+];
+let k=0;
+document.getElementById('qs').innerHTML=sections.map(([h,s,qs])=>`<h3>${esc(h)}</h3><p class="sub">${esc(s)}</p>`+qs.map(q=>{k++;return `<div class="q"><div><div class="qh"><b>${k})</b> What does this report?</div><div class="blkwrap">${r(q)}</div></div><input id="a${k}" type="text" placeholder="Answer" autocomplete="off" aria-label="Answer ${k}"></div>`}).join('')).join('');
+}
+</script>
+</body>
+</html>
