@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Snap List Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+/* VOICE everyday, exam prep worksheet
+   IDEA the BJC "what does this report?" worksheet, blocks drawn like Snap
+   PICTURE the two data lists drawn as real Snap set blocks
+   COLOUR white sheet, ink, Snap list red, operator green, variable orange
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT title and rules, data blocks side by side, then one question per row with an answer box */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181b);--ink:light-dark(#1b1b1b,#ececec);--muted:light-dark(#5b5f66,#a3a8b0);--line:light-dark(#d9dde2,#30343a);--panel:light-dark(#f4f6f8,#1f2226);--accent:#d94d11}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.rules{max-width:70ch;color:var(--muted);margin:0}
+.rules b{color:var(--ink)}
+.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:600}
+h3{font-size:22px;font-weight:800;margin:32px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 12px;font-size:15px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,300px);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.qh{font-size:14px;color:var(--muted);margin-bottom:6px}
+.qh b{color:var(--ink)}
+.blkwrap{overflow-x:auto;padding-bottom:4px}
+.q input{font:16px "Libre Franklin",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.q input:focus{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:640px){.q{grid-template-columns:1fr}}
+/* Snap blocks */
+.b{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:5px;padding:4px 8px;border-radius:7px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.b.list{background:#d94d11}
+.b.op{background:#62c213}
+.b.var{background:#f3761d;border-radius:12px}
+.b.set{background:#f3761d}
+.b.pred{border-radius:3px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);padding:4px 16px}
+.b.col{flex-direction:column;align-items:flex-start;gap:3px}
+.b.col>.row{display:inline-flex;align-items:center;gap:5px}
+.ring{display:inline-flex;align-items:center;padding:3px 5px;border-radius:10px;background:#8a8f96;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.s{display:inline-block;background:#fff;color:#111;font-weight:400;padding:1px 6px;font-size:13px;min-width:16px;text-align:center}
+.s.n{border-radius:10px}
+.s.t{border-radius:2px}
+.s.e{width:18px;height:18px;border-radius:2px;padding:0}
+.s.d::after{content:" ▾";font-size:11px}
+.lbl{white-space:nowrap}
+.note{margin-top:28px;font-size:14px;color:var(--muted)}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Snap list practice</h1>
+  <p class="rules">For each question, write what the block <b>reports</b>. Put <b>{ }</b> around anything that is a list, separate items with commas, and only use spaces when an item has them. Work from the inside out and write the middle step if it helps.</p>
+  <div class="data">
+    <div class="card"><h2>List 1: pets (name, species, age, owner)</h2><div id="d1"></div></div>
+    <div class="card"><h2>List 2: scores</h2><div id="d2"></div></div>
+  </div>
+  <div id="qs"></div>
+  <p class="note">Tip: when unsure, build the block in Snap and click it to check.</p>
+</div></div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=(cls,...p)=>({k:'b',cls,p});
+const L=(...p)=>B('list',...p), O=(...p)=>B('op',...p), P=(...p)=>B('op pred',...p);
+const V=name=>B('var',name);
+const n=x=>({k:'s',c:'n',x}), t=x=>({k:'s',c:'t',x}), e=()=>({k:'s',c:'e',x:''}), d=x=>({k:'s',c:'d n',x});
+const R=x=>({k:'ring',x});
+const r=nd=>{
+  if(typeof nd==='string')return `<span class="lbl">${esc(nd)}</span>`;
+  if(nd.k==='s')return `<span class="s ${nd.c}">${esc(nd.x)}</span>`;
+  if(nd.k==='ring')return `<span class="ring">${r(nd.x)}</span>`;
+  if(nd.k==='col')return `<span class="b list col"><span class="row"><span class="lbl">list</span></span>${nd.rows.map(x=>`<span class="row">${r(x)}</span>`).join('')}</span>`;
+  return `<span class="b ${nd.cls}">${nd.p.map(r).join('')}</span>`;
+};
+const pets=[['Biscuit','dog',4,'Maya'],['Pepper','cat',11,'Leo'],['Nugget','hamster',2,'Ava'],['Mr Whiskers','cat',7,'Omar'],['Ziggy','parrot',23,'Leo'],['Luna','dog',9,'Maya'],['Mochi','rabbit',3,'Ava'],['Rocky','turtle',40,'Omar']];
+const scores=[12,7,30,7,15,4,21];
+document.getElementById('d1').innerHTML=r(B('set','set',d('pets'),'to',{k:'col',rows:pets.map(row=>L('list',...row.map(x=>typeof x==='number'?n(x):t(x))))}));
+document.getElementById('d2').innerHTML=r(B('set','set',d('scores'),'to',L('list',...scores.map(n))));
+const pv=V('pets'), sv=V('scores');
+const item=(i,of)=>L('item',typeof i==='object'?i:d(i),'of',of);
+const map=(f,over)=>L('map',R(f),'over',over);
+const keep=(f,from)=>L('keep items',R(f),'from',from);
+const comb=(lst,f)=>L('combine',lst,'using',R(f));
+const sections=[
+ ['Warm-up: one item at a time','Use the pets list unless the block says scores.',[
+  L('length of',pv),
+  item(3,item(5,pv)),
+  L('index of',t('cat'),'in',item(2,pv)),
+  item(2,L('all but first of',pv)),
+  O('letter',d(2),'of',item(1,item(4,pv))),
+  O('split',item(1,item(4,pv)),'by',t('word')),
+  O(d('length'),'of text',item(1,item(4,pv))),
+  P('is',item(3,item(7,pv)),'a',t('text'),'?'),
+ ]],
+ ['Scores','A list of numbers, not a list of lists.',[
+  L('index of',n(7),'in',sv),
+  item(L('length of',sv),sv),
+  keep(P(e(),'>',n(10)),sv),
+  map(O(e(),'mod',n(3)),sv),
+  L('length of',keep(P(O(e(),'mod',n(2)),'=',n(0)),sv)),
+ ]],
+ ['Map, keep, and combine','Ask yourself: what goes in the empty slot?',[
+  map(item(1,e()),pv),
+  keep(P(item(2,e()),'=',t('dog')),pv),
+  map(item(1,e()),keep(P(item(4,e()),'=',t('Leo')),pv)),
+  comb(map(item(3,e()),pv),O(e(),'+',e())),
+  comb(map(O('letter',d(1),'of',e()),map(item(2,e()),pv)),O('join',e(),e())),
+  map(O('join',e(),e()),item(2,pv)),
+  comb(item(2,pv),O('join',e(),e())),
+ ]],
+ ['Exam level','Several steps nested together. Write each middle result.',[
+  map(item(1,e()),keep(P(n(2),'<',item(3,e()),'<',n(10)),pv)),
+  item(1,keep(P(item(3,e()),'>',n(20)),pv)),
+  keep(P(O(d('length'),'of text',e()),'>',n(3)),map(item(4,e()),pv)),
+ ]],
+];
+let k=0;
+document.getElementById('qs').innerHTML=sections.map(([h,s,qs])=>`<h3>${esc(h)}</h3><p class="sub">${esc(s)}</p>`+qs.map(q=>{k++;return `<div class="q"><div><div class="qh"><b>${k})</b> What does this report?</div><div class="blkwrap">${r(q)}</div></div><input id="a${k}" type="text" placeholder="Answer" autocomplete="off" aria-label="Answer ${k}"></div>`}).join('')).join('');
+}
+</script>
+
+</body></html>
