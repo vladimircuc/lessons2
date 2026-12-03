@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 577 · Final prep: NP-completeness reductions</title>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#fff; --ink:#1f2433; --muted:#5d6475; --line:#e3e6ee;
+  --accent:#4f46e5; --accent-soft:#eef2ff;
+  --t1:#2563eb; --t1s:#dbeafe; --t2:#7c3aed; --t2s:#ede9fe;
+  --t3:#ea580c; --t3s:#ffedd5; --t4:#16a34a; --t4s:#dcfce7;
+  --yes:#15803d; --no:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px}
+header.top{background:#151a2d;color:#fff;padding:22px 28px 18px}
+header.top h1{margin:0;font-size:24px;letter-spacing:.2px}
+header.top p{margin:4px 0 0;color:#aeb6d3;font-size:14px}
+nav.tabs{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 16px;box-shadow:0 2px 8px rgba(20,25,45,.05)}
+.tab-btn{border:0;background:transparent;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:inherit}
+.tab-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.tab-btn.active{background:var(--accent);color:#fff}
+.tab-btn .num{opacity:.65;margin-right:5px}
+main{max-width:1040px;margin:0 auto;padding:26px 20px 80px}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:27px;margin:0 0 6px}
+h3{font-size:19px;margin:34px 0 10px}
+h4{margin:0 0 4px;font-size:16px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px;margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.card p:last-child{margin-bottom:0}
+.callout{border-radius:12px;padding:12px 16px;margin:14px 0;border-left:5px solid}
+.callout.idea{background:#fefce8;border-color:#eab308}
+.callout.warn{background:#fef2f2;border-color:#dc2626}
+.callout.tip{background:#ecfeff;border-color:#0891b2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid4 .card{margin:0}
+@media(max-width:820px){.grid2,.grid4{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.badge.t1{background:var(--t1s);color:var(--t1)}
+.badge.t2{background:var(--t2s);color:var(--t2)}
+.badge.t3{background:var(--t3s);color:var(--t3)}
+.badge.t4{background:var(--t4s);color:var(--t4)}
+.badge.gray{background:#eef0f5;color:#475069}
+.badge.cP{background:#bbf7d0;color:#14532d}
+.badge.cNP{background:#bfdbfe;color:#1e3a8a}
+.badge.cNPC{background:#ddd6fe;color:#4c1d95}
+.badge.cNPH{background:#fecaca;color:#7f1d1d}
+.btn{border:0;background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:9px;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid #c7cbf5}
+.btn.sel{background:#1e1b4b}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+pre.code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;font-size:13.5px;overflow-x:auto;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0}
+pre.code .c{color:#94a3b8}
+pre.code .k{color:#c4b5fd}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:13px 16px 13px 60px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:13px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+ol.steps>li p{margin:4px 0 0}
+.r-t1 ol.steps>li::before{background:var(--t1)}
+.r-t2 ol.steps>li::before{background:var(--t2)}
+.r-t3 ol.steps>li::before{background:var(--t3)}
+.r-t4 ol.steps>li::before{background:var(--t4)}
+.recipe{border-radius:16px;padding:16px 18px;margin:16px 0;border:1px solid var(--line);background:#fff}
+.recipe.r-t1{border-top:5px solid var(--t1)}
+.recipe.r-t2{border-top:5px solid var(--t2)}
+.recipe.r-t3{border-top:5px solid var(--t3)}
+.recipe.r-t4{border-top:5px solid var(--t4)}
+.recipe h3{margin:0 0 6px}
+.recipe ol.steps>li{background:#fafbfd}
+.viz{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.viz-title{font-weight:700;margin-bottom:6px}
+.viz svg{width:100%;height:auto;display:block}
+.status{font-size:15px;padding:10px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--line);min-height:44px;margin-top:8px}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:170px;overflow:auto;margin-top:8px;white-space:pre-wrap}
+.log:empty{display:none}
+.yes{color:var(--yes);font-weight:700}
+.no{color:var(--no);font-weight:700}
+table.simple{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+table.simple th,table.simple td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+table.simple th{background:#f3f4f8;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#475069}
+table.simple tr:last-child td{border-bottom:0}
+.prob-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pnum{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
+.statement{background:#f8fafc}
+.part{margin-top:38px;padding-top:10px;border-top:2px dashed #d5d9e4}
+.part-label{display:inline-block;font-weight:800;font-size:15px;background:#1e1b4b;color:#fff;border-radius:8px;padding:3px 10px;margin-right:8px}
+.navfoot{display:flex;justify-content:space-between;margin-top:40px;gap:10px}
+.numchip{border:2px solid #c7cbf5;background:#fff;border-radius:10px;font-size:18px;font-weight:700;padding:8px 14px;margin:4px;cursor:pointer;color:var(--ink);font-family:inherit;transition:all .15s}
+.numchip.on{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px)}
+.chain{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.pill.known{background:#fee2e2;color:#991b1b}
+.pill.new{background:#ede9fe;color:#5b21b6}
+.chain .arr{font-weight:800;color:var(--muted)}
+.chain .where{font-size:13px;color:var(--muted)}
+.cls{cursor:pointer;transition:box-shadow .2s,transform .2s}
+.cls:hover{transform:translateY(-2px)}
+.cls.on{box-shadow:0 0 0 3px var(--accent)}
+.cls .ex{font-size:13.5px;color:var(--muted)}
+.cert{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.cert .v{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;border:2px solid #334155;background:#fff;transition:all .2s}
+.cert .v.cur{background:#ffedd5;border-color:#ea580c}
+.cert .v.ok{background:#dcfce7;border-color:#16a34a}
+.cert .v.bad{background:#fee2e2;border-color:#dc2626}
+.cert .sep{color:#94a3b8;font-weight:700}
+.tt{border-collapse:collapse;margin:8px 0;font-size:15px}
+.tt th,.tt td{padding:6px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.tt th{background:#f3f4f8}
+.tt td.T{color:var(--yes);font-weight:700}
+.tt td.F{color:#9aa3b5}
+.tt tr.sat td{background:#f0fdf4}
+.tt tr.pop td{animation:pop .5s ease}
+.tt .ycol{background:#faf5ff}
+@keyframes pop{from{background:#fde68a}to{}}
+.palette{display:flex;gap:10px;margin:8px 0;flex-wrap:wrap}
+.sw{width:58px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;position:relative;transition:all .2s}
+.sw.blocked{opacity:.3}
+.sw.blocked::after{content:"✕";position:absolute;font-size:26px;color:#111}
+.sw.pick{box-shadow:0 0 0 4px #111;transform:scale(1.08)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+input[type=number]{font-size:15px;padding:7px 10px;border:1.5px solid #c7cbf5;border-radius:8px;width:140px;font-family:inherit}
+input[type=range]{width:160px}
+/* SVG graph styling */
+.g-edge{stroke:#9aa3b5;stroke-width:3.5;stroke-linecap:round;transition:stroke .35s,opacity .45s,stroke-width .35s}
+.g-edge.e-check{stroke:#ea580c;stroke-width:6;stroke-dasharray:9 6}
+.g-edge.e-good{stroke:#16a34a;stroke-width:6}
+.g-edge.e-bad{stroke:#dc2626;stroke-width:5;stroke-dasharray:7 6}
+.g-edge.e-gone{opacity:.12;stroke-dasharray:4 6}
+.g-edge.e-keep{stroke:#1e293b;stroke-width:5}
+.g-edge.e-path{stroke:#16a34a;stroke-width:7}
+.g-edge.e-tree{stroke:#60a5fa;stroke-width:5}
+.g-edge.e-hub{stroke:#c4b5fd;stroke-width:2.5;stroke-dasharray:6 5}
+.g-edge.hidden,.g-node.hidden{opacity:0}
+.g-node circle{fill:#fff;stroke:#334155;stroke-width:2.5;transition:fill .35s,stroke .35s}
+.g-node text{font-weight:800;font-size:15px;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:#1f2433}
+.g-node{transition:opacity .45s}
+.g-node.n-cur circle{fill:#ffedd5;stroke:#ea580c;stroke-width:4}
+.g-node.n-front circle{fill:#fef3c7;stroke:#d97706}
+.g-node.n-done circle{fill:#dbeafe;stroke:#2563eb}
+.g-node.n-ok circle{fill:#dcfce7;stroke:#16a34a}
+.g-node.n-hub circle{fill:#ede9fe;stroke:#7c3aed}
+.dlabel{font-size:12.5px;font-weight:700;fill:#2563eb;text-anchor:middle}
+.v-np{fill:#bfdbfe;stroke:#3b82f6;stroke-width:2}
+.v-hard{fill:#fecaca;stroke:#ef4444;stroke-width:2}
+.v-npc{fill:#ddd6fe;stroke:none}
+.v-p{fill:#bbf7d0;stroke:#22c55e;stroke-width:2;opacity:.95}
+.v-hl{stroke:#111 !important;stroke-width:4 !important}
+.vlab{font-weight:800;font-size:17px;text-anchor:middle}
+.vex{font-size:12.5px;text-anchor:middle;fill:#334155}
+.pbox{fill:#fff;stroke:#334155;stroke-width:2}
+.pbox.lit{fill:#fef3c7;stroke:#d97706}
+.ptxt{font-size:14px;font-weight:800;text-anchor:middle}
+.psub{font-size:11.5px;text-anchor:middle;fill:#5d6475}
+.pouter{fill:#f5f3ff;stroke:#7c3aed;stroke-width:2;stroke-dasharray:8 6}
+.parrow{stroke:#334155;stroke-width:2.2;fill:none}
+.trick{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.trick.k1{background:#dbeafe;color:#1d4ed8}
+.trick.k2{background:#fce7f3;color:#be185d}
+.trick.k3{background:#fef3c7;color:#b45309}
+.trick.k4{background:#dcfce7;color:#15803d}
+.tcard{border-top:5px solid}
+.tcard.k1{border-top-color:#3b82f6}
+.tcard.k2{border-top-color:#ec4899}
+.tcard.k3{border-top-color:#f59e0b}
+.tcard.k4{border-top-color:#22c55e}
+.jump{border:0;background:#eef2ff;color:#4f46e5;font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;margin:2px;font-family:inherit}
+.jump:hover{background:#e0e7ff}
+details.exam{background:#fff;border:2px solid #c7cbf5;border-radius:12px;padding:12px 16px;margin:18px 0}
+details.exam summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.exam .ans{margin-top:10px;font-size:15px}
+details.exam .ans p{margin:6px 0}
+.dirline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.dirline .lbl{font-size:13px;color:var(--muted);font-weight:700}
+.item{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #c7cbf5;border-radius:10px;padding:6px 12px;margin:4px;cursor:pointer;background:#fff;font-family:inherit;font-size:13px;min-width:70px;color:var(--ink);transition:all .15s}
+.item b{font-size:20px}
+.item.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.item.b2{background:#ea580c;border-color:#ea580c;color:#fff}
+.seg{display:inline-flex;border:1.5px solid #c7cbf5;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 14px;font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;font-size:14px}
+.seg button.sel{background:var(--accent);color:#fff}
+.case3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case3 .card{margin:0}
+@media(max-width:820px){.case3{grid-template-columns:1fr}}
+.ex-line{font-size:14.5px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px}
+.sym{font-size:14px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:8px 12px;margin:10px 0}
+table.simple td.okc{color:var(--yes);font-weight:800}
+table.simple td.badc{color:var(--no);font-weight:800}
+.g-node.n-pick circle{fill:#ffedd5;stroke:#ea580c;stroke-width:4}
+.g-node.n-join circle{fill:#ede9fe;stroke:#7c3aed;stroke-width:3}
+.g-node.n-lone circle{fill:#f1f5f9;stroke:#94a3b8;stroke-dasharray:4 3}
+.g-edge.e-join{stroke:#c4b5fd;stroke-width:2.5;stroke-dasharray:6 5}
+.g-node{cursor:default}
+.clickable .g-node{cursor:pointer}
+.elab rect{fill:#fff;stroke:#94a3b8;stroke-width:1}
+.elab text{font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#334155}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Final prep: NP-completeness reductions</h1>
+  <p>CS 577 · practice final, problems 3, 5, 6, 8, 9, 10, 11, 12 · the toolkit, then every reduction solved step by step</p>
+</header>
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="meet" data-label="Meet the problems"><span class="num">1</span>Meet the problems</button>
+  <button class="tab-btn" data-tab="method" data-label="Method + tricks"><span class="num">2</span>Method + tricks</button>
+  <button class="tab-btn" data-tab="p8" data-label="P8 Weighted VC"><span class="num">P8</span>Weighted VC</button>
+  <button class="tab-btn" data-tab="p9" data-label="P9 Knapsack"><span class="num">P9</span>Knapsack</button>
+  <button class="tab-btn" data-tab="p10" data-label="P10 Clique"><span class="num">P10</span>Clique</button>
+  <button class="tab-btn" data-tab="p5" data-label="P5 Subset Sum"><span class="num">P5</span>Subset Sum</button>
+  <button class="tab-btn" data-tab="p3" data-label="P3 Half-Clique"><span class="num">P3</span>Half-Clique</button>
+  <button class="tab-btn" data-tab="p6" data-label="P6 Bin Packing"><span class="num">P6</span>Bin Packing</button>
+  <button class="tab-btn" data-tab="p12" data-label="P12 Multi-Path"><span class="num">P12</span>Multi-Path</button>
+  <button class="tab-btn" data-tab="p11" data-label="P11 Scheduling"><span class="num">P11</span>Scheduling</button>
+</nav>
+<main>
+<!-- ===================== MEET ===================== -->
+<section class="tab-panel active" id="tab-meet">
+  <h2>Meet the problems</h2>
+  <p class="lead">Two-thirds of the final is reductions between the problems on this page. Every one of them is NP-complete. Once you know what each one asks, the proofs get short.</p>
+
+  <h3>Graph problems</h3>
+  <div class="grid2">
+    <div class="card">
+      <span class="badge cNPC">CLIQUE</span>
+      <p><b>Given a graph G and a number k:</b> is there a group of k vertices where every pair is connected?</p>
+      <svg id="m-clique" viewBox="0 0 300 175" style="max-width:300px"></svg>
+      <p class="small muted">A, B, and C (green) are all connected to each other by the green edges, so they form a clique of size 3. D can't join: it has no edge to A or C.</p>
+      <p class="small"><b>HALF-CLIQUE:</b> the same question with k fixed at half the vertices (n/2).</p>
+    </div>
+    <div class="card">
+      <span class="badge cNPC">VERTEX COVER (VC)</span>
+      <p><b>Given G and k:</b> can you pick at most k vertices so that every edge touches a picked vertex?</p>
+      <svg id="m-vc" viewBox="0 0 300 175" style="max-width:300px"></svg>
+      <p class="small muted">B and C are picked (orange). Every edge touches B or C, so the edges are all covered (green). That's a vertex cover of size 2.</p>
+      <p class="small"><b>WEIGHTED VC:</b> each vertex has a price, and the total price must be at most k.</p>
+    </div>
+    <div class="card">
+      <span class="badge cNPC">k-COLORING</span>
+      <p><b>Given G and k:</b> can you color the vertices with k colors so that no edge connects two vertices of the same color?</p>
+      <svg id="m-color" viewBox="0 0 300 175" style="max-width:300px"></svg>
+      <p class="small muted">3 colors work here: every edge has two different colors at its ends. A, B, and C form a triangle, so they need 3 different colors.</p>
+    </div>
+    <div class="card">
+      <span class="badge gray">Not NP-complete, just a warm-up</span>
+      <p><b>2-coloring</b> (practice final Problem 2) is easy: run BFS and alternate colors layer by layer. If an edge ever connects two same-colored vertices, the answer is NO.</p>
+      <p class="small muted">With 3 or more colors, nobody knows a fast algorithm. That jump from 2 to 3 is typical: a small change makes a problem hard.</p>
+    </div>
+  </div>
+
+  <h3>Number problems</h3>
+  <div class="grid2">
+    <div class="card">
+      <span class="badge cNPC">SUBSET SUM</span>
+      <p><b>Given numbers S and a target t:</b> do some of the numbers add up to exactly t?</p>
+      <div class="ex-line">S = {3, 5, 7, 9}, t = 12 → <span class="yes">YES</span>: 5 + 7 = 12</div>
+      <div class="ex-line">S = {3, 5, 7, 9}, t = 6 → <span class="no">NO</span></div>
+    </div>
+    <div class="card">
+      <span class="badge cNPC">PARTITION</span>
+      <p><b>Given numbers Y:</b> can you split them into two groups with equal sums?</p>
+      <div class="ex-line">{3, 1, 1, 2, 2, 1} → <span class="yes">YES</span>: {3, 2} and {1, 1, 2, 1}, both 5</div>
+      <div class="ex-line">{3, 1, 1} → <span class="no">NO</span>: the total, 5, is odd</div>
+    </div>
+    <div class="card">
+      <span class="badge cNPC">KNAPSACK</span>
+      <p><b>Given items (each with a weight and a value), a weight limit W, and a value goal V:</b> can you pick items with total weight at most W and total value at least V?</p>
+      <div class="ex-line">Items (weight, value): (2, 3), (3, 4), (4, 5). W = 5, V = 7 → <span class="yes">YES</span>: the first two have weight 5, value 7</div>
+    </div>
+    <div class="card">
+      <span class="badge cNPC">BIN PACKING</span>
+      <p><b>Given item sizes, bins of size 1, and a number k:</b> can every item fit into at most k bins?</p>
+      <div class="ex-line">Sizes 0.6, 0.4, 0.5, 0.5, k = 2 → <span class="yes">YES</span>: {0.6, 0.4} and {0.5, 0.5}</div>
+      <div class="ex-line">Same sizes, k = 1 → <span class="no">NO</span>: the total, 2.0, needs at least 2 bins</div>
+    </div>
+  </div>
+
+  <div class="sym"><b>Symbols on the exam.</b> T ⊆ S: "T is some of the numbers in S." Y \ A: "everything in Y that isn't in A." ∑<sub>x∈A</sub> x: "add up the numbers in A." |V|: "the number of vertices." G(V, E): "graph G with vertex set V and edge set E."</div>
+</section>
+
+<!-- ===================== METHOD ===================== -->
+<section class="tab-panel" id="tab-method">
+  <h2>The method + 4 tricks</h2>
+  <p class="lead">Every reduction answer has the same shape. The only creative part is building f, and on this exam f is almost always one of four tricks.</p>
+
+  <h3>Read the direction first</h3>
+  <div class="card">
+    <div class="dirline"><span class="pill known">Known hard problem Y</span><span class="arr">f →</span><span class="pill new">New problem X</span></div>
+    <p>"Show X is NP-complete <b>using a reduction from Y</b>" and "<b>reduce Y to X</b>" both mean: Y is the known one. f takes any instance of Y and builds an instance of X with the same answer.</p>
+    <table class="simple">
+      <tr><th>The exam says</th><th>Known (start)</th><th>New (prove hard)</th></tr>
+      <tr><td>P10: "Show that CLIQUE is NP-complete using a reduction from HALF-CLIQUE"</td><td>HALF-CLIQUE</td><td>CLIQUE</td></tr>
+      <tr><td>P3: "Show that HalfClique is NP-Complete. Reduce from the Clique problem"</td><td>CLIQUE</td><td>HALF-CLIQUE</td></tr>
+    </table>
+    <p class="small muted">Same two problems, opposite directions. P10 is a one-liner. P3 needs padding.</p>
+  </div>
+
+  <h3>The recipe</h3>
+  <div class="r-t2">
+  <ol class="steps">
+    <li><h4>X ∈ NP</h4><p>Name the certificate (usually the answer itself) and list what the verifier checks. Say it runs in polynomial time.</p></li>
+    <li><h4>Name the known problem Y</h4><p>The question always tells you.</p></li>
+    <li><h4>Build f</h4><p>Say exactly what f outputs for an instance of Y.</p></li>
+    <li><h4>f is polynomial</h4><p>Count what f adds or changes.</p></li>
+    <li><h4>(⇒) YES becomes YES</h4><p>Take a solution of the Y instance. Show it gives a solution of f's output.</p></li>
+    <li><h4>(⇐) YES came from YES</h4><p>Take a solution of f's output. Show it gives a solution of the Y instance.</p></li>
+  </ol>
+  </div>
+<pre class="code"><span class="c">Exam template</span>
+(1) X ∈ NP. Certificate: ...  Verifier checks: ...  Runs in O(...).
+(2) Reduce from Y, which is NP-complete.
+(3) Given an instance of Y, f outputs ...
+(4) f runs in polynomial time because ...
+(5) (⇒) If the Y instance is YES, then ... so f's output is YES.
+(6) (⇐) If f's output is YES, then ... so the Y instance is YES.
+Therefore X is NP-complete.</pre>
+
+  <h3>The four tricks for building f</h3>
+  <div class="grid2">
+    <div class="card tcard k1"><span class="trick k1">Trick 1 · Rename</span>
+      <p><b>X is Y with an extra setting.</b> Set it so it doesn't matter.</p>
+      <p class="small muted">Example: give every vertex weight 1, and weighted VC becomes plain VC.</p>
+      <p>Used in: <button class="jump" data-go="p8">P8</button><button class="jump" data-go="p9">P9</button><button class="jump" data-go="p10">P10</button><button class="jump" data-go="p5">P5</button></p></div>
+    <div class="card tcard k2"><span class="trick k2">Trick 2 · Padding</span>
+      <p><b>X has a fixed ratio</b>, like "half the vertices." Add extra pieces that shift the count without changing the answer.</p>
+      <p class="small muted">Example: add vertices connected to everything, or to nothing.</p>
+      <p>Used in: <button class="jump" data-go="p3">P3</button></p></div>
+    <div class="card tcard k3"><span class="trick k3">Trick 3 · Scaling</span>
+      <p><b>X has a fixed size</b>, like "bins of size 1." Multiply or divide the numbers to fit it.</p>
+      <p class="small muted">Example: divide every number by half the total, so each half fills one bin exactly.</p>
+      <p>Used in: <button class="jump" data-go="p6">P6</button></p></div>
+    <div class="card tcard k4"><span class="trick k4">Trick 4 · Gadget</span>
+      <p><b>X and Y talk about different things</b>, like numbers vs graphs. Build one small piece in X for each part of Y.</p>
+      <p class="small muted">Example: one loop per number, one time slot per edge.</p>
+      <p>Used in: <button class="jump" data-go="p12">P12</button><button class="jump" data-go="p11">P11</button> and HW7 #4</p></div>
+  </div>
+
+  <h3>How to spot the trick</h3>
+  <ol class="steps">
+    <li><h4>Does X have an extra knob Y doesn't?</h4><p>Weights, values, a k. Set the knob so X asks exactly Y's question. <span class="trick k1">Rename</span></p></li>
+    <li><h4>Is part of X fixed?</h4><p>"Half," "size 1," "no parameters." Shift the count or the numbers until the fixed part matches. <span class="trick k2">Padding</span> <span class="trick k3">Scaling</span></p></li>
+    <li><h4>Are they different kinds of problems?</h4><p>Ask "what does each piece of Y turn into?" A number becomes a loop, an edge becomes a time slot. <span class="trick k4">Gadget</span></p></li>
+  </ol>
+
+  <h3>The 8 reductions on the practice final</h3>
+  <table class="simple">
+    <tr><th>#</th><th>Known → New</th><th>Trick</th><th>f in one line</th></tr>
+    <tr><td><button class="jump" data-go="p8">P8</button></td><td>VC → Weighted VC</td><td><span class="trick k1">Rename</span></td><td>Every weight = 1, same k.</td></tr>
+    <tr><td><button class="jump" data-go="p9">P9</button></td><td>Subset Sum → Knapsack</td><td><span class="trick k1">Rename</span></td><td>Each number becomes an item with weight = value = the number. W = V = t.</td></tr>
+    <tr><td><button class="jump" data-go="p10">P10</button></td><td>Half-Clique → Clique</td><td><span class="trick k1">Rename</span></td><td>Output (G, k = n/2).</td></tr>
+    <tr><td><button class="jump" data-go="p5">P5</button></td><td>Partition → Subset Sum</td><td><span class="trick k1">Rename</span></td><td>Same numbers, t = half the total.</td></tr>
+    <tr><td><button class="jump" data-go="p3">P3</button></td><td>Clique → Half-Clique</td><td><span class="trick k2">Padding</span></td><td>Add vertices that join every clique, or no clique, until k is half the new vertex count.</td></tr>
+    <tr><td><button class="jump" data-go="p6">P6</button></td><td>Partition → Bin Packing</td><td><span class="trick k3">Scaling</span></td><td>Divide each number by half the total. k = 2.</td></tr>
+    <tr><td><button class="jump" data-go="p12">P12</button></td><td>Subset Sum → Multi-Path</td><td><span class="trick k4">Gadget</span></td><td>One vertex with a loop of length sᵢ for each number. k = t.</td></tr>
+    <tr><td><button class="jump" data-go="p11">P11</button></td><td>k-Coloring → Class Scheduling</td><td><span class="trick k4">Gadget</span></td><td>Vertex = class, color = room, edge = a time slot its two classes share.</td></tr>
+  </table>
+  <p class="small muted">The tabs go in this order: easiest first.</p>
+</section>
+
+<!-- ===================== P8 ===================== -->
+<section class="tab-panel" id="tab-p8">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 8</div><h2>Weighted vertex cover</h2></div><span class="trick k1">Trick 1 · Rename</span></div>
+  <div class="card statement"><b>Question.</b> <b>WVC:</b> given G, a positive integer weight w(v) for each vertex, and k, is there a vertex cover with total weight at most k? <b>VC:</b> given G and k, is there a vertex cover with at most k vertices? Show WVC is NP-complete by reduction from VC.</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">VC (known)</span><span class="arr">f →</span><span class="pill new">WVC (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> WVC is VC where every vertex has a price. Make every price 1. Then "total weight" is just "number of vertices," and the two questions are the same.</div>
+
+  <div class="viz">
+    <div class="viz-title">Same graph, two questions</div>
+    <div class="grid2">
+      <div><div class="small"><b>VC instance:</b> (G, k = 3)</div><svg id="p8-a" class="clickable" viewBox="0 0 300 310" style="max-width:340px;margin:0 auto"></svg></div>
+      <div><div class="small"><b>f's output, a WVC instance:</b> same G, every weight 1, k = 3</div><svg id="p8-b" class="clickable" viewBox="0 0 300 310" style="max-width:340px;margin:0 auto"></svg></div>
+    </div>
+    <div class="legend"><span><i style="background:#ea580c"></i>picked vertex (click any vertex to pick it, in either graph)</span><span><i style="background:#16a34a"></i>covered edge (touches a picked vertex)</span><span><i style="background:#9aa3b5"></i>edge not covered yet</span><span><i style="background:#fff;border:1.5px solid #64748b;border-radius:50%"></i>the weight of that vertex (WVC only)</span></div>
+    <div class="controls"><button class="btn" id="p8-show">Show a cover</button><button class="btn ghost" id="p8-clear">Clear</button></div>
+    <div class="status" id="p8-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>WVC ∈ NP</h4><p><b>Certificate:</b> a set of vertices C. <b>Verifier:</b> check that every edge has an endpoint in C, and that the weights in C add up to at most k. O(n + m).</p></li>
+    <li><h4>Known problem</h4><p>VC, named in the question.</p></li>
+    <li><h4>Build f</h4><p>Given (G, k), output (G, w, k) with w(v) = 1 for every vertex v.</p></li>
+    <li><h4>f is polynomial</h4><p>It writes a 1 on each vertex: O(n).</p></li>
+    <li><h4>(⇒)</h4><p>G has a vertex cover C with |C| ≤ k. With every weight 1, C's weight is |C| ≤ k. So f's output is YES.</p></li>
+    <li><h4>(⇐)</h4><p>f's output has a cover C with weight ≤ k. Every weight is 1, so the weight equals |C|, and |C| ≤ k. So (G, k) is YES for VC.</p></li>
+  </ol></div>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>WVC ∈ NP:</b> the certificate is a vertex set C. Check that every edge has an endpoint in C and that ∑<sub>v∈C</sub> w(v) ≤ k. This takes O(|V| + |E|).</p>
+    <p><b>VC ≤ₚ WVC:</b> given (G, k), output (G, w, k) where w(v) = 1 for all v ∈ V. This takes O(|V|).</p>
+    <p>(⇒) A vertex cover C with |C| ≤ k has weight |C| ≤ k. (⇐) A vertex cover C with weight ≤ k has |C| = weight ≤ k. So WVC is NP-complete.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P9 ===================== -->
+<section class="tab-panel" id="tab-p9">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 9</div><h2>Knapsack</h2></div><span class="trick k1">Trick 1 · Rename</span></div>
+  <div class="card statement"><b>Question.</b> <b>Knapsack:</b> given items, each with an integer value v and weight w, and integers W and V, is there a subset with weight at most W and value at least V? <b>Subset-Sum:</b> given S = {s₁, …, sₙ} and a target t, do some of the numbers sum to t? Show Knapsack is NP-complete using a reduction from Subset-Sum.</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">Subset-Sum (known)</span><span class="arr">f →</span><span class="pill new">Knapsack (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> Turn each number into an item whose weight and value both equal the number, and set W = V = t. "Weight at most t" and "value at least t" can only both be true when the total is exactly t.</div>
+
+  <div class="viz">
+    <div class="viz-title">S = {3, 5, 7, 9}, t = 12. Click items to pick them.</div>
+    <div id="p9-items"></div>
+    <svg id="p9-meter" viewBox="0 0 680 170"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>total weight of the picked items (must stay at or left of the W line)</span><span><i style="background:#16a34a"></i>total value (must reach or pass the V line)</span><span><i style="background:#dc2626"></i>weight over the limit</span><span><i style="background:#111"></i>the W = 12 and V = 12 lines</span></div>
+    <div class="controls"><button class="btn" id="p9-show">Show a solution</button><button class="btn ghost" id="p9-clear">Clear</button></div>
+    <div class="status" id="p9-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Knapsack ∈ NP</h4><p><b>Certificate:</b> the chosen items. <b>Verifier:</b> add the weights and check ≤ W, add the values and check ≥ V. O(n).</p></li>
+    <li><h4>Known problem</h4><p>Subset-Sum.</p></li>
+    <li><h4>Build f</h4><p>For each number sᵢ, make an item with weight sᵢ and value sᵢ. Set W = t and V = t.</p></li>
+    <li><h4>f is polynomial</h4><p>One item per number: O(n).</p></li>
+    <li><h4>(⇒)</h4><p>Some numbers sum to t. Pick their items: weight = t ≤ W and value = t ≥ V.</p></li>
+    <li><h4>(⇐)</h4><p>Some items have weight ≤ t and value ≥ t. Weight and value are the same sum, so t ≤ sum ≤ t, which means the sum is exactly t. Those numbers solve Subset-Sum.</p></li>
+  </ol></div>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>Knapsack ∈ NP:</b> the certificate is a subset of items. Check total weight ≤ W and total value ≥ V in O(n).</p>
+    <p><b>Subset-Sum ≤ₚ Knapsack:</b> given (S, t), make one item per sᵢ with weight sᵢ and value sᵢ, and set W = V = t. This takes O(n).</p>
+    <p>(⇒) If T ⊆ S sums to t, picking T's items gives weight t ≤ W and value t ≥ V. (⇐) If some items have weight ≤ t and value ≥ t, then since weight = value = ∑ sᵢ, the sum is exactly t. So Knapsack is NP-complete.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P10 ===================== -->
+<section class="tab-panel" id="tab-p10">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 10</div><h2>Clique</h2></div><span class="trick k1">Trick 1 · Rename</span></div>
+  <div class="card statement"><b>Question.</b> <b>CLIQUE:</b> given G and k &gt; 0, does G contain a clique of size k? <b>HALF-CLIQUE:</b> does G contain a clique of size k = |V|/2? Show that CLIQUE is NP-complete using a reduction from HALF-CLIQUE.</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">HALF-CLIQUE (known)</span><span class="arr">f →</span><span class="pill new">CLIQUE (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> HALF-CLIQUE is CLIQUE with k already filled in. So f(G) = (G, |V|/2). That's the whole reduction.</div>
+  <div class="callout warn"><b>Don't mix it up with Problem 3.</b> Here the known problem is HALF-CLIQUE, so this is the easy direction. Problem 3 goes the other way and needs padding.</div>
+
+  <div class="viz">
+    <div class="viz-title">Find a clique. n = 6, so half is 3.</div>
+    <svg id="p10-svg" class="clickable" viewBox="0 0 420 310" style="max-width:520px;margin:0 auto"></svg>
+    <div class="legend"><span><i style="background:#ea580c"></i>picked vertex (click to pick)</span><span><i style="background:#16a34a"></i>edge between two picked vertices</span><span><i style="background:#dc2626"></i>dashed: two picked vertices with NO edge (breaks the clique)</span><span><i style="background:#9aa3b5"></i>other edges</span></div>
+    <div class="controls"><button class="btn" id="p10-show">Show a clique of size 3</button><button class="btn ghost" id="p10-clear">Clear</button></div>
+    <div class="status" id="p10-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>CLIQUE ∈ NP</h4><p><b>Certificate:</b> k vertices. <b>Verifier:</b> check that every pair of them has an edge. That's k(k − 1)/2 checks, O(n²).</p></li>
+    <li><h4>Known problem</h4><p>HALF-CLIQUE.</p></li>
+    <li><h4>Build f</h4><p>Given G with n vertices, output (G, k = n/2).</p></li>
+    <li><h4>f is polynomial</h4><p>Count the vertices: O(n).</p></li>
+    <li><h4>(⇒)</h4><p>G has a clique of size n/2. That's a clique of size k = n/2.</p></li>
+    <li><h4>(⇐)</h4><p>G has a clique of size k = n/2. That's a half clique.</p></li>
+  </ol></div>
+  <p class="small muted">Assume n is even, as the problem does.</p>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>CLIQUE ∈ NP:</b> the certificate is a set of k vertices. Check all k(k − 1)/2 pairs are edges, O(|V|²).</p>
+    <p><b>HALF-CLIQUE ≤ₚ CLIQUE:</b> given G, output (G, |V|/2). This takes O(|V|).</p>
+    <p>G has a clique of size |V|/2 if and only if (G, |V|/2) is a YES instance of CLIQUE, because it's the same question. So CLIQUE is NP-complete.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P5 ===================== -->
+<section class="tab-panel" id="tab-p5">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 5</div><h2>Partition → Subset Sum</h2></div><span class="trick k1">Trick 1 · Rename</span></div>
+  <div class="card statement"><b>Question.</b> <b>Subset Sum:</b> numbers S and a target t; is there T ⊆ S whose elements sum to t? <b>Partition:</b> numbers Y; can Y be split into A and B = Y \ A with ∑<sub>x∈A</sub> x = ∑<sub>x∈B</sub> x? Give a reduction from Partition to Subset Sum.</div>
+  <div class="sym"><b>Reading the symbols.</b> T ⊆ S: "T is some of the numbers in S." B = Y \ A: "B is everything in Y that isn't in A." ∑<sub>x∈A</sub> x = ∑<sub>x∈B</sub> x: "A's numbers add up to the same total as B's."</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">Partition (known)</span><span class="arr">f →</span><span class="pill new">Subset Sum (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> Partition asks for a group that adds up to exactly half the total. That's Subset Sum with t = half the total.</div>
+
+  <div class="viz">
+    <div class="viz-title">Click numbers to move them between the two pans</div>
+    <div class="controls"><button class="btn sel" id="p5-ex0">Numbers {3, 1, 1, 2, 2, 1}</button><button class="btn ghost" id="p5-ex1">Numbers {3, 1, 1}</button></div>
+    <div id="p5-items"></div>
+    <svg id="p5-svg" viewBox="0 0 640 285" style="max-width:640px;margin:0 auto"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>left pan: group A, the subset T you picked</span><span><i style="background:#ea580c"></i>right pan: group B, everything else</span><span>The beam is level when the two sums are equal.</span></div>
+    <div class="controls"><button class="btn" id="p5-show">Show an equal split</button><button class="btn ghost" id="p5-clear">Reset</button></div>
+    <div class="status" id="p5-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Subset Sum ∈ NP</h4><p><b>Certificate:</b> the subset T. <b>Verifier:</b> add it up and compare to t. O(n).</p></li>
+    <li><h4>Known problem</h4><p>Partition.</p></li>
+    <li><h4>Build f</h4><p>Add up Y to get the total. If the total is odd, output any fixed NO instance, such as S = {2}, t = 1. Otherwise, output S = Y and t = total / 2.</p></li>
+    <li><h4>f is polynomial</h4><p>One pass to add the numbers: O(n).</p></li>
+    <li><h4>(⇒)</h4><p>Y splits into A and B with equal sums, so each sums to total / 2. Then A is a subset of S that sums to t.</p></li>
+    <li><h4>(⇐)</h4><p>Some T ⊆ S sums to t = total / 2. The rest sums to total − total / 2 = total / 2. So T and the rest are an equal split.</p></li>
+  </ol></div>
+  <p class="small muted">Odd total: Partition is NO (equal halves would need an even total), and f outputs a NO instance, so the answers still match.</p>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p>Given Y, let s = ∑<sub>y∈Y</sub> y. If s is odd, output the NO instance ({2}, 1). Otherwise output (S = Y, t = s/2). This takes O(n).</p>
+    <p>(⇒) If Y splits into A and B with equal sums, each sums to s/2, so A ⊆ S sums to t. (⇐) If T ⊆ S sums to s/2, then Y \ T sums to s − s/2 = s/2, so A = T, B = Y \ T is a partition.</p>
+    <p>If the question asks for NP-completeness, add: Subset Sum ∈ NP, since the certificate T can be summed and compared to t in O(n).</p>
+  </div></details>
+</section>
+
+<!-- ===================== P3 ===================== -->
+<section class="tab-panel" id="tab-p3">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 3</div><h2>Half-Clique</h2></div><span class="trick k2">Trick 2 · Padding</span></div>
+  <div class="card statement"><b>Question.</b> Given a graph G on n vertices, HalfClique asks if G has a clique on n/2 vertices. Show HalfClique is NP-complete. Reduce from Clique, which takes G and k and asks if G has a clique on k vertices. Note that HalfClique has no parameters.</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">CLIQUE (known)</span><span class="arr">f →</span><span class="pill new">HALF-CLIQUE (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> HALF-CLIQUE has no k, so you can't hand it one. Instead, change n until n/2 is the size you need. Add vertices that either join <b>every</b> clique or join <b>no</b> clique.</div>
+
+  <div class="case3">
+    <div class="card"><h4>k = n/2</h4><p>Already the half question. Output G.</p></div>
+    <div class="card"><h4>k &lt; n/2: add joiners</h4><p>Add j = n − 2k vertices connected to <b>everything</b>, including each other. Any clique can take all of them. New half: (n + j)/2 = n − k = k + j.</p></div>
+    <div class="card"><h4>k &gt; n/2: add loners</h4><p>Add j = 2k − n vertices with <b>no edges</b>. They can't be in any clique. New half: (n + j)/2 = k.</p></div>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">G has n = 6 vertices and its biggest clique is {A, B, C, D}. Pick k:</div>
+    <div class="controls"><span class="seg" id="p3-seg"><button data-k="2">k = 2</button><button data-k="3">k = 3</button><button data-k="4">k = 4</button><button data-k="5">k = 5</button></span></div>
+    <svg id="p3-svg" viewBox="0 0 640 330"></svg>
+    <div class="legend"><span><i style="background:#9aa3b5"></i>G's own edges</span><span><i style="background:#ede9fe;border:2px solid #7c3aed;border-radius:50%"></i>joiner (J): connected to every vertex</span><span><i style="background:#c4b5fd"></i>dashed purple: a joiner's edges</span><span><i style="background:#f1f5f9;border:2px dashed #94a3b8;border-radius:50%"></i>loner (L): no edges</span><span><i style="background:#16a34a"></i>a clique of size n′/2 in the new graph G′</span></div>
+    <div class="status" id="p3-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>HALF-CLIQUE ∈ NP</h4><p><b>Certificate:</b> n/2 vertices. <b>Verifier:</b> check every pair has an edge. O(n²).</p></li>
+    <li><h4>Known problem</h4><p>CLIQUE.</p></li>
+    <li><h4>Build f</h4><p>Given (G, k) with n vertices: if k = n/2, output G. If k &lt; n/2, add n − 2k joiners. If k &gt; n/2, add 2k − n loners. Output the new graph G′.</p></li>
+    <li><h4>f is polynomial</h4><p>It adds at most n vertices (k ≤ n) and O(n²) edges.</p></li>
+    <li><h4>(⇒)</h4><p>G has a k-clique K. If you added joiners: K plus all j joiners is a clique, because joiners connect to everything. Its size is k + j = n′/2. If you added loners: K itself has size k = n′/2.</p></li>
+    <li><h4>(⇐)</h4><p>G′ has a clique Q of size n′/2. Joiners: Q holds at most j joiners, so it has at least n′/2 − j = k vertices of G, and those form a clique in G. Loners: loners have no edges, so they can't be in Q. Q is a clique of size k inside G.</p></li>
+  </ol></div>
+  <p class="small muted">The loner argument assumes k ≥ 2. For k = 1, any single vertex is a clique, so the answer is YES whenever G has a vertex.</p>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>HALF-CLIQUE ∈ NP:</b> the certificate is n/2 vertices; check all pairs are adjacent in O(n²).</p>
+    <p><b>CLIQUE ≤ₚ HALF-CLIQUE:</b> given (G, k) with |V| = n. If k = n/2, output G. If k &lt; n/2, add n − 2k joiners: new vertices adjacent to every vertex, old and new. If k &gt; n/2, add 2k − n loners: isolated vertices. The output has at most 2n vertices, so this is polynomial.</p>
+    <p>(⇒) A k-clique in G plus all the joiners is a clique of size n′/2; with loners, the k-clique already has size n′/2. (⇐) A clique of size n′/2 contains at most n − 2k joiners, so at least k of its vertices are from G and form a k-clique; loners can't be in a clique of size ≥ 2, so the clique lies in G. So HALF-CLIQUE is NP-complete.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P6 ===================== -->
+<section class="tab-panel" id="tab-p6">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 6</div><h2>Bin Packing</h2></div><span class="trick k3">Trick 3 · Scaling</span></div>
+  <div class="card statement"><b>Question.</b> In BinPacking, you're given n items with sizes sᵢ and unlimited bins of capacity 1. Given k, can all n items go into at most k bins? Show BinPacking is NP-complete (reduce Partition to BinPacking).</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">Partition (known)</span><span class="arr">f →</span><span class="pill new">Bin Packing (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> Shrink the numbers so they add up to exactly 2: divide each one by half the total. Then ask for k = 2 bins. Two bins of size 1 holding a total of 2 have to be exactly full, so each one holds exactly half.</div>
+
+  <div class="viz">
+    <div class="viz-title">Y = {3, 1, 1, 2, 2, 1}, total 10, so each number is divided by 5</div>
+    <div id="p6-items"></div>
+    <svg id="p6-svg" viewBox="0 0 640 360" style="max-width:620px;margin:0 auto"></svg>
+    <div class="legend"><span>Each colored block is one item, and its height is its size (labeled "number → size").</span><span><i style="background:#111"></i>the line at height 1 is the bin's capacity</span><span><i style="background:#dc2626"></i>red: the part sticking out over capacity</span><span>Click an item in the row above to move it to the other bin.</span></div>
+    <div class="controls"><button class="btn" id="p6-show">Show a partition</button><button class="btn ghost" id="p6-reset">Reset</button></div>
+    <div class="status" id="p6-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Bin Packing ∈ NP</h4><p><b>Certificate:</b> which bin each item goes in. <b>Verifier:</b> each bin's sizes add up to at most 1, and at most k bins are used. O(n).</p></li>
+    <li><h4>Known problem</h4><p>Partition.</p></li>
+    <li><h4>Build f</h4><p>Let total = a₁ + … + aₙ. Make item sizes sᵢ = aᵢ / (total / 2) = 2aᵢ / total, and set k = 2.</p></li>
+    <li><h4>f is polynomial</h4><p>One division per number: O(n).</p></li>
+    <li><h4>(⇒)</h4><p>Y splits into A and B, each summing to total / 2. Put A's items in bin 1: their sizes add up to (total / 2) / (total / 2) = 1. Same for B in bin 2. Everything fits in 2 bins.</p></li>
+    <li><h4>(⇐)</h4><p>The items fit in 2 bins. All the sizes add up to 2, and each bin holds at most 1, so each bin holds exactly 1. Bin 1's original numbers add up to exactly total / 2, and that's a partition.</p></li>
+  </ol></div>
+  <p class="small muted">If some aᵢ is more than half the total, its item is bigger than 1 and fits nowhere, so f's output is NO. Partition is NO too (that number alone outweighs everything else), so the answers still match.</p>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>BinPacking ∈ NP:</b> the certificate assigns each item a bin; check every bin's total is ≤ 1 and at most k bins are used, in O(n).</p>
+    <p><b>Partition ≤ₚ BinPacking:</b> given Y = {a₁, …, aₙ} with s = ∑ aᵢ, output sizes sᵢ = 2aᵢ / s and k = 2. This takes O(n).</p>
+    <p>(⇒) A partition A, B with sums s/2 each puts total size 1 in each of two bins. (⇐) If the items fit in 2 bins, their total size 2 forces each bin to hold exactly 1, so each bin's original numbers sum to s/2, which is a partition. So BinPacking is NP-complete.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P12 ===================== -->
+<section class="tab-panel" id="tab-p12">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 12</div><h2>Multi-Path</h2></div><span class="trick k4">Trick 4 · Gadget</span></div>
+  <div class="card statement"><b>Question.</b> <b>Multi-Path:</b> given a weighted undirected graph G (loops and multiple edges allowed, positive integer weights), a node v, and k &gt; 0, is there a path that starts at v, never repeats an edge, and returns to v after traveling a distance of exactly k? <b>SUBSET-SUM:</b> given S = {s₁, …, sₙ} and t, does a sub-collection of S sum to t? Show Multi-Path is NP-complete using a reduction from SUBSET-SUM.</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">SUBSET-SUM (known)</span><span class="arr">f →</span><span class="pill new">Multi-Path (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> Numbers and graphs are different things, so build a gadget: one vertex v and one loop per number, where loop i has length sᵢ. Walking a loop = using that number. "Never repeat an edge" = use each number at most once. Set k = t.</div>
+
+  <div class="viz">
+    <div class="viz-title">S = {3, 5, 7, 9}, t = 12. Click loops to pick them, then walk.</div>
+    <svg id="p12-svg" viewBox="0 0 640 340" style="max-width:600px;margin:0 auto"></svg>
+    <div class="legend"><span><i style="background:#1f2433;border-radius:50%"></i>the single vertex v</span><span><i style="background:#64748b"></i>a loop: an edge that leaves v and comes back, labeled with its length</span><span><i style="background:#ea580c"></i>a loop you picked</span><span><i style="background:#2563eb;border-radius:50%"></i>the walker, traveling the picked loops one after another</span></div>
+    <div class="controls"><button class="btn" id="p12-walk">▶ Walk it</button><button class="btn" id="p12-show">Show a solution</button><button class="btn ghost" id="p12-clear">Clear</button></div>
+    <div class="status" id="p12-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Multi-Path ∈ NP</h4><p><b>Certificate:</b> the walk as a list of edges. <b>Verifier:</b> it starts and ends at v, each edge connects to the next, no edge appears twice, and the lengths add up to exactly k. O(m).</p></li>
+    <li><h4>Known problem</h4><p>SUBSET-SUM.</p></li>
+    <li><h4>Build f</h4><p>Make a graph with one vertex v. For each sᵢ, add a loop at v with weight sᵢ. Set k = t. (Edge weights have to be positive, so assume the numbers are positive.)</p></li>
+    <li><h4>f is polynomial</h4><p>One vertex and n loops: O(n).</p></li>
+    <li><h4>(⇒)</h4><p>Some numbers sum to t. Walk their loops one after another. You start and end at v, repeat no edge, and travel exactly t.</p></li>
+    <li><h4>(⇐)</h4><p>A walk from v back to v travels exactly t and repeats no edge. Every edge is a loop, so the walk uses distinct loops whose lengths add up to t. Those numbers sum to t.</p></li>
+  </ol></div>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>Multi-Path ∈ NP:</b> the certificate is the sequence of edges. Check it is a closed walk from v, has no repeated edge, and has total weight k, in O(|E|).</p>
+    <p><b>SUBSET-SUM ≤ₚ Multi-Path:</b> given (S, t), build G with one vertex v and a self-loop of weight sᵢ for each sᵢ ∈ S; output (G, v, k = t). This takes O(n).</p>
+    <p>(⇒) If T ⊆ S sums to t, traverse each loop of T once: a closed walk at v of length t with no repeated edge. (⇐) A closed walk at v with no repeated edge and length t uses a set of distinct loops whose weights sum to t, which gives T ⊆ S summing to t. So Multi-Path is NP-complete.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P11 ===================== -->
+<section class="tab-panel" id="tab-p11">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 11</div><h2>Class scheduling</h2></div><span class="trick k4">Trick 4 · Gadget</span></div>
+  <div class="card statement"><b>Question.</b> <b>k-coloring:</b> given G and k &lt; |V|, can you color the vertices with k colors so that no two adjacent vertices share a color? <b>Class scheduling:</b> given n classes, each with a time slot, and k &lt; n, can you assign the classes to k rooms so that no two classes in the same room overlap? Show Class scheduling is NP-complete using a reduction from k-coloring.</div>
+  <div class="dirline"><span class="lbl">Direction:</span><span class="pill known">k-coloring (known)</span><span class="arr">f →</span><span class="pill new">Class scheduling (new)</span></div>
+  <div class="callout idea"><b>The idea.</b> Vertex = class, color = room, edge = conflict. For each edge (u, v), invent a time slot that only u's and v's classes use. Then two classes overlap exactly when their vertices are adjacent.</div>
+  <div class="callout warn"><b>Say your assumption.</b> This only works if a class can meet at several times (a set of time slots). If every class is one continuous block of time, the problem is actually easy: a greedy algorithm solves it. So read "time slot" as "a set of times," and say so in your answer.</div>
+
+  <div class="viz">
+    <div class="viz-title">k = 3 rooms. Click a class to change its room.</div>
+    <div class="grid2">
+      <svg id="p11-svg" class="clickable" viewBox="0 0 450 300"></svg>
+      <div>
+        <table class="simple" id="p11-classes"></table>
+        <div style="height:10px"></div>
+        <table class="simple" id="p11-slots"></table>
+      </div>
+    </div>
+    <div class="legend"><span>Each vertex is a class.</span><span><i style="background:#fff;border:1px solid #94a3b8"></i>tN on an edge: the time slot made for that edge, shared by its two classes</span><span><i style="background:#ef4444"></i><i style="background:#3b82f6"></i><i style="background:#22c55e"></i>vertex color = room 1, 2, 3 (white = no room yet)</span><span>✓ in the table: the two classes meeting at that time are in different rooms.</span></div>
+    <div class="controls"><button class="btn" id="p11-show">Show a valid assignment</button><button class="btn ghost" id="p11-clear">Clear</button></div>
+    <div class="status" id="p11-status"></div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Class scheduling ∈ NP</h4><p><b>Certificate:</b> a room for each class. <b>Verifier:</b> for every two classes in the same room, check their time slots don't overlap. O(n² × number of time slots).</p></li>
+    <li><h4>Known problem</h4><p>k-coloring.</p></li>
+    <li><h4>Build f</h4><p>Each vertex v becomes a class c<sub>v</sub>. Each edge e = (u, v) becomes a new time slot t<sub>e</sub>, given to both c<sub>u</sub> and c<sub>v</sub>. Use the same k for rooms.</p></li>
+    <li><h4>f is polynomial</h4><p>n classes and m time slots.</p></li>
+    <li><h4>(⇒)</h4><p>Take a k-coloring and put c<sub>v</sub> in room color(v). Two classes in the same room have the same color, so their vertices aren't adjacent, so they share no time slot. No overlaps.</p></li>
+    <li><h4>(⇐)</h4><p>Take a valid room assignment and color v with c<sub>v</sub>'s room. If u and v are adjacent, c<sub>u</sub> and c<sub>v</sub> share t<sub>e</sub>, so they're in different rooms, which means different colors. That's a valid k-coloring.</p></li>
+  </ol></div>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p><b>Assumption:</b> a class's time slot can be a set of times. <b>Class scheduling ∈ NP:</b> the certificate assigns each class a room; check no two classes in a room share a time, in polynomial time.</p>
+    <p><b>k-coloring ≤ₚ Class scheduling:</b> given (G, k), create a class c<sub>v</sub> for each v ∈ V and a distinct time t<sub>e</sub> for each e ∈ E; class c<sub>v</sub> meets at times {t<sub>e</sub> : e touches v}. Output these n classes with k rooms. This takes O(|V| + |E|).</p>
+    <p>c<sub>u</sub> and c<sub>v</sub> overlap if and only if (u, v) ∈ E. So a room assignment with no overlaps is exactly a coloring with no adjacent pair sharing a color, in both directions. So Class scheduling is NP-complete.</p>
+  </div></details>
+</section>
+</main>
+<script>
+/* ---------- helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function T(tag,attrs,text,parent){const e=S(tag,attrs,parent);e.textContent=text;return e;}
+function H(tag,c,html){const e=document.createElement(tag);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;}
+function cls(e,c){e.setAttribute('class',c);}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function Runner(){let tok=0;return{start(){tok+=1;return tok;},alive(t){return t===tok;},stop(){tok+=1;}};}
+function tween(dur,fn){return new Promise(res=>{const t0=performance.now();function f(now){const k=Math.min(1,(now-t0)/dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else res();}requestAnimationFrame(f);});}
+function drawGraph(svg,nodes,edges,opt){
+  opt=opt||{};const r=opt.r||19;
+  const gE=S('g',{},svg),gX=S('g',{},svg),gN=S('g',{},svg);
+  const E=edges.map(([u,v])=>S('line',{x1:nodes[u].x,y1:nodes[u].y,x2:nodes[v].x,y2:nodes[v].y,class:'g-edge'},gE));
+  const N=nodes.map(nd=>{const g=S('g',{class:'g-node',transform:`translate(${nd.x},${nd.y})`},gN);S('circle',{r:r},g);T('text',{},nd.label,g);return g;});
+  return {E,N,gE,gX,gN};
+}
+function edgeIndex(edges){const m={};edges.forEach(([u,v],i)=>{m[u+','+v]=i;m[v+','+u]=i;});return m;}
+
+/* ---------- tabs ---------- */
+const tabBtns=[...document.querySelectorAll('.tab-btn')];
+const panels=[...document.querySelectorAll('.tab-panel')];
+function showTab(id){
+  tabBtns.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  panels.forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+  window.scrollTo({top:0});
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+panels.forEach((p,i)=>{
+  const f=H('div','navfoot');
+  if(i>0){const b=H('button','btn ghost','← '+tabBtns[i-1].dataset.label);b.onclick=()=>showTab(tabBtns[i-1].dataset.tab);f.appendChild(b);} else f.appendChild(H('span'));
+  if(i<panels.length-1){const b=H('button','btn','Next: '+tabBtns[i+1].dataset.label+' →');b.onclick=()=>showTab(tabBtns[i+1].dataset.tab);f.appendChild(b);}
+  p.appendChild(f);
+});
+
+document.querySelectorAll('.jump').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+function yn(v){return v?'<span class="yes">YES</span>':'<span class="no">NO</span>';}
+
+/* ---------- meet: mini graphs ---------- */
+(function(){
+  {const nodes=[{x:50,y:45,label:'A'},{x:150,y:28,label:'B'},{x:105,y:135,label:'C'},{x:250,y:55,label:'D'},{x:245,y:148,label:'E'}];
+   const edges=[[0,1],[0,2],[1,2],[1,3],[3,4],[2,4]];
+   const G=drawGraph($('m-clique'),nodes,edges,{r:16});[0,1,2].forEach(i=>{cls(G.N[i],'g-node n-ok');cls(G.E[i],'g-edge e-good');});}
+  {const nodes=[{x:40,y:95,label:'A'},{x:115,y:35,label:'B'},{x:190,y:95,label:'C'},{x:265,y:35,label:'D'},{x:152,y:150,label:'E'}];
+   const edges=[[0,1],[1,2],[2,3],[1,4],[2,4]];
+   const G=drawGraph($('m-vc'),nodes,edges,{r:16});[1,2].forEach(i=>cls(G.N[i],'g-node n-pick'));G.E.forEach(e=>cls(e,'g-edge e-good'));}
+  {const nodes=[{x:60,y:40,label:'A'},{x:200,y:40,label:'B'},{x:130,y:140,label:'C'},{x:265,y:140,label:'D'}];
+   const edges=[[0,1],[0,2],[1,2],[1,3],[2,3]];const col=['#ef4444','#3b82f6','#22c55e','#ef4444'];
+   const G=drawGraph($('m-color'),nodes,edges,{r:16});G.N.forEach((g,i)=>{g.querySelector('circle').style.fill=col[i];g.querySelector('text').style.fill='#fff';});}
+})();
+
+/* ---------- P8: VC vs WVC ---------- */
+(function(){
+  const nodes=[{x:150,y:45,label:'A'},{x:255,y:100,label:'B'},{x:255,y:210,label:'C'},{x:150,y:275,label:'D'},{x:45,y:210,label:'E'},{x:45,y:100,label:'F'}];
+  const edges=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,4]];
+  $('p8-a').setAttribute('viewBox','0 0 300 320');$('p8-b').setAttribute('viewBox','0 0 300 320');
+  const GA=drawGraph($('p8-a'),nodes,edges),GB=drawGraph($('p8-b'),nodes,edges);
+  const adj=nodes.map(()=>[]);edges.forEach(([u,v])=>{adj[u].push(v);adj[v].push(u);});
+  nodes.forEach((nd,i)=>{let dx=0,dy=0;adj[i].forEach(j=>{const ux=nodes[j].x-nd.x,uy=nodes[j].y-nd.y,l=Math.hypot(ux,uy);dx+=ux/l;dy+=uy/l;});
+    const l=Math.hypot(dx,dy)||1,bx=nd.x-dx/l*30,by=nd.y-dy/l*30;const g=S('g',{},GB.gN);
+    S('circle',{cx:bx,cy:by,r:10,fill:'#fff',stroke:'#64748b','stroke-width':1.5},g);
+    T('text',{x:bx,y:by+0.5,style:'font-size:12px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#334155'},'1',g);});
+  const pick=new Set();
+  function render(){
+    [GA,GB].forEach(G=>{G.N.forEach((n,i)=>cls(n,'g-node'+(pick.has(i)?' n-pick':'')));G.E.forEach((e,i)=>{const [u,v]=edges[i];cls(e,'g-edge'+((pick.has(u)||pick.has(v))?' e-good':''));});});
+    const list=[...pick].sort((a,b)=>a-b).map(i=>nodes[i].label);
+    const unc=edges.filter(([u,v])=>!pick.has(u)&&!pick.has(v)).length,sz=pick.size,ok=unc===0&&sz<=3;
+    if(!sz){$('p8-status').innerHTML='Click vertices to build a cover. Goal: cover all 7 edges using at most k = 3 vertices.';return;}
+    $('p8-status').innerHTML=`Picked {${list.join(', ')}}. ${unc===0?'Every edge is covered.':`${unc} edge${unc>1?'s are':' is'} not covered yet.`}<br>`+
+      `<b>VC:</b> size ${sz} ${sz<=3?'≤':'&gt;'} 3 → ${ok?'<span class="yes">YES</span>':'<span class="no">not a solution</span>'} · `+
+      `<b>WVC:</b> weight ${sz>1?Array(sz).fill(1).join(' + ')+' = ':''}${sz} ${sz<=3?'≤':'&gt;'} 3 → ${ok?'<span class="yes">YES</span>':'<span class="no">not a solution</span>'}. Same verdict, because weight = size.`;
+  }
+  [GA,GB].forEach(G=>G.N.forEach((n,i)=>n.addEventListener('click',()=>{pick.has(i)?pick.delete(i):pick.add(i);render();})));
+  $('p8-show').onclick=()=>{pick.clear();[1,3,5].forEach(i=>pick.add(i));render();};
+  $('p8-clear').onclick=()=>{pick.clear();render();};
+  render();
+})();
+
+/* ---------- P9: knapsack meters ---------- */
+(function(){
+  const S9=[3,5,7,9],t=12,MAX=24,pick=new Set(),svg=$('p9-meter'),X=v=>20+v/MAX*640;
+  const chips=S9.map((v,i)=>{const b=H('button','item',`<b>${v}</b><span>weight ${v} · value ${v}</span>`);b.onclick=()=>{pick.has(i)?pick.delete(i):pick.add(i);render();};$('p9-items').appendChild(b);return b;});
+  function bar(y,label,val,color,lineLabel){
+    T('text',{x:20,y:y-10,style:'font-size:13.5px;font-weight:700;fill:#1f2433'},label,svg);
+    S('rect',{x:20,y:y,width:640,height:24,rx:6,fill:'#eef0f5'},svg);
+    if(val>0)S('rect',{x:20,y:y,width:X(val)-20,height:24,rx:6,fill:color},svg);
+    S('line',{x1:X(t),y1:y-6,x2:X(t),y2:y+30,stroke:'#111','stroke-width':3},svg);
+    T('text',{x:X(t)+6,y:y+42,style:'font-size:12px;font-weight:800;fill:#111'},lineLabel,svg);
+  }
+  function render(){
+    clear(svg);chips.forEach((c,i)=>c.classList.toggle('on',pick.has(i)));
+    const list=[...pick].sort((a,b)=>a-b).map(i=>S9[i]),s=list.reduce((a,b)=>a+b,0);
+    bar(30,`Total weight = ${s} (must be at most W = ${t})`,s,s<=t?'#2563eb':'#dc2626','W = 12');
+    bar(100,`Total value = ${s} (must be at least V = ${t})`,s,s>=t?'#16a34a':'#86efac','V = 12');
+    [0,6,12,18,24].forEach(v=>T('text',{x:X(v),y:164,style:'font-size:11.5px;fill:#64748b;text-anchor:middle'},String(v),svg));
+    if(!list.length){$('p9-status').innerHTML='Pick items. Weight and value are the same number, so the two bars always move together.';return;}
+    const w=s<=t,v=s>=t;
+    $('p9-status').innerHTML=`Picked ${list.join(' + ')} = <b>${s}</b>. <b>Knapsack:</b> weight ${s} ≤ 12 ${w?'✓':'✗'}, value ${s} ≥ 12 ${v?'✓':'✗'} → ${w&&v?'<span class="yes">YES</span>':'<span class="no">not a solution</span>'}. <b>Subset-Sum:</b> ${s} = 12? ${s===t?'<span class="yes">YES</span>':'<span class="no">no</span>'}.`+(w&&v?'<br>The only way to pass both Knapsack checks is a total of exactly 12.':'');
+  }
+  $('p9-show').onclick=()=>{pick.clear();pick.add(1);pick.add(2);render();};
+  $('p9-clear').onclick=()=>{pick.clear();render();};
+  render();
+})();
+
+/* ---------- P10: clique explorer ---------- */
+(function(){
+  const nodes=[{x:210,y:35,label:'A'},{x:314,y:95,label:'B'},{x:314,y:215,label:'C'},{x:210,y:275,label:'D'},{x:106,y:215,label:'E'},{x:106,y:95,label:'F'}];
+  const edges=[[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[4,5],[5,0]];
+  const G=drawGraph($('p10-svg'),nodes,edges);const eidx=edgeIndex(edges);const pick=new Set();
+  function render(){
+    clear(G.gX);G.N.forEach((n,i)=>cls(n,'g-node'+(pick.has(i)?' n-pick':'')));G.E.forEach(e=>cls(e,'g-edge'));
+    const P=[...pick].sort((a,b)=>a-b);let missing=0;
+    for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){const u=P[a],v=P[b],ei=eidx[u+','+v];
+      if(ei!==undefined)cls(G.E[ei],'g-edge e-good');else{missing++;S('line',{x1:nodes[u].x,y1:nodes[u].y,x2:nodes[v].x,y2:nodes[v].y,class:'g-edge e-bad'},G.gX);}}
+    const L=P.map(i=>nodes[i].label).join(', ');
+    let s;
+    if(!P.length)s='Click vertices to pick them. A clique needs an edge between every pair you pick.';
+    else if(missing)s=`{${L}}: ${missing} pair${missing>1?'s have':' has'} no edge (red dashed), so this is <span class="no">not a clique</span>.`;
+    else{s=`{${L}} is a clique of size ${P.length}.`;
+      if(P.length===3)s+=` That's n/2 = 3, so <b>HALF-CLIQUE(G)</b> = ${yn(true)} and <b>CLIQUE(G, 3)</b> = ${yn(true)}. Same question, same answer.`;
+      else if(P.length<3)s+=' Keep going: HALF-CLIQUE needs size 3.';}
+    $('p10-status').innerHTML=s;
+  }
+  G.N.forEach((n,i)=>n.addEventListener('click',()=>{pick.has(i)?pick.delete(i):pick.add(i);render();}));
+  $('p10-show').onclick=()=>{pick.clear();[0,1,2].forEach(i=>pick.add(i));render();};
+  $('p10-clear').onclick=()=>{pick.clear();render();};
+  render();
+})();
+
+/* ---------- P5: balance scale ---------- */
+(function(){
+  const EX=[[3,1,1,2,2,1],[3,1,1]];let ex=0,inA=[],ang=0;
+  const svg=$('p5-svg'),cx=320,cy=95,L=215;
+  S('polygon',{points:`${cx},${cy} ${cx-34},${cy+150} ${cx+34},${cy+150}`,fill:'#e2e8f0',stroke:'#64748b','stroke-width':2},svg);
+  S('rect',{x:cx-80,y:cy+150,width:160,height:12,rx:4,fill:'#94a3b8'},svg);
+  const beam=S('line',{x1:cx-L,y1:cy,x2:cx+L,y2:cy,stroke:'#334155','stroke-width':8,'stroke-linecap':'round'},svg);
+  S('circle',{cx,cy,r:7,fill:'#334155'},svg);
+  function pan(color){const g=S('g',{},svg);
+    S('line',{x1:0,y1:0,x2:-62,y2:55,stroke:'#64748b','stroke-width':2},g);S('line',{x1:0,y1:0,x2:62,y2:55,stroke:'#64748b','stroke-width':2},g);
+    S('rect',{x:-78,y:55,width:156,height:12,rx:6,fill:color},g);
+    const t1=T('text',{x:0,y:88,style:'font-size:15px;font-weight:800;text-anchor:middle;fill:'+color},'',g);
+    const t2=T('text',{x:0,y:107,style:'font-size:13px;font-weight:700;text-anchor:middle;fill:#1f2433'},'',g);return{g,t1,t2};}
+  const PA=pan('#2563eb'),PB=pan('#ea580c');
+  function place(){const r=ang*Math.PI/180,c=Math.cos(r),s=Math.sin(r),lx=cx-L*c,ly=cy-L*s,rx=cx+L*c,ry=cy+L*s;
+    beam.setAttribute('x1',lx);beam.setAttribute('y1',ly);beam.setAttribute('x2',rx);beam.setAttribute('y2',ry);
+    PA.g.setAttribute('transform',`translate(${lx},${ly})`);PB.g.setAttribute('transform',`translate(${rx},${ry})`);}
+  place();
+  let chips=[];
+  function setEx(i){ex=i;inA=EX[i].map(()=>false);$('p5-ex0').className='btn '+(i===0?'sel':'ghost');$('p5-ex1').className='btn '+(i===1?'sel':'ghost');
+    const box=$('p5-items');box.innerHTML='';chips=EX[i].map((v,j)=>{const b=H('button','item',`<b>${v}</b><span>in B</span>`);b.onclick=()=>{inA[j]=!inA[j];render();};box.appendChild(b);return b;});render();}
+  function render(msg){
+    const Y=EX[ex],A=Y.filter((v,j)=>inA[j]),B=Y.filter((v,j)=>!inA[j]);
+    const sa=A.reduce((x,y)=>x+y,0),sb=B.reduce((x,y)=>x+y,0),total=sa+sb;
+    chips.forEach((c,j)=>{c.className='item '+(inA[j]?'on':'b2');c.querySelector('span').textContent=inA[j]?'in A':'in B';});
+    PA.t1.textContent=A.length?A.join(' + '):'(empty)';PA.t2.textContent=`A: sum ${sa}`;
+    PB.t1.textContent=B.length?B.join(' + '):'(empty)';PB.t2.textContent=`B: sum ${sb}`;
+    const target=Math.max(-12,Math.min(12,(sb-sa)*2.5)),from=ang;tween(350,k=>{ang=from+(target-from)*k;place();});
+    let s;
+    if(total%2)s=`Total = ${total}, which is odd. No split can be equal, so Partition is ${yn(false)}. f doesn't search at all: it outputs a fixed NO instance of Subset Sum, such as S = {2}, t = 1. Both answers are NO.`;
+    else{const t=total/2;s=`Total = ${total}, so f outputs S = {${Y.join(', ')}} and t = ${t}. A = ${sa}, B = ${sb}. `+
+      (sa===sb?`<span class="yes">Level!</span> Partition: ${yn(true)}. Subset Sum: A adds up to t = ${t}, so ${yn(true)}.`:`Not level yet: A needs to add up to exactly t = ${t}.`);}
+    $('p5-status').innerHTML=(msg?msg+'<br>':'')+s;
+  }
+  $('p5-ex0').onclick=()=>setEx(0);$('p5-ex1').onclick=()=>setEx(1);$('p5-clear').onclick=()=>setEx(ex);
+  $('p5-show').onclick=()=>{const Y=EX[ex],n=Y.length,total=Y.reduce((a,b)=>a+b,0);
+    if(total%2){render('<b>No equal split exists</b> for this set.');return;}
+    for(let m=1;m<(1<<n);m++){let s=0;for(let j=0;j<n;j++)if(m>>j&1)s+=Y[j];if(s*2===total){inA=Y.map((v,j)=>!!(m>>j&1));render();return;}}
+    render('<b>No equal split exists</b> for this set.');};
+  setEx(0);
+})();
+
+/* ---------- P3: padding ---------- */
+(function(){
+  const base=[{x:82,y:102,label:'A'},{x:190,y:40,label:'B'},{x:298,y:102,label:'C'},{x:298,y:228,label:'D'},{x:190,y:290,label:'E'},{x:82,y:228,label:'F'}];
+  const gEdges=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[3,4],[4,5],[5,0]];
+  const n=6,svg=$('p3-svg');
+  function cliqueIn(nodesCount,adj,size){
+    const idx=[...Array(nodesCount).keys()];
+    function rec(start,chosen){if(chosen.length===size)return chosen.slice();
+      for(let i=start;i<nodesCount;i++){if(chosen.every(c=>adj[c].has(i))){chosen.push(i);const r=rec(i+1,chosen);if(r)return r;chosen.pop();}}return null;}
+    return rec(0,[]);
+  }
+  function draw(k){
+    clear(svg);
+    const half=n/2;let joiners=0,loners=0;
+    if(k<half)joiners=n-2*k;else if(k>half)loners=2*k-n;
+    const nodes=base.slice(),edges=gEdges.slice(),kind=edges.map(()=>'g');
+    const jPos=[{x:450,y:60},{x:450,y:270}],lPos=[75,140,205,270].map(y=>({x:575,y}));
+    for(let j=0;j<joiners;j++)nodes.push({x:jPos[j].x,y:jPos[j].y,label:'J'+(j+1),t:'j'});
+    for(let j=0;j<loners;j++)nodes.push({x:lPos[j].x,y:lPos[j].y,label:'L'+(j+1),t:'l'});
+    const N2=nodes.length;
+    for(let a=n;a<N2;a++)if(nodes[a].t==='j'){for(let b=0;b<N2;b++)if(b!==a&&(b<n||(nodes[b].t==='j'&&b<a))){edges.push([a,b]);kind.push('j');}}
+    if(loners){S('rect',{x:535,y:22,width:80,height:283,rx:12,fill:'#f8fafc',stroke:'#94a3b8','stroke-dasharray':'6 5'},svg);
+      T('text',{x:575,y:44,style:'font-size:12px;font-weight:800;text-anchor:middle;fill:#64748b'},'loners',svg);}
+    const G=drawGraph(svg,nodes,edges,{r:17});
+    edges.forEach((e,i)=>{if(kind[i]==='j')cls(G.E[i],'g-edge e-join');});
+    nodes.forEach((nd,i)=>{if(nd.t==='j')cls(G.N[i],'g-node n-join');if(nd.t==='l')cls(G.N[i],'g-node n-lone');});
+    const adjG=base.map(()=>new Set());gEdges.forEach(([u,v])=>{adjG[u].add(v);adjG[v].add(u);});
+    const adj2=nodes.map(()=>new Set());edges.forEach(([u,v])=>{adj2[u].add(v);adj2[v].add(u);});
+    const n2=N2,h2=n2/2;
+    const K=cliqueIn(n,adjG,k);
+    let Q=null;if(K){Q=K.slice();for(let a=n;a<N2;a++)if(nodes[a].t==='j')Q.push(a);}
+    const Qcheck=cliqueIn(n2,adj2,h2);
+    if(Q){const inQ=new Set(Q);Q.forEach(i=>{cls(G.N[i],'g-node n-ok');});
+      edges.forEach(([u,v],i)=>{if(inQ.has(u)&&inQ.has(v))cls(G.E[i],'g-edge e-good');});}
+    const L=a=>a.map(i=>nodes[i].label).join(', ');
+    let s=`n = 6, k = ${k}. `;
+    if(k===half)s+=`k already equals n/2 = 3, so f outputs G unchanged. `;
+    else if(k<half)s+=`k &lt; n/2 = 3, so add j = n − 2k = ${joiners} joiner${joiners>1?'s':''}. Now n′ = ${n2} and n′/2 = ${h2}. `;
+    else s+=`k &gt; n/2 = 3, so add j = 2k − n = ${loners} loner${loners>1?'s':''}. Now n′ = ${n2} and n′/2 = ${h2}. `;
+    if(Q)s+=`<br>G has a clique of size ${k}: {${L(K)}}.`+(joiners?` Adding the joiners gives {${L(Q)}}, a clique of size ${Q.length} = n′/2 in G′ (green).`:` In G′ that's a clique of size ${k} = n′/2 (green).`)+` CLIQUE(G, ${k}) = ${yn(true)}, HALF-CLIQUE(G′) = ${yn(true)}.`;
+    else s+=`<br>G's biggest clique has size 4, so CLIQUE(G, ${k}) = ${yn(false)}. The loners can't join any clique, so G′ has no clique of size ${h2} either: HALF-CLIQUE(G′) = ${yn(false)}.`;
+    if(!!Q!==!!Qcheck)s+=' <b>(internal check failed)</b>';
+    $('p3-status').innerHTML=s;
+    document.querySelectorAll('#p3-seg button').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
+  }
+  document.querySelectorAll('#p3-seg button').forEach(b=>b.onclick=()=>draw(+b.dataset.k));
+  draw(2);
+})();
+
+/* ---------- P6: bins ---------- */
+(function(){
+  const Y=[3,1,1,2,2,1],total=10,half=5,COL=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#ec4899','#8b5cf6'];
+  const size=Y.map(a=>(2*a/total).toFixed(1));let bin=Y.map(()=>0);
+  const svg=$('p6-svg'),BOT=318,U=140,BW=150,BX=[100,380];
+  const chips=Y.map((a,i)=>{const b=H('button','item',`<b>${a} → ${size[i]}</b><span>bin 1</span>`);b.style.borderLeft='8px solid '+COL[i];b.onclick=()=>{bin[i]=1-bin[i];render();};$('p6-items').appendChild(b);return b;});
+  function render(msg){
+    clear(svg);const sums=[0,0],lists=[[],[]];
+    [0,1].forEach(b=>{const x=BX[b];let y=BOT;
+      Y.forEach((a,i)=>{if(bin[i]!==b)return;const h=a/half*U;
+        S('rect',{x:x+5,y:y-h+1,width:BW-10,height:h-2,rx:4,fill:COL[i]},svg);
+        const capY=BOT-U;if(y-h<capY){const top=y-h,bottom=Math.min(y,capY);S('rect',{x:x+5,y:top+1,width:BW-10,height:bottom-top-1,rx:4,fill:'#dc2626','fill-opacity':0.6},svg);}
+        T('text',{x:x+BW/2,y:y-h/2,style:'font-size:13px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central'},`${a} → ${size[i]}`,svg);
+        y-=h;sums[b]+=a;lists[b].push(a);});
+      S('path',{d:`M${x},${BOT-U-36} L${x},${BOT} L${x+BW},${BOT} L${x+BW},${BOT-U-36}`,fill:'none',stroke:'#334155','stroke-width':3},svg);
+      S('line',{x1:x-8,y1:BOT-U,x2:x+BW+8,y2:BOT-U,stroke:'#111','stroke-width':3},svg);
+      T('text',{x:x+BW+12,y:BOT-U+4,style:'font-size:12px;font-weight:800;fill:#111'},'capacity 1',svg);
+      const sz=(sums[b]/half).toFixed(1);
+      T('text',{x:x+BW/2,y:BOT+24,style:'font-size:14px;font-weight:800;text-anchor:middle;fill:'+(sums[b]<=half?'#15803d':'#dc2626')},`Bin ${b+1} holds ${sz}`,svg);});
+    chips.forEach((c,i)=>{c.querySelector('span').textContent='bin '+(bin[i]+1);});
+    const fits=sums[0]<=half&&sums[1]<=half;
+    const part=b=>lists[b].length?`${lists[b].join(' + ')} = ${sums[b]}`:'empty';
+    $('p6-status').innerHTML=(msg?msg+'<br>':'')+`Bin 1: ${part(0)} → size ${(sums[0]/half).toFixed(1)}. Bin 2: ${part(1)} → size ${(sums[1]/half).toFixed(1)}.<br>`+
+      (fits?`<span class="yes">Fits in k = 2 bins.</span> Both bins are exactly full, so each holds original numbers adding up to 5 = half of 10. That's a partition.`:`<span class="no">Doesn't fit:</span> Bin ${sums[0]>half?1:2} is over capacity. The total size is 2, so the only way to fit in 2 bins is 1.0 in each.`);
+  }
+  $('p6-show').onclick=()=>{for(let m=0;m<64;m++){let s=0;for(let i=0;i<6;i++)if(m>>i&1)s+=Y[i];if(s===half){bin=Y.map((v,i)=>(m>>i&1)?1:0);render();return;}}};
+  $('p6-reset').onclick=()=>{bin=Y.map(()=>0);render();};
+  render();
+})();
+
+/* ---------- P12: loops ---------- */
+(function(){
+  const S12=[3,5,7,9],t=12,pick=new Set(),svg=$('p12-svg'),c={x:320,y:172},R=Runner();
+  const angs=[-135,-45,45,135];
+  const petals=S12.map((s,i)=>{const a=angs[i]*Math.PI/180,L=70+11*s,W=0.3*L,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux;
+    const P=(f,g)=>`${(c.x+ux*L*f+px*W*g).toFixed(1)},${(c.y+uy*L*f+py*W*g).toFixed(1)}`;
+    const tip=`${(c.x+ux*L).toFixed(1)},${(c.y+uy*L).toFixed(1)}`;
+    const path=S('path',{d:`M${c.x},${c.y} C${P(0.35,1)} ${P(0.95,1.15)} ${tip} C${P(0.95,-1.15)} ${P(0.35,-1)} ${c.x},${c.y}`,fill:'#ffffff','fill-opacity':0.01,stroke:'#64748b','stroke-width':3.5,style:'cursor:pointer'},svg);
+    const lab=T('text',{x:c.x+ux*(L+22),y:c.y+uy*(L+22)+6,style:'font-size:18px;font-weight:800;text-anchor:middle;fill:#334155;pointer-events:none'},String(s),svg);
+    path.addEventListener('click',()=>{R.stop();dot.setAttribute('opacity',0);pick.has(i)?pick.delete(i):pick.add(i);render();});
+    return{path,lab,s};});
+  S('circle',{cx:c.x,cy:c.y,r:17,fill:'#1f2433'},svg);
+  T('text',{x:c.x,y:c.y+1,style:'font-size:16px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none'},'v',svg);
+  const dot=S('circle',{cx:c.x,cy:c.y,r:9,fill:'#2563eb',stroke:'#fff','stroke-width':2,opacity:0},svg);
+  function sumPicked(){return [...pick].reduce((a,i)=>a+S12[i],0);}
+  function render(extra){
+    petals.forEach((p,i)=>{const on=pick.has(i);p.path.setAttribute('stroke',on?'#ea580c':'#64748b');p.path.setAttribute('stroke-width',on?5:3.5);
+      p.path.setAttribute('fill',on?'#ea580c':'#ffffff');p.path.setAttribute('fill-opacity',on?0.12:0.01);p.lab.style.fill=on?'#ea580c':'#334155';});
+    const list=[...pick].sort((a,b)=>a-b).map(i=>S12[i]),s=sumPicked();
+    if(extra){$('p12-status').innerHTML=extra;return;}
+    if(!list.length){$('p12-status').innerHTML='Click loops to pick them. f set k = t = 12.';return;}
+    $('p12-status').innerHTML=`Picked loops ${list.join(' + ')} = <b>${s}</b>. Multi-Path needs exactly k = 12: ${s===t?yn(true):'<span class="no">not yet</span>'}. Subset-Sum: ${list.join(' + ')} = 12? ${s===t?yn(true):'<span class="no">no</span>'}.`;
+  }
+  $('p12-walk').onclick=async()=>{
+    const order=[...pick].sort((a,b)=>a-b);if(!order.length){render('Pick some loops first.');return;}
+    const tk=R.start();dot.setAttribute('opacity',1);let dist=0;
+    for(const i of order){const p=petals[i].path,len=p.getTotalLength();
+      render(`Walking the loop of length ${S12[i]}... distance so far: ${dist}`);
+      await tween(1100,k=>{if(!R.alive(tk))return;const pt=p.getPointAtLength(k*len);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);});
+      if(!R.alive(tk))return;dist+=S12[i];}
+    render(`Back at v after ${order.length} loop${order.length>1?'s':''}, no loop used twice. Distance traveled: <b>${dist}</b>. ${dist===t?'That is exactly k = 12: '+yn(true)+', and the same numbers solve Subset-Sum.':'That is not 12, so this walk is not a solution.'}`);
+  };
+  $('p12-show').onclick=()=>{R.stop();dot.setAttribute('opacity',0);pick.clear();pick.add(1);pick.add(2);render();};
+  $('p12-clear').onclick=()=>{R.stop();dot.setAttribute('opacity',0);pick.clear();render();};
+  render();
+})();
+
+/* ---------- P11: scheduling ---------- */
+(function(){
+  const nodes=[{x:80,y:70,label:'A'},{x:245,y:45,label:'B'},{x:165,y:190,label:'C'},{x:325,y:250,label:'D'},{x:395,y:125,label:'E'}];
+  const edges=[[0,1],[0,2],[1,2],[2,3],[3,4],[1,4]];
+  const ROOM=['#ef4444','#3b82f6','#22c55e'],svg=$('p11-svg');
+  const G=drawGraph(svg,nodes,edges);
+  edges.forEach(([u,v],i)=>{const mx=(nodes[u].x+nodes[v].x)/2,my=(nodes[u].y+nodes[v].y)/2,g=S('g',{class:'elab'},G.gX);
+    S('rect',{x:mx-15,y:my-10,width:30,height:20,rx:5},g);T('text',{x:mx,y:my+0.5},'t'+(i+1),g);});
+  let room=nodes.map(()=>-1);
+  function render(){
+    G.N.forEach((g,i)=>{const c=g.querySelector('circle'),tx=g.querySelector('text');c.style.fill=room[i]>=0?ROOM[room[i]]:'';tx.style.fill=room[i]>=0?'#fff':'';});
+    let conflicts=0;
+    edges.forEach(([u,v],i)=>{let c='g-edge';if(room[u]>=0&&room[v]>=0){if(room[u]===room[v]){c+=' e-bad';conflicts++;}else c+=' e-good';}cls(G.E[i],c);});
+    const rname=r=>r>=0?`<b style="color:${ROOM[r]}">Room ${r+1}</b>`:'<span class="muted">none</span>';
+    let h='<tr><th>Class</th><th>Meets at</th><th>Room</th></tr>';
+    nodes.forEach((nd,i)=>{const ts=edges.map((e,j)=>e.includes(i)?'t'+(j+1):null).filter(Boolean).join(', ');h+=`<tr><td><b>${nd.label}</b></td><td>${ts}</td><td>${rname(room[i])}</td></tr>`;});
+    $('p11-classes').innerHTML=h;
+    h='<tr><th>Time</th><th>Classes meeting</th><th>Different rooms?</th></tr>';
+    edges.forEach(([u,v],j)=>{let ok='<td class="muted">not set</td>';if(room[u]>=0&&room[v]>=0)ok=room[u]!==room[v]?'<td class="okc">✓</td>':'<td class="badc">✗ overlap</td>';
+      h+=`<tr><td>t${j+1}</td><td>${nodes[u].label} and ${nodes[v].label}</td>${ok}</tr>`;});
+    $('p11-slots').innerHTML=h;
+    const unset=room.filter(r=>r<0).length;let s;
+    if(conflicts)s=`<span class="no">${conflicts} overlap${conflicts>1?'s':''}:</span> two classes that share a time slot are in the same room (red dashed edge). In coloring terms, an edge has the same color at both ends.`;
+    else if(unset)s=`${unset} class${unset>1?'es have':' has'} no room yet. No overlaps so far.`;
+    else s=`<span class="yes">Valid schedule with k = 3 rooms.</span> No two classes in a room share a time. Read the rooms as colors, and it's a valid 3-coloring of the graph.`;
+    $('p11-status').innerHTML=s;
+  }
+  G.N.forEach((g,i)=>g.addEventListener('click',()=>{room[i]=room[i]<2?room[i]+1:0;render();}));
+  $('p11-show').onclick=()=>{room=[0,1,2,0,2];render();};
+  $('p11-clear').onclick=()=>{room=nodes.map(()=>-1);render();};
+  render();
+})();
+</script>
+</body>
+</html>
