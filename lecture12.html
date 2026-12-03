@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 12: Hat Matrix and Matrix ANOVA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 4px; line-height:1.3}
+.frac > span:first-child{border-bottom:1.5px solid currentColor; padding:0 5px 1px}
+.frac > span:last-child{padding:1px 5px 0}
+.legend{display:flex; flex-wrap:wrap; gap:8px 18px; margin:10px 0 0; padding:0; list-style:none; font-size:.86rem; max-width:none}
+.legend li{display:flex; align-items:center; gap:7px; margin:0}
+.sw{display:inline-block; width:14px; height:14px; border-radius:3px; flex:0 0 auto}
+.sw.line{height:3px; border-radius:2px}
+.sw.dot{border-radius:50%}
+.prooft{width:100%}
+.prooft td{vertical-align:top; padding:9px 10px}
+.prooft td:first-child{font-family:var(--font-mono); color:var(--muted); width:2.2em}
+.prooft td.ex{font-family:var(--font-math); font-size:1.04rem; white-space:nowrap}
+.prooft td.why{font-size:.93rem}
+.rules td,.rules th{padding:8px 10px; vertical-align:top}
+.rules td.math{white-space:nowrap}
+.drill{margin-top:8px}
+.drill select{font:inherit; font-size:.9rem; padding:6px 8px; border-radius:8px; border:1px solid var(--rule); background:var(--surface); color:var(--ink); max-width:100%; width:100%}
+.drill tr.ok select{border-color:var(--good); box-shadow:0 0 0 1px var(--good)}
+.drill tr.no select{border-color:var(--bad); box-shadow:0 0 0 1px var(--bad)}
+.drill .fix{display:block; font-size:.84rem; margin-top:5px; color:var(--bad)}
+.drill tr.ok .fix{color:var(--good)}
+.drill-bar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.drill-res{font-weight:600}
+.examtag{display:inline-block; font-family:var(--font-mono); font-size:.68rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--surface); background:var(--valid); border-radius:999px; padding:2px 9px; margin-left:8px; vertical-align:middle}
+.mrow.left{justify-content:flex-start}
+@media (max-width:680px){ .prooft td.ex{white-space:normal} }
+
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key points</a>
+    <a href="#s0">0 · Toolkit recap</a>
+    <a href="#s1">1 · Fits and residuals</a>
+    <a href="#s2">2 · Hat matrix</a>
+    <a href="#s3">3 · Var of residuals</a>
+    <a href="#s4">4 · Sums of squares</a>
+    <a href="#s5">5 · Inference</a>
+    <a href="#s6">6 · Proof drills</a>
+    <a href="#practice">7 · Practice</a>
+    <a href="#quiz">8 · Quiz</a>
+    <a href="#summary">9 · Summary</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 12</div>
+    <h1>The hat matrix and ANOVA in matrix form</h1>
+    <p class="lede">Lecture 11 found b = (XᵀX)⁻¹Xᵀy. Lecture 12 builds everything else from it: fitted values, residuals, sums of squares, and the variances used for inference. Every result is "a matrix times y," and every proof uses the same few moves.</p>
+    <p style="margin-top:18px"><b>Professor Liu's key points.</b></p>
+    <ul class="keypoints">
+      <li><a href="#s1"><span class="kp-num">1</span><span>The fitted values in matrix notation</span><span class="kp-go">Section 1</span></a></li>
+      <li><a href="#s1"><span class="kp-num">2</span><span>The residuals in matrix notation</span><span class="kp-go">Section 1</span></a></li>
+      <li><a href="#s2"><span class="kp-num">3</span><span>The hat matrix and its properties: symmetric and idempotent</span><span class="kp-go">Section 2</span></a></li>
+      <li><a href="#s3"><span class="kp-num">4</span><span>The variance-covariance matrix of the residuals (Eqn. 5)</span><span class="kp-go">Section 3</span></a></li>
+      <li><a href="#s4"><span class="kp-num">5</span><span>SSTO, SSE, SSR in matrix form (Eqns. 9, 10, 11), and quadratic forms</span><span class="kp-go">Section 4</span></a></li>
+      <li><a href="#s5"><span class="kp-num">6</span><span>Inference in matrix form: the variance of b, of ŷ<sub>h</sub>, and of pred</span><span class="kp-go">Section 5</span></a></li>
+    </ul>
+    <div class="how"><b>How to read this page.</b> Every proof is a table with one move per line and its reason. Boxes tagged <span class="examtag">Exam proof</span> are the ones to practice writing yourself, and Section 6 drills the reasons. The example continues the 4 coffee shops from the Lecture 11 page: x = 1, 2, 4, 5 and y = 3, 4, 7, 10, with <b>b = (0.9, 1.7)</b>.</div>
+  </header>
+
+  <!-- 0 -->
+  <section class="part" id="s0">
+    <div class="eyebrow">0 · Recap from Lecture 11</div>
+    <h2>The rules every proof here uses</h2>
+    <div class="panel" style="overflow-x:auto">
+      <table class="rules">
+        <thead><tr><th>#</th><th>Rule</th><th>In symbols</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Transpose of a product: flip each and reverse the order</td><td class="math">(AB)ᵀ = BᵀAᵀ</td></tr>
+          <tr><td>2</td><td>Transpose twice undoes it</td><td class="math">(Aᵀ)ᵀ = A</td></tr>
+          <tr><td>3</td><td>Transpose of a sum</td><td class="math">(A − B)ᵀ = Aᵀ − Bᵀ</td></tr>
+          <tr><td>4</td><td>A scalar equals its own transpose</td><td class="math">yᵀXb = bᵀXᵀy</td></tr>
+          <tr><td>5</td><td>Inverse cancels its matrix, I does nothing</td><td class="math">A⁻¹A = I, &nbsp; IB = B</td></tr>
+          <tr><td>6</td><td>XᵀX and its inverse are symmetric</td><td class="math">[(XᵀX)⁻¹]ᵀ = (XᵀX)⁻¹</td></tr>
+          <tr><td>7</td><td><b>Variance rule</b> for a constant matrix A</td><td class="math">σ<sup>2</sup>[A<b>y</b>] = A σ<sup>2</sup>[<b>y</b>] Aᵀ</td></tr>
+          <tr><td>8</td><td>The model's variance</td><td class="math">σ<sup>2</sup>[<b>y</b>] = σ<sup>2</sup>I</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout accent"><p><b>The one pattern in this lecture.</b> Every quantity is written as <b>(a matrix of constants) × y</b>. Then rule 7 gives its variance immediately. If you remember that, every variance proof writes itself.</p></div>
+  </section>
+
+  <!-- 1 -->
+  <section class="part" id="s1">
+    <div class="eyebrow">1 · Key points 1 and 2</div>
+    <h2>Fitted values and residuals</h2>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="yh"><b>ŷ</b></span> = X<b>b</b><span class="eqn">(Eqn. 1)</span> &nbsp;&nbsp;&nbsp; <span class="sym" data-d="e"><b>e</b></span> = <b>y</b> − <b>ŷ</b> = <b>y</b> − X<b>b</b></div>
+      <ul>
+        <li data-d="yh"><b>ŷ<span class="dshape">n × 1</span></b><span>The fitted values, one per observation. Row i of Xb is b<sub>0</sub> + b<sub>1</sub>x<sub>i</sub>.</span></li>
+        <li data-d="e"><b>e<span class="dshape">n × 1</span></b><span>The residuals: real minus fitted, e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub>. Not the same as the errors ε<sub>i</sub>, which we can't see.</span></li>
+      </ul>
+    </div>
+    <div class="panel"><div class="mrow" id="fit-m"></div></div>
+    <div class="panel">
+      <svg class="chart" id="fit-svg" viewBox="0 0 640 280" role="img" aria-label="The four shops, the fitted line, and the residuals"></svg>
+      <ul class="legend">
+        <li><span class="sw dot" style="background:var(--accent)"></span><span>Real sales yᵢ</span></li>
+        <li><span class="sw line" style="background:var(--ink)"></span><span>Fitted line ŷ = 0.9 + 1.7x</span></li>
+        <li><span class="sw dot" style="background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)"></span><span>Fitted value ŷᵢ, on the line</span></li>
+        <li><span class="sw line" style="background:var(--valid)"></span><span>Residual eᵢ, labeled with its value</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="part" id="s2">
+    <div class="eyebrow">2 · Key point 3</div>
+    <h2>The hat matrix H</h2>
+    <p>Substitute the formula for b into ŷ = Xb:</p>
+    <div class="decoder">
+      <div class="formula"><b>ŷ</b> = X(XᵀX)⁻¹Xᵀ<b>y</b> = <span class="sym" data-d="H">H</span><b>y</b><span class="eqn">(Eqn. 2)</span>, &nbsp;&nbsp; <span class="sym" data-d="H">H</span> = X(XᵀX)⁻¹Xᵀ<span class="eqn">(Eqn. 3)</span></div>
+      <ul>
+        <li data-d="H"><b>H<span class="dshape">n × n</span></b><span>The <b>hat matrix</b>: (n × 2)(2 × 2)(2 × n) = n × n. It turns y into ŷ, "putting the hat on y." It's built <b>only from X</b>, no y values.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Each fitted value is a weighted mix of all the y's. Row i of H holds the weights: ŷ<sub>i</sub> = h<sub>i1</sub>y<sub>1</sub> + h<sub>i2</sub>y<sub>2</sub> + ⋯ + h<sub>in</sub>y<sub>n</sub>.</p>
+    <p>For our 4 shops, click a row of H to see it build that shop's fitted value:</p>
+    <div class="panel">
+      <div class="mrow" id="H-m"></div>
+      <div class="readout" id="H-read" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <p>The diagonal entries h<sub>ii</sub> are called <b>leverages</b>. Shops at the ends of the x range (shops 1 and 4) have the biggest, 0.65. They'll matter again in Section 3 and Lecture 23.</p>
+
+    <h3>H is symmetric: Hᵀ = H <span class="examtag">Exam proof</span></h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">Hᵀ = [X(XᵀX)⁻¹Xᵀ]ᵀ</td><td class="why">Definition of H.</td></tr>
+        <tr><td>2</td><td class="ex">= (Xᵀ)ᵀ [(XᵀX)⁻¹]ᵀ Xᵀ</td><td class="why">Rule 1: transpose each of the three factors and reverse their order.</td></tr>
+        <tr><td>3</td><td class="ex">= X (XᵀX)⁻¹ Xᵀ</td><td class="why">Rule 2 on the first factor, rule 6 on the middle one.</td></tr>
+        <tr><td>4</td><td class="ex">= H</td><td class="why">Definition of H.</td></tr>
+      </tbody></table>
+    </div>
+    <p class="plain">Symmetric means flipping H across its diagonal changes nothing: h<sub>ij</sub> = h<sub>ji</sub>. Check the matrix above: entry (1, 2) and entry (2, 1) are both 0.45.</p>
+
+    <h3>H is idempotent: HH = H <span class="examtag">Exam proof</span></h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">HH = X(XᵀX)⁻¹Xᵀ · X(XᵀX)⁻¹Xᵀ</td><td class="why">Definition of H, twice.</td></tr>
+        <tr><td>2</td><td class="ex">= X(XᵀX)⁻¹ [XᵀX(XᵀX)⁻¹] Xᵀ</td><td class="why">Group the middle factors.</td></tr>
+        <tr><td>3</td><td class="ex">= X(XᵀX)⁻¹ I Xᵀ</td><td class="why">Rule 5: a matrix times its inverse is I.</td></tr>
+        <tr><td>4</td><td class="ex">= X(XᵀX)⁻¹Xᵀ = H</td><td class="why">Rule 5: I does nothing. Then the definition of H.</td></tr>
+      </tbody></table>
+    </div>
+    <p class="plain"><b>Idempotent means doing it twice is the same as doing it once.</b> Put the hat on y and you get ŷ. Put the hat on ŷ and nothing changes, because the fitted values are already on the line: Hŷ = HHy = Hy = ŷ.</p>
+
+    <h3>Residuals with H</h3>
+    <div class="panel"><div class="mathblock"><b>e</b> = <b>y</b> − <b>ŷ</b> = I<b>y</b> − H<b>y</b> = (I − H)<b>y</b> <span class="eqn">(Eqn. 4)</span></div></div>
+    <p>The lecture calls this "the important result": residuals are also a matrix times y. And <b>I − H is also symmetric and idempotent</b>:</p>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>Sym.</td><td class="ex">(I − H)ᵀ = Iᵀ − Hᵀ = I − H</td><td class="why">Rule 3, then I and H are both symmetric.</td></tr>
+        <tr><td>Idem.</td><td class="ex">(I − H)(I − H) = I − H − H + HH = I − 2H + H = I − H</td><td class="why">Multiply out like (1 − a)(1 − a), then HH = H.</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="part" id="s3">
+    <div class="eyebrow">3 · Key point 4</div>
+    <h2>Variance-covariance matrix of the residuals</h2>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="v">σ<sup>2</sup>[<b>e</b>]</span> = σ<sup>2</sup>(I − H)<span class="eqn">(Eqn. 5)</span>, &nbsp;&nbsp; estimated by &nbsp; <span class="sym" data-d="s">s<sup>2</sup>[<b>e</b>]</span> = <span class="sym" data-d="m">MSE</span>(I − H)</div>
+      <ul>
+        <li data-d="v"><b>σ<sup>2</sup>[e]<span class="dshape">n × n</span></b><span>The variance-covariance matrix of the residuals: variances on the diagonal, covariances off it.</span></li>
+        <li data-d="s"><b>s<sup>2</sup>[e]</b><span>Its estimate. "s" means estimated from data.</span></li>
+        <li data-d="m"><b>MSE</b><span>SSE / (n − 2), the estimate of σ<sup>2</sup>.</span></li>
+      </ul>
+    </div>
+    <h3>The proof <span class="examtag">Exam proof</span></h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex"><b>e</b> = (I − H)<b>y</b></td><td class="why">Eqn. 4. I − H is a matrix of constants (only X is in it).</td></tr>
+        <tr><td>2</td><td class="ex">σ<sup>2</sup>[<b>e</b>] = (I − H) σ<sup>2</sup>[<b>y</b>] (I − H)ᵀ</td><td class="why">Rule 7, the variance rule, with A = I − H.</td></tr>
+        <tr><td>3</td><td class="ex">= (I − H) σ<sup>2</sup>I (I − H)ᵀ</td><td class="why">Rule 8: σ²[y] = σ²I.</td></tr>
+        <tr><td>4</td><td class="ex">= σ<sup>2</sup> (I − H)(I − H)</td><td class="why">σ² is a number, so it moves to the front. I does nothing. (I − H)ᵀ = I − H by symmetry.</td></tr>
+        <tr><td>5</td><td class="ex">= σ<sup>2</sup>(I − H)</td><td class="why">I − H is idempotent.</td></tr>
+      </tbody></table>
+    </div>
+    <p class="plain">Where did y go? In step 2, y's variance σ²I took its place. What's left depends only on σ² and X. That's because the spread of the residuals doesn't depend on the particular y values you got.</p>
+    <h3>What it tells you: residuals aren't like errors</h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="pieces">
+        <thead><tr><th></th><th>Errors ε</th><th>Residuals e</th></tr></thead>
+        <tbody>
+          <tr><td>Variance-covariance matrix</td><td class="math">σ<sup>2</sup>I</td><td class="math">σ<sup>2</sup>(I − H)</td></tr>
+          <tr><td>Variance of one</td><td>σ<sup>2</sup>, the same for all</td><td>σ<sup>2</sup>(1 − h<sub>ii</sub>), different for each</td></tr>
+          <tr><td>Covariance of two</td><td>0</td><td>−σ<sup>2</sup>h<sub>ij</sub>, usually not 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>For our shops, MSE = 1.1 / 2 = 0.55, and the leverages are 0.65, 0.35, 0.35, 0.65. So the estimated residual variances are 0.55(1 − 0.65) = <b>0.19</b> at the ends and 0.55(1 − 0.35) = <b>0.36</b> in the middle. The end points pull the line toward themselves, so their residuals vary less.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="part" id="s4">
+    <div class="eyebrow">4 · Key point 5</div>
+    <h2>SSTO, SSE, SSR in matrix form, and quadratic forms</h2>
+    <h3>First form: with y and b</h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="pieces">
+        <thead><tr><th>Sum</th><th>Usual form</th><th>Matrix form</th></tr></thead>
+        <tbody>
+          <tr><td><b>SSTO</b></td><td class="math">Σ(y<sub>i</sub> − ȳ)<sup>2</sup></td><td class="math"><b>y</b>ᵀ<b>y</b> − (1/n)<b>y</b>ᵀJ<b>y</b></td></tr>
+          <tr><td><b>SSE</b></td><td class="math">Σ(y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup></td><td class="math"><b>e</b>ᵀ<b>e</b> = <b>y</b>ᵀ<b>y</b> − <b>b</b>ᵀXᵀ<b>y</b></td></tr>
+          <tr><td><b>SSR</b></td><td class="math">Σ(ŷ<sub>i</sub> − ȳ)<sup>2</sup></td><td class="math"><b>b</b>ᵀXᵀ<b>y</b> − (1/n)<b>y</b>ᵀJ<b>y</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>yᵀy = Σy<sub>i</sub>²</b>: a row times itself as a column is the sum of squares.</li>
+      <li><b>J</b> is the n × n matrix of all 1s. <b>(1/n)yᵀJy = (Σy<sub>i</sub>)² / n</b>, because Jy adds up all the y's in every row.</li>
+    </ul>
+    <div class="panel"><div class="mrow" id="ss-m"></div></div>
+
+    <h3>Why SSE = yᵀy − bᵀXᵀy <span class="examtag">Exam proof</span></h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">SSE = <b>e</b>ᵀ<b>e</b> = (<b>y</b> − X<b>b</b>)ᵀ(<b>y</b> − X<b>b</b>)</td><td class="why">Sum of squared residuals is eᵀe, and e = y − Xb.</td></tr>
+        <tr><td>2</td><td class="ex">= <b>y</b>ᵀ<b>y</b> − 2<b>b</b>ᵀXᵀ<b>y</b> + <b>b</b>ᵀXᵀX<b>b</b></td><td class="why">Multiply out, then combine the two middle scalars (rule 4), same as in Lecture 11.</td></tr>
+        <tr><td>3</td><td class="ex">= <b>y</b>ᵀ<b>y</b> − 2<b>b</b>ᵀXᵀ<b>y</b> + <b>b</b>ᵀXᵀX(XᵀX)⁻¹Xᵀ<b>y</b></td><td class="why">Substitute b = (XᵀX)⁻¹Xᵀy for the last b only.</td></tr>
+        <tr><td>4</td><td class="ex">= <b>y</b>ᵀ<b>y</b> − 2<b>b</b>ᵀXᵀ<b>y</b> + <b>b</b>ᵀXᵀ<b>y</b></td><td class="why">Rule 5: XᵀX(XᵀX)⁻¹ = I.</td></tr>
+        <tr><td>5</td><td class="ex">= <b>y</b>ᵀ<b>y</b> − <b>b</b>ᵀXᵀ<b>y</b></td><td class="why">−2 + 1 = −1.</td></tr>
+      </tbody></table>
+    </div>
+
+    <h3>Quadratic forms</h3>
+    <p>A <b>quadratic form</b> is anything shaped <b>yᵀAy</b> with A symmetric. Written out, it's a sum of squares and cross products, like 5y<sub>1</sub>² + 6y<sub>1</sub>y<sub>2</sub> + 4y<sub>2</sub>².</p>
+    <div class="panel">
+      <div class="mrow" id="qf-m"></div>
+      <p class="hint" style="text-align:center;margin-bottom:0">To build A: the squares' coefficients (5 and 4) go on the diagonal. The cross-product coefficient (6) is <b>split in half</b> across the two off-diagonal spots (3 and 3), which keeps A symmetric.</p>
+    </div>
+
+    <h3>Second form: each sum of squares as a quadratic form</h3>
+    <p>The key step is rewriting bᵀXᵀ: by rule 1, bᵀXᵀ = (Xb)ᵀ = ŷᵀ = (Hy)ᵀ = yᵀHᵀ = yᵀH, using symmetry of H. So bᵀXᵀy = yᵀHy, and:</p>
+    <div class="decoder">
+      <div class="formula">SSTO = <b>y</b>ᵀ<span class="sym" data-d="a">[I − (1/n)J]</span><b>y</b> &nbsp; SSE = <b>y</b>ᵀ<span class="sym" data-d="b">(I − H)</span><b>y</b> &nbsp; SSR = <b>y</b>ᵀ<span class="sym" data-d="c">[H − (1/n)J]</span><b>y</b></div>
+      <ul>
+        <li data-d="a"><b>I − (1/n)J</b><span>Eqn. 9. The matrix of the quadratic form for SSTO. Turns y into deviations from ȳ.</span></li>
+        <li data-d="b"><b>I − H</b><span>Eqn. 10. For SSE. Turns y into residuals.</span></li>
+        <li data-d="c"><b>H − (1/n)J</b><span>Eqn. 11. For SSR. Turns y into fitted values minus ȳ.</span></li>
+      </ul>
+    </div>
+    <p class="plain">All three are yᵀ(a symmetric matrix)y, so all three are quadratic forms. Add the SSR and SSE matrices: [H − J/n] + [I − H] = I − J/n, the SSTO matrix. That's SSTO = SSR + SSE again.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="part" id="s5">
+    <div class="eyebrow">5 · Key point 6</div>
+    <h2>Inference in matrix form</h2>
+    <p>The same pattern every time: write the quantity as (constant matrix) × y, then apply the variance rule. Replace σ² with MSE to get the estimate.</p>
+    <div class="panel" style="overflow-x:auto">
+      <table class="pieces">
+        <thead><tr><th>Quantity</th><th>As a matrix times y</th><th>Variance</th><th>Estimated by</th></tr></thead>
+        <tbody>
+          <tr><td><b>b</b></td><td class="math">(XᵀX)⁻¹Xᵀ<b>y</b></td><td class="math">σ<sup>2</sup>(XᵀX)⁻¹ &nbsp;(Eqn. 12)</td><td class="math">s<sup>2</sup>[<b>b</b>] = MSE(XᵀX)⁻¹</td></tr>
+          <tr><td><b>ŷ<sub>h</sub></b></td><td class="math"><b>x</b><sub>h</sub>ᵀ<b>b</b></td><td class="math">σ<sup>2</sup> <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub> &nbsp;(Eqn. 13)</td><td class="math">MSE · <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub></td></tr>
+          <tr><td><b>pred</b></td><td>new y minus ŷ<sub>h</sub></td><td class="math">σ<sup>2</sup>(1 + <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub>)</td><td class="math">MSE(1 + <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Variance of b <span class="examtag">Exam proof</span></h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex"><b>b</b> = A<b>y</b>, &nbsp; A = (XᵀX)⁻¹Xᵀ</td><td class="why">Give the constant matrix a name.</td></tr>
+        <tr><td>2</td><td class="ex">σ<sup>2</sup>[<b>b</b>] = A σ<sup>2</sup>[<b>y</b>] Aᵀ = A σ<sup>2</sup>I Aᵀ = σ<sup>2</sup>AAᵀ</td><td class="why">Rule 7, then rule 8, then σ² moves out and I does nothing.</td></tr>
+        <tr><td>3</td><td class="ex">Aᵀ = [(XᵀX)⁻¹Xᵀ]ᵀ = X(XᵀX)⁻¹</td><td class="why">Rule 1 (reverse and flip), rule 2, and rule 6.</td></tr>
+        <tr><td>4</td><td class="ex">σ<sup>2</sup>[<b>b</b>] = σ<sup>2</sup> (XᵀX)⁻¹ XᵀX (XᵀX)⁻¹</td><td class="why">Substitute A and Aᵀ.</td></tr>
+        <tr><td>5</td><td class="ex">= σ<sup>2</sup>(XᵀX)⁻¹</td><td class="why">Rule 5: (XᵀX)⁻¹XᵀX = I, and I does nothing.</td></tr>
+      </tbody></table>
+    </div>
+    <p>For our shops: s²[b] = 0.55 × (XᵀX)⁻¹:</p>
+    <div class="panel"><div class="mrow" id="s2b-m"></div>
+      <p class="hint" style="text-align:center;margin-bottom:0">Diagonal: s²[b<sub>0</sub>] and s²[b<sub>1</sub>]. Their square roots are the standard errors. Off-diagonal: the covariance of b<sub>0</sub> and b<sub>1</sub>.</p></div>
+
+    <h3>Variance of ŷ<sub>h</sub> <span class="examtag">Exam proof</span></h3>
+    <p>Here <b>x</b><sub>h</sub> = (1, x<sub>h</sub>)ᵀ is the new x value with a 1 on top, so ŷ<sub>h</sub> = <b>x</b><sub>h</sub>ᵀ<b>b</b> = b<sub>0</sub> + b<sub>1</sub>x<sub>h</sub>.</p>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">ŷ<sub>h</sub> = <b>x</b><sub>h</sub>ᵀ<b>b</b></td><td class="why">A constant row times the random vector b.</td></tr>
+        <tr><td>2</td><td class="ex">σ<sup>2</sup>[ŷ<sub>h</sub>] = <b>x</b><sub>h</sub>ᵀ σ<sup>2</sup>[<b>b</b>] <b>x</b><sub>h</sub></td><td class="why">Rule 7 with A = x<sub>h</sub>ᵀ, so Aᵀ = x<sub>h</sub>.</td></tr>
+        <tr><td>3</td><td class="ex">= σ<sup>2</sup> <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub></td><td class="why">Substitute σ²[b] = σ²(XᵀX)⁻¹ and move σ² to the front.</td></tr>
+      </tbody></table>
+    </div>
+    <p><b>Prediction of a new observation:</b> a new y<sub>h</sub> also has its own error, with variance σ², independent of b. So σ²[pred] = σ² + σ²[ŷ<sub>h</sub>] = <b>σ²(1 + x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub>)</b>.</p>
+    <p>For our shops at x<sub>h</sub> = 3: x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub> = 1.15 − 2(0.3)(3) + 0.1(9) = 0.25. So s²[ŷ<sub>h</sub>] = 0.55 × 0.25 = 0.1375 and s²[pred] = 0.55 × 1.25 = 0.6875.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="part" id="s6">
+    <div class="eyebrow">6 · Proof drills</div>
+    <h2>Test yourself on the reasons</h2>
+    <p>Pick the reason for each step, then check.</p>
+    <h3>Drill 1: H is idempotent</h3>
+    <div class="panel" id="drill1"></div>
+    <h3>Drill 2: σ²[e] = σ²(I − H)</h3>
+    <div class="panel" id="drill2"></div>
+    <h3>Drill 3: σ²[b] = σ²(XᵀX)⁻¹</h3>
+    <div class="panel" id="drill3"></div>
+  </section>
+
+  <!-- 7 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">7 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>Mostly proofs with the same moves, in slightly new settings, plus a few small computations. Try each before opening the solution.</p>
+    <div class="prob-tools"><span class="hint">6 problems</span><button type="button" class="btn ghost" id="toggle-all">Show all solutions</button></div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Hat matrix facts</span><h4>Read H</h4></div>
+      <p>For our 4 shops, H is shown in Section 2.</p>
+      <ol type="a"><li>What is the shape of H, and why?</li><li>Use row 2 to compute ŷ<sub>2</sub> from y = (3, 4, 7, 10).</li><li>Add the diagonal entries. What do you get, and what is p here?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">4 × 4</span>: H = X(XᵀX)⁻¹Xᵀ is (4 × 2)(2 × 2)(2 × 4). It's always n × n.</p>
+        <p><b>(b)</b> Row 2 is (0.45, 0.35, 0.15, 0.05). So ŷ<sub>2</sub> = 0.45(3) + 0.35(4) + 0.15(7) + 0.05(10) = 1.35 + 1.4 + 1.05 + 0.5 = <span class="answer">4.3</span>, which matches 0.9 + 1.7(2).</p>
+        <p><b>(c)</b> 0.65 + 0.35 + 0.35 + 0.65 = <span class="answer">2 = p</span>, the number of coefficients (b<sub>0</sub> and b<sub>1</sub>). The leverages always add up to p.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Exam-style proof</span><h4>HX = X</h4></div>
+      <p>Prove that HX = X, and explain in words what it means.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <table class="prooft"><tbody>
+          <tr><td>1</td><td class="ex">HX = X(XᵀX)⁻¹XᵀX</td><td class="why">Definition of H.</td></tr>
+          <tr><td>2</td><td class="ex">= X I</td><td class="why">Rule 5: (XᵀX)⁻¹XᵀX = I.</td></tr>
+          <tr><td>3</td><td class="ex">= X</td><td class="why">I does nothing.</td></tr>
+        </tbody></table>
+        <p class="why"><b class="k">In words:</b> anything already on the fitted line stays put when you put the hat on it. The columns of X (the 1s and the x's) are exactly fit by the model.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">Exam-style proof</span><h4>Putting the hat on the residuals gives 0</h4></div>
+      <p>Show that H<b>e</b> = <b>0</b>. (Hint: use e = (I − H)y and idempotence.) What does this say about the residuals?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <table class="prooft"><tbody>
+          <tr><td>1</td><td class="ex">H<b>e</b> = H(I − H)<b>y</b></td><td class="why">Eqn. 4.</td></tr>
+          <tr><td>2</td><td class="ex">= (H − HH)<b>y</b></td><td class="why">Multiply out: HI = H.</td></tr>
+          <tr><td>3</td><td class="ex">= (H − H)<b>y</b> = <b>0</b></td><td class="why">H is idempotent.</td></tr>
+        </tbody></table>
+        <p class="why"><b class="k">In words:</b> if you regress the residuals on x, you get a flat line at 0. The residuals contain nothing the model could still explain with x. (Since Hᵀ = H, this is the same as Hᵀe = 0.)</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">Quadratic forms</span><h4>Find the matrix</h4></div>
+      <ol type="a"><li>Write 2y<sub>1</sub>² − 8y<sub>1</sub>y<sub>2</sub> + 7y<sub>2</sub>² as yᵀAy.</li><li>For n = 2, write the matrix I − (1/2)J and expand yᵀ[I − (1/2)J]y. Is it SSTO?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> Diagonal: 2 and 7. Split −8 in half: −4 and −4. So <span class="answer">A = [2 −4; −4 7]</span>.</p>
+        <p><b>(b)</b> I − (1/2)J = [1 − 1/2, −1/2; −1/2, 1 − 1/2] = [1/2 −1/2; −1/2 1/2]. Then yᵀAy = ½y<sub>1</sub>² − y<sub>1</sub>y<sub>2</sub> + ½y<sub>2</sub>² = ½(y<sub>1</sub> − y<sub>2</sub>)².</p>
+        <p>With two numbers, ȳ = (y<sub>1</sub> + y<sub>2</sub>)/2, so each deviation is ±(y<sub>1</sub> − y<sub>2</sub>)/2, and SSTO = 2 × [(y<sub>1</sub> − y<sub>2</sub>)/2]² = ½(y<sub>1</sub> − y<sub>2</sub>)². <span class="answer">Yes, it's SSTO.</span></p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Exam-style proof</span><h4>SSR = yᵀ[H − (1/n)J]y</h4></div>
+      <p>Starting from SSR = bᵀXᵀy − (1/n)yᵀJy, show that SSR = yᵀ[H − (1/n)J]y.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <table class="prooft"><tbody>
+          <tr><td>1</td><td class="ex"><b>b</b>ᵀXᵀ = (X<b>b</b>)ᵀ</td><td class="why">Rule 1 in reverse.</td></tr>
+          <tr><td>2</td><td class="ex">= (H<b>y</b>)ᵀ = <b>y</b>ᵀHᵀ</td><td class="why">Xb = ŷ = Hy, then rule 1.</td></tr>
+          <tr><td>3</td><td class="ex">= <b>y</b>ᵀH</td><td class="why">H is symmetric.</td></tr>
+          <tr><td>4</td><td class="ex">SSR = <b>y</b>ᵀH<b>y</b> − (1/n)<b>y</b>ᵀJ<b>y</b></td><td class="why">Substitute into the starting formula.</td></tr>
+          <tr><td>5</td><td class="ex">= <b>y</b>ᵀ[H − (1/n)J]<b>y</b></td><td class="why">Factor out yᵀ on the left and y on the right.</td></tr>
+        </tbody></table>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">6</span><span class="prob-type">Inference</span><h4>Why is the prediction variance bigger?</h4></div>
+      <p>For our 4 shops at x<sub>h</sub> = 3: s²[ŷ<sub>h</sub>] = 0.1375 and s²[pred] = 0.6875, with MSE = 0.55.</p>
+      <ol type="a"><li>Show where the difference between them comes from.</li><li>Why is x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub> = 0.25 = 1/n here? (Hint: what is x̄?)</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> 0.6875 − 0.1375 = <span class="answer">0.55 = MSE</span>. A new shop has its own random error on top of the uncertainty in the line, so s²[pred] = MSE + s²[ŷ<sub>h</sub>].</p>
+        <p><b>(b)</b> x̄ = (1 + 2 + 4 + 5)/4 = <span class="answer">3</span>. At the center of the data, the line is pinned down best, and x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub> is at its smallest value, 1/n. It grows as x<sub>h</sub> moves away from x̄. (In simple regression it equals 1/n + (x<sub>h</sub> − x̄)² / Σ(x<sub>i</sub> − x̄)².)</p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 8 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">8 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 8</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 9 SUMMARY -->
+  <section class="part" id="summary">
+    <div class="eyebrow">9 · Summary</div>
+    <h2>Lecture 12 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Fits and residuals</h4><p>ŷ = Xb = Hy. e = y − ŷ = (I − H)y.</p></div>
+      <div class="card"><h4>Hat matrix</h4><p>H = X(XᵀX)⁻¹Xᵀ, n × n, only X in it. Symmetric (Hᵀ = H) and idempotent (HH = H). So is I − H.</p></div>
+      <div class="card"><h4>Symmetric proof</h4><p>Transpose the three factors and reverse their order. (Xᵀ)ᵀ = X, and the inverse is symmetric.</p></div>
+      <div class="card"><h4>Idempotent proof</h4><p>In HH, the middle XᵀX(XᵀX)⁻¹ cancels to I.</p></div>
+      <div class="card"><h4>Var of residuals</h4><p>σ²[e] = (I − H)σ²I(I − H)ᵀ = σ²(I − H). Each Var(e<sub>i</sub>) = σ²(1 − h<sub>ii</sub>). s²[e] = MSE(I − H).</p></div>
+      <div class="card"><h4>Sums of squares</h4><p>SSE = yᵀy − bᵀXᵀy. As quadratic forms: SSTO = yᵀ(I − J/n)y, SSE = yᵀ(I − H)y, SSR = yᵀ(H − J/n)y.</p></div>
+      <div class="card"><h4>Quadratic form</h4><p>yᵀAy, A symmetric. Squares on the diagonal, cross products split in half off it.</p></div>
+      <div class="card"><h4>Inference</h4><p>σ²[b] = σ²(XᵀX)⁻¹. σ²[ŷ<sub>h</sub>] = σ²x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub>. σ²[pred] = σ²(1 + x<sub>h</sub>ᵀ(XᵀX)⁻¹x<sub>h</sub>). Replace σ² with MSE.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+function ticks(lo, hi, want = 5){ const span = hi - lo, raw = span / want, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= want + 1); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function frame(svg, o){
+  svg.innerHTML = '';
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const L = o.L || 48, R = W - (o.Rpad || 14), T = 12, B = H - (o.xlab ? 38 : 22);
+  const px = x => L + (x - o.x0) / (o.x1 - o.x0) * (R - L), py = y => B - (y - o.y0) / (o.y1 - o.y0) * (B - T);
+  if (!o.noY) ticks(o.y0, o.y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+  if (!o.noX) ticks(o.x0, o.x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+  svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+  if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 5, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+  if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+  const path = (f, a = o.x0, b = o.x1, cls = 'fit', extra = {}) => { const pts = []; for (let k = 0; k <= 80; k++){ const x = a + (b - a) * k / 80, y = f(x); if (y >= o.y0 - 1e-9 && y <= o.y1 + 1e-9) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); } return svgEl('path', {d: pts.join(' '), class: cls, ...extra}, svg); };
+  return {px, py, L, R, T, B, path};
+}
+function matHTML(rows, cols, heads, cls){
+  let h = `<div class="mat" style="grid-template-columns:repeat(${cols}, auto)">`;
+  if (heads) heads.forEach(t => h += `<span class="head">${t}</span>`);
+  rows.forEach((r, i) => r.forEach((c, j) => h += `<span data-r="${i}" data-c="${j}" class="${cls ? cls(i, j) : ''}">${c}</span>`));
+  return h + '</div>';
+}
+const lab = (inner, name, shape) => `<div class="mlab">${inner}<span>${name}${shape ? ` <span class="shape">${shape}</span>` : ''}</span></div>`;
+/* decoders: hover or focus a symbol to highlight its meaning, and the reverse */
+document.querySelectorAll('.decoder').forEach(d => {
+  const on = k => { d.querySelectorAll('.on').forEach(n => n.classList.remove('on')); d.querySelectorAll(`[data-d="${k}"]`).forEach(n => n.classList.add('on')); };
+  const off = () => d.querySelectorAll('.on').forEach(n => n.classList.remove('on'));
+  d.querySelectorAll('[data-d]').forEach(n => {
+    if (n.classList.contains('sym')) n.setAttribute('tabindex', '0');
+    n.addEventListener('mouseenter', () => on(n.dataset.d)); n.addEventListener('focus', () => on(n.dataset.d));
+    n.addEventListener('mouseleave', off); n.addEventListener('blur', off);
+  });
+});
+/* show or hide all solutions */
+(function(){
+  const btn = document.getElementById('toggle-all');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('details.sol')];
+    const open = !all.every(x => x.open);
+    all.forEach(x => x.open = open);
+    btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+  });
+})();
+/* proof drills: pick the reason for each step */
+function proofDrill(boxId, steps, pool){
+  const box = document.getElementById(boxId);
+  const opts = ['Pick a reason…'].concat(pool);
+  let h = '<div style="overflow-x:auto"><table class="prooft drill"><tbody>';
+  steps.forEach((s, i) => {
+    h += `<tr data-i="${i}"><td>${i + 1}</td><td class="ex">${s[0]}</td><td class="why"><select aria-label="Reason for step ${i + 1}">` +
+      opts.map((o, k) => `<option value="${k - 1}">${o}</option>`).join('') + `</select><span class="fix" hidden></span></td></tr>`;
+  });
+  h += '</tbody></table></div><div class="drill-bar"><button type="button" class="btn">Check my reasons</button><button type="button" class="btn ghost">Reset</button><span class="drill-res" aria-live="polite"></span></div>';
+  box.innerHTML = h;
+  const [chk, rst] = box.querySelectorAll('.drill-bar button'), res = box.querySelector('.drill-res');
+  chk.addEventListener('click', () => {
+    let right = 0;
+    box.querySelectorAll('tr[data-i]').forEach(tr => {
+      const s = steps[+tr.dataset.i], v = +tr.querySelector('select').value, ok = pool[v] === s[1], fix = tr.querySelector('.fix');
+      tr.classList.toggle('ok', ok); tr.classList.toggle('no', !ok);
+      fix.hidden = false; fix.textContent = ok ? 'Correct.' : 'Answer: ' + s[1];
+      if (ok) right++;
+    });
+    res.textContent = `${right} of ${steps.length} right`;
+  });
+  rst.addEventListener('click', () => { box.querySelectorAll('tr[data-i]').forEach(tr => { tr.classList.remove('ok', 'no'); tr.querySelector('select').value = '-1'; tr.querySelector('.fix').hidden = true; }); res.textContent = ''; });
+}
+function quizBox(QUIZ){
+  const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+  let score = 0, answered = 0;
+  const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+  function render(){
+    score = 0; answered = 0; upd();
+    box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+    box.querySelectorAll('.qcard').forEach(card => {
+      const q = QUIZ[+card.dataset.q];
+      card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+        const ok = +b.dataset.o === q.a;
+        card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        const fb = card.querySelector('.fb');
+        fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+        fb.hidden = false; answered++; if (ok) score++; upd();
+      }));
+    });
+  }
+  document.getElementById('quiz-reset').addEventListener('click', render);
+  render();
+}
+
+(function(){
+  const x = [1, 2, 4, 5], y = [3, 4, 7, 10], X = x.map(v => [1, v]);
+  const yh = [2.6, 4.3, 7.7, 9.4], e = [0.4, -0.3, -0.7, 0.6];
+  const H = [[0.65, 0.45, 0.05, -0.15], [0.45, 0.35, 0.15, 0.05], [0.05, 0.15, 0.35, 0.45], [-0.15, 0.05, 0.45, 0.65]];
+  const sg = v => v < 0 ? '−' + fmt(-v, 2) : fmt(v, 2);
+
+  document.getElementById('fit-m').innerHTML = lab(matHTML(yh.map(v => [v]), 1, null, () => 'hl'), '<b>ŷ</b> = X<b>b</b>', '4 × 1') + '<span class="op">=</span>' + lab(matHTML(X, 2), 'X', '4 × 2') + lab(matHTML([[0.9], [1.7]], 1), '<b>b</b>', '2 × 1') +
+    '<span class="op">&nbsp;&nbsp;</span>' + lab(matHTML(e.map(v => [sg(v)]), 1, null, () => 'hl'), '<b>e</b> = <b>y</b> − <b>ŷ</b>', '4 × 1');
+
+  /* fit chart */
+  (function(){
+    const svg = document.getElementById('fit-svg');
+    const g = frame(svg, {x0: 0, x1: 6, y0: 0, y1: 12, xlab: 'foot traffic x', ylab: 'sales y', Rpad: 20});
+    g.path(v => 0.9 + 1.7 * v, 0, 6, 'fit');
+    x.forEach((v, i) => {
+      svgEl('line', {x1: g.px(v), y1: g.py(y[i]), x2: g.px(v), y2: g.py(yh[i]), stroke: 'var(--valid)', 'stroke-width': 3}, svg);
+      svgEl('circle', {cx: g.px(v), cy: g.py(yh[i]), r: 6, fill: 'var(--surface)', stroke: 'var(--ink)', 'stroke-width': 2}, svg);
+      svgEl('circle', {cx: g.px(v), cy: g.py(y[i]), r: 6, class: 'pt'}, svg);
+      svgEl('text', {x: g.px(v) + 12, y: (g.py(y[i]) + g.py(yh[i])) / 2 + 4, class: 'lbl', fill: 'var(--valid)'}, svg).textContent = `e${'₁₂₃₄'[i]} = ${sg(e[i])}`;
+    });
+  })();
+
+  /* H rows */
+  (function(){
+    const box = document.getElementById('H-m'), read = document.getElementById('H-read');
+    function draw(r){
+      box.innerHTML = lab(matHTML(yh.map(v => [v]), 1, null, i => i === r ? 'hl' : ''), '<b>ŷ</b>', '4 × 1') + '<span class="op">=</span>' +
+        lab(matHTML(H.map(row => row.map(sg)), 4, null, (i, j) => 'click' + (i === r ? ' hl' : '') + (i === j ? ' diag' : '')), 'H', '4 × 4') + lab(matHTML(y.map(v => [v]), 1, null, () => 'hl'), '<b>y</b>', '4 × 1');
+      box.querySelectorAll('.mat')[1].querySelectorAll('span.click').forEach(c => { c.setAttribute('tabindex', '0'); const f = () => draw(+c.dataset.r); c.addEventListener('click', f); c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }); });
+      read.innerHTML = `Row ${r + 1} of H times <b>y</b>: ` + H[r].map((v, k) => `(${sg(v)})(${y[k]})`).join(' + ') + ` = <b>${fmt(yh[r], 1)} = ŷ${'₁₂₃₄'[r]}</b>. The highlighted diagonal entries are the leverages.`;
+    }
+    draw(0);
+  })();
+
+  document.getElementById('ss-m').innerHTML = '<div style="text-align:center;line-height:2;font-family:var(--font-math);font-size:1.05rem">yᵀy = 9 + 16 + 49 + 100 = 174 &nbsp;·&nbsp; (1/n)yᵀJy = 24² / 4 = 144 &nbsp;·&nbsp; bᵀXᵀy = 0.9(24) + 1.7(89) = 172.9<br><b>SSTO</b> = 174 − 144 = 30 &nbsp;·&nbsp; <b>SSE</b> = 174 − 172.9 = 1.1 &nbsp;·&nbsp; <b>SSR</b> = 172.9 − 144 = 28.9</div>';
+  document.getElementById('qf-m').innerHTML = '<span class="op" style="font-size:1.05rem">5y₁² + 6y₁y₂ + 4y₂² =</span>' + lab(matHTML([['y₁', 'y₂']], 2), '<b>y</b>ᵀ', '1 × 2') + lab(matHTML([[5, 3], [3, 4]], 2, null, (i, j) => i === j ? 'diag' : 'hl'), 'A', '2 × 2') + lab(matHTML([['y₁'], ['y₂']], 1), '<b>y</b>', '2 × 1');
+  document.getElementById('s2b-m').innerHTML = lab(matHTML([['0.6325', '−0.165'], ['−0.165', '0.055']], 2, null, (i, j) => i === j ? 'diag' : ''), 's²[<b>b</b>]', '2 × 2') + '<span class="op">= 0.55 ×</span>' + lab(matHTML([[1.15, '−0.3'], ['−0.3', 0.1]], 2), '(XᵀX)⁻¹', '2 × 2');
+
+  proofDrill('drill1', [
+    ['HH = X(XᵀX)⁻¹Xᵀ · X(XᵀX)⁻¹Xᵀ', 'Definition of H, twice'],
+    ['= X(XᵀX)⁻¹ [XᵀX(XᵀX)⁻¹] Xᵀ', 'Group the middle factors'],
+    ['= X(XᵀX)⁻¹ I Xᵀ', 'A matrix times its inverse is I'],
+    ['= X(XᵀX)⁻¹Xᵀ = H', 'I does nothing, then the definition of H']
+  ], ['I does nothing, then the definition of H', 'Group the middle factors', 'Definition of H, twice', 'A matrix times its inverse is I']);
+  proofDrill('drill2', [
+    ['<b>e</b> = (I − H)<b>y</b>', 'Residuals written with H (Eqn. 4)'],
+    ['σ²[<b>e</b>] = (I − H) σ²[<b>y</b>] (I − H)ᵀ', 'Variance rule: σ²[Ay] = Aσ²[y]Aᵀ'],
+    ['= (I − H) σ²I (I − H)ᵀ', 'σ²[y] = σ²I'],
+    ['= σ²(I − H)(I − H)', 'σ² moves out, I does nothing, I − H is symmetric'],
+    ['= σ²(I − H)', 'I − H is idempotent']
+  ], ['I − H is idempotent', 'σ²[y] = σ²I', 'Residuals written with H (Eqn. 4)', 'σ² moves out, I does nothing, I − H is symmetric', 'Variance rule: σ²[Ay] = Aσ²[y]Aᵀ']);
+  proofDrill('drill3', [
+    ['<b>b</b> = A<b>y</b> with A = (XᵀX)⁻¹Xᵀ', 'Name the constant matrix'],
+    ['σ²[<b>b</b>] = σ² A Aᵀ', 'Variance rule, then σ²[y] = σ²I'],
+    ['Aᵀ = X(XᵀX)⁻¹', 'Transpose of a product, and the inverse is symmetric'],
+    ['σ²[<b>b</b>] = σ²(XᵀX)⁻¹XᵀX(XᵀX)⁻¹', 'Substitute A and Aᵀ'],
+    ['= σ²(XᵀX)⁻¹', 'A matrix times its inverse is I']
+  ], ['Substitute A and Aᵀ', 'A matrix times its inverse is I', 'Name the constant matrix', 'Transpose of a product, and the inverse is symmetric', 'Variance rule, then σ²[y] = σ²I']);
+
+  quizBox([
+    {q: 'What is the hat matrix H?', o: ['X(XᵀX)⁻¹Xᵀ', '(XᵀX)⁻¹Xᵀ', 'XᵀX(XᵀX)⁻¹', 'Xᵀ(XXᵀ)⁻¹X'], a: 0,
+     e: 'Substitute b = (XᵀX)⁻¹Xᵀy into ŷ = Xb, and everything in front of y is H.'},
+    {q: 'With n observations, what is the shape of H?', o: ['2 × 2', 'n × 2', 'n × n', '2 × n'], a: 2,
+     e: '(n × 2)(2 × 2)(2 × n) = n × n. It maps the n values of y to the n fitted values.'},
+    {q: 'What does "idempotent" mean for H?', o: ['Hᵀ = H', 'HH = H', 'H = I', 'H⁻¹ = H'], a: 1,
+     e: 'Doing it twice is the same as doing it once. Symmetric is Hᵀ = H.'},
+    {q: 'In the idempotent proof, which step makes the middle of HH disappear?', o: ['Transposing H', 'Splitting J in half', 'XᵀX(XᵀX)⁻¹ = I', 'Taking E of each side'], a: 2,
+     e: 'In X(XᵀX)⁻¹XᵀX(XᵀX)⁻¹Xᵀ, the middle XᵀX(XᵀX)⁻¹ is a matrix times its inverse, which is I.'},
+    {q: 'Which rule gives σ²[e] from e = (I − H)y?', o: ['σ²[Ay] = Aσ²[y]Aᵀ', 'E[Ay] = AE[y]', '(AB)ᵀ = BᵀAᵀ', 'A⁻¹A = I'], a: 0,
+     e: 'The variance rule with A = I − H. Then σ²[y] = σ²I and idempotence finish the proof.'},
+    {q: 'What is the variance of a single residual eᵢ?', o: ['σ²', 'σ²hᵢᵢ', 'σ²(1 + hᵢᵢ)', 'σ²(1 − hᵢᵢ)'], a: 3,
+     e: 'The diagonal of σ²(I − H). Residuals with high leverage hᵢᵢ vary less.'},
+    {q: 'How do you write 4y₁² + 10y₁y₂ + 3y₂² as yᵀAy?', o: ['A = [4 10; 10 3]', 'A = [4 5; 5 3]', 'A = [4 0; 10 3]', 'A = [10 4; 4 3]'], a: 1,
+     e: 'Squares\' coefficients on the diagonal (4 and 3). The cross product 10 is split in half: 5 and 5.'},
+    {q: 'What is σ²[b]?', o: ['σ²I', 'σ²(XᵀX)⁻¹', 'σ²(I − H)', 'σ²XᵀX'], a: 1,
+     e: 'b = (XᵀX)⁻¹Xᵀy. The variance rule gives σ²(XᵀX)⁻¹XᵀX(XᵀX)⁻¹, and the middle cancels.'}
+  ]);
+})();
+</script>
+</body>
+</html>
