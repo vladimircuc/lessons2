@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 16: Extra Sums of Squares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 4px; line-height:1.3}
+.frac > span:first-child{border-bottom:1.5px solid currentColor; padding:0 5px 1px}
+.frac > span:last-child{padding:1px 5px 0}
+.decoder .formula .frac{font-size:1.05rem}
+.legend{display:flex; flex-wrap:wrap; gap:8px 18px; margin:10px 0 0; padding:0; list-style:none; font-size:.86rem; max-width:none}
+.legend li{display:flex; align-items:center; gap:7px; margin:0}
+.sw{display:inline-block; width:14px; height:14px; border-radius:3px; flex:0 0 auto}
+.sw.line{height:3px; border-radius:2px}
+.sw.dia{width:11px; height:11px; transform:rotate(45deg); border-radius:1px}
+.pieces td,.pieces th{padding:7px 9px}
+.pieces td.num,.pieces th.num{text-align:right; font-family:var(--font-mono)}
+div.out{font-family:var(--font-mono); font-size:.82rem; overflow-x:auto}
+div.out table{min-width:520px}
+div.out td,div.out th{text-align:right; padding:6px 8px}
+div.out td:first-child,div.out th:first-child{text-align:left}
+div.out td.note{font-family:var(--font-body); text-align:left; color:var(--accent); font-weight:600; white-space:nowrap}
+.tag-lbl{font-family:var(--font-mono); font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px}
+.okline{color:var(--good); font-weight:600}
+.badline{color:var(--bad); font-weight:600}
+.mtab td.num,.mtab th.num{text-align:right; font-family:var(--font-mono)}
+.mtab tr.sel td{background:var(--mark)}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key points</a>
+    <a href="#s1">1 · The question</a>
+    <a href="#s2">2 · Extra SS</a>
+    <a href="#s3">3 · Splitting SSR</a>
+    <a href="#s4">4 · ANOVA table</a>
+    <a href="#s5">5 · Drop one</a>
+    <a href="#s6">6 · Drop several</a>
+    <a href="#s7">7 · Python</a>
+    <a href="#practice">8 · Practice</a>
+    <a href="#quiz">9 · Quiz</a>
+    <a href="#summary">10 · Summary</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 16</div>
+    <h1>Extra sums of squares</h1>
+    <p class="lede">How much does a predictor add when other predictors are already in the model? This lecture measures that, and uses it to test whether one or several predictors can be dropped.</p>
+    <p style="margin-top:18px"><b>What you need to know for the exam.</b></p>
+    <ul class="keypoints">
+      <li><a href="#s2"><span class="kp-num">1</span><span>Extra sums of squares: the drop in SSE, or the rise in SSR, when predictors are added</span><span class="kp-go">Section 2</span></a></li>
+      <li><a href="#s3"><span class="kp-num">2</span><span>Splitting SSR into extra sums of squares (Eqn. 2)</span><span class="kp-go">Section 3</span></a></li>
+      <li><a href="#s4"><span class="kp-num">3</span><span>Reading the ANOVA table and using it to test predictors (the general linear test)</span><span class="kp-go">Sections 4 to 6</span></a></li>
+    </ul>
+    <div class="how"><b>How to read this page.</b> Equations sit in boxes with their symbols listed underneath. <b>Hover over (or tab to) any symbol</b> with a dotted underline to see what it means. Every chart has a legend that names each mark. The running example is a made-up coffee chain with 20 shops.</div>
+  </header>
+
+  <!-- 1 -->
+  <section class="part" id="s1">
+    <div class="eyebrow">1 · The question</div>
+    <h2>Does this predictor add anything?</h2>
+    <p>A coffee chain records 20 shops. For each one it knows:</p>
+    <ul>
+      <li><b>y = daily sales</b> (in $100s)</li>
+      <li><b>x<sub>1</sub> = foot traffic</b> (100s of people walking past per day)</li>
+      <li><b>x<sub>2</sub> = nearby offices</b> (how many office buildings within a block)</li>
+      <li><b>x<sub>3</sub> = seats</b> (how many seats inside the shop)</li>
+    </ul>
+    <p>Busy streets have both lots of walkers and lots of offices, so <b>traffic and offices overlap</b>: their correlation is <span id="r12"></span>. That overlap is what makes this lecture interesting.</p>
+    <h3>Quick recap from Lecture 14</h3>
+    <ul>
+      <li><b>SSTO</b> = how much sales vary from shop to shop in total. It's about the data only, so <b>it's the same for every model</b>: <span id="sstov"></span>.</li>
+      <li><b>SSR</b> = the part a model explains. <b>SSE</b> = the part it still misses.</li>
+      <li><b>SSTO = SSR + SSE</b>, always.</li>
+    </ul>
+    <h3>New notation: put the predictors in parentheses</h3>
+    <p>Now we fit several models, so we write which predictors each one uses:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="a">SSE(x<sub>1</sub>)</span> &nbsp;&nbsp; <span class="sym" data-d="b">SSE(x<sub>1</sub>, x<sub>2</sub>)</span> &nbsp;&nbsp; <span class="sym" data-d="c">SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</span></div>
+      <ul>
+        <li data-d="a"><b>SSE(x<sub>1</sub>)</b><span>The SSE of the model that uses <b>only traffic</b>.</span></li>
+        <li data-d="b"><b>SSE(x<sub>1</sub>, x<sub>2</sub>)</b><span>The SSE of the model that uses <b>traffic and offices</b>.</span></li>
+        <li data-d="c"><b>SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</b><span>The SSR of the model with <b>all three</b> predictors.</span></li>
+      </ul>
+    </div>
+    <p>Pick a model to see how it splits SSTO. The table lists every model so you can compare.</p>
+    <div class="panel">
+      <div class="chips" id="m-chips" role="group" aria-label="Pick a model"></div>
+      <svg class="chart" id="m-svg" viewBox="0 0 640 110" role="img" aria-label="SSTO split into SSR and SSE for the chosen model" style="margin-top:12px"></svg>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--accent)"></span>SSR: explained by the model</li>
+        <li><span class="sw" style="background:var(--valid)"></span>SSE: still missed</li>
+        <li>The whole bar is SSTO, the same for every model</li>
+      </ul>
+      <div style="overflow-x:auto;margin-top:14px"><table class="mtab" id="m-tab"></table></div>
+    </div>
+    <p>Notice two things. <b>Adding a predictor never raises SSE</b> (Lecture 14). And offices <b>alone</b> explains a lot (SSR = <span id="s2alone"></span>), but adding it to traffic barely helps. The next section measures exactly that.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="part" id="s2">
+    <div class="eyebrow">2 · Lecture 16, Section 1.1</div>
+    <h2>Extra sum of squares</h2>
+    <p>An <b>extra sum of squares</b> is how much SSE <b>drops</b> when you add one or more predictors to a model that already has others.</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="ex">SSR(x<sub>2</sub> <span class="sym" data-d="bar">|</span> x<sub>1</sub>)</span> = <span class="sym" data-d="e1">SSE(x<sub>1</sub>)</span> − <span class="sym" data-d="e12">SSE(x<sub>1</sub>, x<sub>2</sub>)</span> = <span class="sym" data-d="r">SSR(x<sub>1</sub>, x<sub>2</sub>) − SSR(x<sub>1</sub>)</span></div>
+      <ul>
+        <li data-d="ex"><b>SSR(x<sub>2</sub> | x<sub>1</sub>)</b><span>Read it "SSR of x<sub>2</sub> given x<sub>1</sub>." The <b>extra</b> variation explained by offices when traffic is <b>already in</b> the model.</span></li>
+        <li data-d="bar"><b>|</b><span>The vertical bar means "<b>given</b>." Left of it: what you're adding. Right of it: what's already in the model.</span></li>
+        <li data-d="e1"><b>SSE(x<sub>1</sub>)</b><span>The misses <b>before</b> adding offices (model with traffic only).</span></li>
+        <li data-d="e12"><b>SSE(x<sub>1</sub>, x<sub>2</sub>)</b><span>The misses <b>after</b> adding offices.</span></li>
+        <li data-d="r"><b>SSR(x<sub>1</sub>, x<sub>2</sub>) − SSR(x<sub>1</sub>)</b><span>The same number, measured as the <b>rise</b> in SSR instead of the drop in SSE.</span></li>
+      </ul>
+    </div>
+    <p class="plain">Fit the model without the new predictor, fit it with the new predictor, and see how much the misses shrink. That shrink is the extra sum of squares.</p>
+    <p><b>Why the drop in SSE equals the rise in SSR:</b> SSTO = SSR + SSE, and SSTO never changes. So whatever leaves SSE has to show up in SSR.</p>
+    <p>Pick an extra sum of squares. The chart shows SSE before and after, on the same scale.</p>
+    <div class="panel">
+      <div class="chips" id="x-chips" role="group" aria-label="Pick an extra sum of squares"></div>
+      <svg class="chart" id="x-svg" viewBox="0 0 640 170" role="img" aria-label="SSE before and after adding predictors" style="margin-top:12px"></svg>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--valid)"></span>SSE that remains after the addition</li>
+        <li><span class="sw" style="background:var(--good)"></span>The drop: the extra sum of squares</li>
+      </ul>
+      <div class="readout" id="x-read" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <h3>The big lesson: alone vs. given</h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="pieces">
+        <thead><tr><th>Quantity</th><th>Meaning</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          <tr><td class="math">SSR(x<sub>2</sub>)</td><td>Offices <b>alone</b>, with nothing else in the model</td><td class="num" id="v-ssr2"></td></tr>
+          <tr><td class="math">SSR(x<sub>2</sub> | x<sub>1</sub>)</td><td>Offices <b>added after</b> traffic</td><td class="num" id="v-ssr21"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Offices alone explains a lot, but most of it is the <b>same information</b> traffic already carries (busy streets have both). Once traffic is in, offices only adds what's left over. <b>The more two predictors overlap, the smaller the extra sum of squares.</b></p>
+  </section>
+
+  <!-- 3 -->
+  <section class="part" id="s3">
+    <div class="eyebrow">3 · Lecture 16, Section 1.2</div>
+    <h2>Splitting SSR into pieces</h2>
+    <p>Add predictors one at a time, and SSR breaks into the pieces each one adds:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="t">SSR(x<sub>1</sub>, x<sub>2</sub>)</span> = <span class="sym" data-d="p1">SSR(x<sub>1</sub>)</span> + <span class="sym" data-d="p2">SSR(x<sub>2</sub> | x<sub>1</sub>)</span><span class="eqn">(Eqn. 2)</span></div>
+      <ul>
+        <li data-d="t"><b>SSR(x<sub>1</sub>, x<sub>2</sub>)</b><span>Everything the two-predictor model explains.</span></li>
+        <li data-d="p1"><b>SSR(x<sub>1</sub>)</b><span>Piece 1: what traffic explains on its own.</span></li>
+        <li data-d="p2"><b>SSR(x<sub>2</sub> | x<sub>1</sub>)</b><span>Piece 2: what offices adds on top of traffic.</span></li>
+      </ul>
+    </div>
+    <p class="plain">The total explained = what the first predictor explains + what the second one adds after it.</p>
+    <p>With three predictors there are more pieces (Eqn. 4):</p>
+    <div class="panel"><div class="mathblock">SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) = SSR(x<sub>1</sub>) + SSR(x<sub>2</sub> | x<sub>1</sub>) + SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</div></div>
+    <p>The order is your choice (Eqns. 3, 5, 6). <b>Change the order and the pieces change, but the total stays the same.</b> Try it:</p>
+    <div class="panel">
+      <div class="chips" id="o-chips" role="group" aria-label="Pick an order"></div>
+      <svg class="chart" id="o-svg" viewBox="0 0 640 96" role="img" aria-label="SSR split into three pieces in the chosen order" style="margin-top:12px"></svg>
+      <div style="overflow-x:auto"><table class="pieces" id="o-tab" style="margin-top:6px"></table></div>
+      <p class="hint" style="margin-bottom:0">Each bar segment is one piece, in the order you picked. Small pieces are hard to see in the bar, so the table lists every value.</p>
+    </div>
+    <ul>
+      <li><b>Whoever goes first gets credit for the overlap.</b> Put offices first and it gets a big piece. Put it after traffic and its piece shrinks.</li>
+      <li>Seats is nearly useless in every order: its piece is always small.</li>
+      <li>You can also add two at once: <span class="math">SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) = SSR(x<sub>1</sub>) + SSR(x<sub>2</sub>, x<sub>3</sub> | x<sub>1</sub>)</span> (Eqn. 6).</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="part" id="s4">
+    <div class="eyebrow">4 · Lecture 16, Section 1.3</div>
+    <h2>The ANOVA table with the pieces</h2>
+    <p>This is the table you met at the end of Lecture 15. Now you know what each row is:</p>
+    <div class="panel" style="overflow-x:auto">
+      <table class="pieces">
+        <thead><tr><th>Source</th><th>SS</th><th class="num">df</th><th>MS</th></tr></thead>
+        <tbody>
+          <tr><td><b>Regression</b></td><td class="math">SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</td><td class="num">3</td><td class="math">MSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</td></tr>
+          <tr><td>&nbsp;&nbsp;x<sub>1</sub></td><td class="math">SSR(x<sub>1</sub>)</td><td class="num">1</td><td class="math">MSR(x<sub>1</sub>)</td></tr>
+          <tr><td>&nbsp;&nbsp;x<sub>2</sub> | x<sub>1</sub></td><td class="math">SSR(x<sub>2</sub> | x<sub>1</sub>)</td><td class="num">1</td><td class="math">MSR(x<sub>2</sub> | x<sub>1</sub>)</td></tr>
+          <tr><td>&nbsp;&nbsp;x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub></td><td class="math">SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</td><td class="num">1</td><td class="math">MSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</td></tr>
+          <tr><td><b>Error</b></td><td class="math">SSE(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</td><td class="num">n − 4</td><td class="math">MSE(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</td></tr>
+          <tr><td><b>Total</b></td><td class="math">SSTO</td><td class="num">n − 1</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Each piece adds <b>one predictor</b>, so each has <b>df = 1</b>. That makes its MS equal to its SS.</li>
+      <li>The three pieces add up to the Regression row.</li>
+      <li>Error has n − 4 df because the full model has 4 coefficients (β<sub>0</sub> to β<sub>3</sub>). Here n = 20, so 16.</li>
+    </ul>
+    <p>Python's <code>sm.stats.anova_lm</code> prints the pieces, but not the Regression total. The right-hand column shows what each row is:</p>
+    <pre class="out">lm = smf.ols('sales ~ traffic + offices + seats', data=df).fit()
+sm.stats.anova_lm(lm)</pre>
+    <div class="out"><table>
+      <thead><tr><th></th><th>df</th><th>sum_sq</th><th>mean_sq</th><th>F</th><th>PR(&gt;F)</th><th style="text-align:left">This row is</th></tr></thead>
+      <tbody id="an1"></tbody>
+    </table></div>
+    <p>Add the first three sum_sq values and you get SSR for the full model: <span id="an1sum"></span>.</p>
+    <div class="callout accent"><p><b>The order in the formula is the order of the pieces.</b> <code>'sales ~ traffic + offices + seats'</code> gives SSR(traffic), then SSR(offices | traffic), then SSR(seats | traffic, offices). Write the formula in a different order and you get different rows.</p></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="part" id="s5">
+    <div class="eyebrow">5 · Lecture 16, Section 1.4.1</div>
+    <h2>Testing whether one predictor can be dropped</h2>
+    <p><b>Question:</b> with traffic and offices in the model, can we drop seats?</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="h0">H<sub>0</sub>: β<sub>3</sub> = 0</span> &nbsp;&nbsp; vs. &nbsp;&nbsp; <span class="sym" data-d="ha">H<sub>a</sub>: β<sub>3</sub> ≠ 0</span><span class="eqn">(Eqn. 8)</span></div>
+      <ul>
+        <li data-d="h0"><b>H<sub>0</sub></b><span>Seats adds nothing once traffic and offices are in. It <b>can be dropped</b>.</span></li>
+        <li data-d="ha"><b>H<sub>a</sub></b><span>Seats does add something. Keep it.</span></li>
+      </ul>
+    </div>
+    <h3>The general linear test: full model vs. reduced model</h3>
+    <ul class="steps">
+      <li><span><b>Full model</b> (Eqn. 7): all three predictors. Its error is <b>SSE(F)</b> = SSE(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>), with df<sub>F</sub> = n − 4.</span></li>
+      <li><span><b>Reduced model</b> (Eqn. 9): what the model becomes if H<sub>0</sub> is true, so seats is removed. Its error is <b>SSE(R)</b> = SSE(x<sub>1</sub>, x<sub>2</sub>), with df<sub>R</sub> = n − 3.</span></li>
+      <li><span><b>Compare:</b> if removing seats makes the misses grow a lot, seats was doing real work. If they barely grow, drop it.</span></li>
+    </ul>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="F">F*</span> = <span class="frac"><span><span class="sym" data-d="num">SSE(R) − SSE(F)</span></span><span><span class="sym" data-d="dfd">df<sub>R</sub> − df<sub>F</sub></span></span></span> ÷ <span class="frac"><span><span class="sym" data-d="den">SSE(F)</span></span><span>df<sub>F</sub></span></span></div>
+      <ul>
+        <li data-d="num"><b>SSE(R) − SSE(F)</b><span>How much the misses grow when seats is removed. That's exactly the extra sum of squares <b>SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</b>.</span></li>
+        <li data-d="dfd"><b>df<sub>R</sub> − df<sub>F</sub></b><span>How many predictors were removed: (n − 3) − (n − 4) = 1.</span></li>
+        <li data-d="den"><b>SSE(F) / df<sub>F</sub></b><span>The full model's MSE, our estimate of σ².</span></li>
+        <li data-d="F"><b>F*</b><span>Growth in misses per removed predictor, compared with the typical noise. Big means the removed predictor mattered.</span></li>
+      </ul>
+    </div>
+    <p>Since the numerator is an extra sum of squares with 1 df, this simplifies to (Eqn. 10):</p>
+    <div class="panel"><div class="mathblock">F* = <span class="frac"><span>MSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</span><span>MSE(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</span></span> = <span class="frac"><span id="f1num"></span><span id="f1den"></span></span> = <b id="f1val"></b></div></div>
+    <p class="plain">Divide the extra piece for seats by the full model's MSE. That's the F already printed in the seats row of the anova_lm table.</p>
+    <div class="panel">
+      <div class="slider-row"><span>Significance level α:</span>
+        <div class="seg" role="group" aria-label="Alpha" id="a1seg">
+          <button type="button" data-a="0.1" aria-pressed="false">0.10</button>
+          <button type="button" data-a="0.05" aria-pressed="true">0.05</button>
+          <button type="button" data-a="0.01" aria-pressed="false">0.01</button>
+        </div></div>
+      <svg class="chart" id="f1-svg" viewBox="0 0 640 250" role="img" aria-label="F distribution with 1 and 16 df, the cutoff, and F star"></svg>
+      <ul class="legend">
+        <li><span class="sw line" style="background:var(--accent)"></span>How F* would be spread out if H₀ were true</li>
+        <li><span class="sw" style="background:var(--valid);opacity:.55"></span>Shaded tail: area α, the "conclude Hₐ" zone</li>
+        <li><span class="sw line" style="background:var(--valid)"></span>Cutoff F(1 − α; 1, 16)</li>
+        <li><span class="sw dia" style="background:var(--ink)"></span>Our F*</li>
+      </ul>
+      <div class="readout" id="f1-read" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <div class="callout"><p><b>Same answer as the t test.</b> For one predictor, F* = (t*)². The summary output gives seats t = <span id="tseats"></span>, and <span id="tsq"></span>, the same F*. Same p-value too. The F version matters because it extends to testing <b>several</b> predictors at once.</p></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="part" id="s6">
+    <div class="eyebrow">6 · Lecture 16, Section 1.4.2</div>
+    <h2>Testing whether several predictors can be dropped</h2>
+    <p><b>Question:</b> can we drop <b>both</b> offices and seats, and keep only traffic?</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="h0">H<sub>0</sub>: β<sub>2</sub> = β<sub>3</sub> = 0</span> &nbsp;&nbsp; vs. &nbsp;&nbsp; <span class="sym" data-d="ha">H<sub>a</sub>: not both are 0</span><span class="eqn">(Eqn. 11)</span></div>
+      <ul>
+        <li data-d="h0"><b>H<sub>0</sub></b><span>Once traffic is in, offices and seats together add nothing. Drop both.</span></li>
+        <li data-d="ha"><b>H<sub>a</sub></b><span>At least one of them adds something.</span></li>
+      </ul>
+    </div>
+    <p>Same recipe. The reduced model keeps only traffic: SSE(R) = SSE(x<sub>1</sub>), with df<sub>R</sub> = n − 2. Now <b>two</b> predictors are removed, so the numerator has <b>2 df</b>:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="F">F*</span> = <span class="frac"><span><span class="sym" data-d="ex">SSR(x<sub>2</sub>, x<sub>3</sub> | x<sub>1</sub>)</span></span><span><span class="sym" data-d="two">2</span></span></span> ÷ <span class="sym" data-d="mse">MSE(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</span><span class="eqn">(Eqn. 13)</span></div>
+      <ul>
+        <li data-d="ex"><b>SSR(x<sub>2</sub>, x<sub>3</sub> | x<sub>1</sub>)</b><span>The extra explained by adding offices and seats together after traffic. From the table: SSR(x<sub>2</sub> | x<sub>1</sub>) + SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>).</span></li>
+        <li data-d="two"><b>2</b><span>Two predictors removed, so 2 df: (n − 2) − (n − 4).</span></li>
+        <li data-d="mse"><b>MSE(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</b><span>The full model's MSE.</span></li>
+      </ul>
+    </div>
+    <div class="panel"><div class="mathblock" id="f2block"></div></div>
+    <div class="panel">
+      <div class="slider-row"><span>Significance level α:</span>
+        <div class="seg" role="group" aria-label="Alpha" id="a2seg">
+          <button type="button" data-a="0.1" aria-pressed="false">0.10</button>
+          <button type="button" data-a="0.05" aria-pressed="true">0.05</button>
+          <button type="button" data-a="0.01" aria-pressed="false">0.01</button>
+        </div></div>
+      <svg class="chart" id="f2-svg" viewBox="0 0 640 250" role="img" aria-label="F distribution with 2 and 16 df, the cutoff, and F star"></svg>
+      <ul class="legend">
+        <li><span class="sw line" style="background:var(--accent)"></span>How F* would be spread out if H₀ were true</li>
+        <li><span class="sw" style="background:var(--valid);opacity:.55"></span>Shaded tail: area α</li>
+        <li><span class="sw line" style="background:var(--valid)"></span>Cutoff F(1 − α; 2, 16)</li>
+        <li><span class="sw dia" style="background:var(--ink)"></span>Our F*</li>
+      </ul>
+      <div class="readout" id="f2-read" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <p>Flip α between 0.05 and 0.01 and the conclusion flips. F* sits just past the 0.05 cutoff, much like the lecture's example, which landed right on the boundary. When a result is that close, the lecture's advice is to look further (other diagnostics, the size of the effects) before deciding.</p>
+    <div class="callout"><p><b>Why not just run two t tests?</b> Each t test asks about one predictor with the other still in the model. Offices and traffic overlap, so each can look weak on its own while the pair still matters. The several-predictor F test asks the right question directly: can both go <b>at the same time</b>?</p></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="part" id="s7">
+    <div class="eyebrow">7 · In Python</div>
+    <h2>Getting these numbers from the software</h2>
+    <p class="tag-lbl">The pieces, in formula order</p>
+    <pre class="out">lm = smf.ols('sales ~ traffic + offices + seats', data=df).fit()
+sm.stats.anova_lm(lm)            # rows: SSR(x1), SSR(x2|x1), SSR(x3|x1,x2), SSE</pre>
+    <p class="tag-lbl">A different order gives different pieces</p>
+    <pre class="out">lm2 = smf.ols('sales ~ offices + traffic + seats', data=df).fit()
+sm.stats.anova_lm(lm2)           # rows: SSR(x2), SSR(x1|x2), SSR(x3|x1,x2), SSE</pre>
+    <div class="out"><table>
+      <thead><tr><th></th><th>df</th><th>sum_sq</th><th>F</th><th>PR(&gt;F)</th><th style="text-align:left">This row is</th></tr></thead>
+      <tbody id="an2"></tbody>
+    </table></div>
+    <p>Offices jumps from <span id="cmpA"></span> to <span id="cmpB"></span> just by going first. The seats row and the Residual row don't change, because they come after the same predictors.</p>
+    <p class="tag-lbl">A shortcut for the general linear test (not in the lecture, but handy)</p>
+    <pre class="out">reduced = smf.ols('sales ~ traffic', data=df).fit()
+full    = smf.ols('sales ~ traffic + offices + seats', data=df).fit()
+sm.stats.anova_lm(reduced, full)  # compares the two models directly</pre>
+    <div class="out"><table>
+      <thead><tr><th></th><th>df_resid</th><th>ssr</th><th>df_diff</th><th>ss_diff</th><th>F</th><th>Pr(&gt;F)</th></tr></thead>
+      <tbody id="an3"></tbody>
+    </table></div>
+    <p>Careful with the names: in this output <b>ssr is the SSE</b> of each model. Row 0 is the reduced model, row 1 the full model. <b>ss_diff</b> is the extra sum of squares, and F and Pr(&gt;F) are the Section 6 test.</p>
+  </section>
+
+  <!-- 8 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">8 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>No heavy math. You'll read tables and do simple subtraction. Try each problem before opening the solution.</p>
+    <div class="prob-tools"><span class="hint">5 problems</span><button type="button" class="btn ghost" id="toggle-all">Show all solutions</button></div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Extra sums of squares</span><h4>House prices</h4></div>
+      <p>A model predicts house price from square footage (x<sub>1</sub>) and number of bedrooms (x<sub>2</sub>). SSTO = 1000. The software gives:</p>
+      <div style="overflow-x:auto"><table class="pieces">
+        <thead><tr><th>Model</th><th class="num">SSE</th></tr></thead>
+        <tbody>
+          <tr><td>square footage only</td><td class="num">300</td></tr>
+          <tr><td>bedrooms only</td><td class="num">520</td></tr>
+          <tr><td>both</td><td class="num">285</td></tr>
+        </tbody>
+      </table></div>
+      <ol type="a"><li>Find SSR(x<sub>2</sub>) and SSR(x<sub>2</sub> | x<sub>1</sub>).</li><li>Explain in words why they're so different.</li><li>Find SSR(x<sub>1</sub> | x<sub>2</sub>). What does it tell you?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> SSR(x<sub>2</sub>) = SSTO − SSE(x<sub>2</sub>) = 1000 − 520 = <span class="answer">480</span>. SSR(x<sub>2</sub> | x<sub>1</sub>) = SSE(x<sub>1</sub>) − SSE(x<sub>1</sub>, x<sub>2</sub>) = 300 − 285 = <span class="answer">15</span>.</p>
+        <p class="why"><b class="k">Why subtract this way:</b> an extra sum of squares is the drop in SSE when the new predictor is added. Before: square footage only (300). After: both (285).</p>
+        <p><b>(b)</b> Bigger houses have more bedrooms, so the two carry mostly the <b>same information</b>. Alone, bedrooms explains a lot (480). But once square footage is in, bedrooms only adds what square footage didn't already cover (15).</p>
+        <p><b>(c)</b> SSR(x<sub>1</sub> | x<sub>2</sub>) = SSE(x<sub>2</sub>) − SSE(x<sub>1</sub>, x<sub>2</sub>) = 520 − 285 = <span class="answer">235</span>. Square footage still adds a lot even after bedrooms. So square footage carries information bedrooms doesn't, but not the other way around.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Order of the pieces</span><h4>Two orders, two tables</h4></div>
+      <p>Same house data, now with a third predictor, house age (x<sub>3</sub>). Two analysts run <code>anova_lm</code> with different formula orders:</p>
+      <p class="tag-lbl">Analyst A: price ~ sqft + bedrooms + age</p>
+      <div class="out"><table><thead><tr><th></th><th>df</th><th>sum_sq</th></tr></thead><tbody>
+        <tr><td>sqft</td><td>1.0</td><td>700.0</td></tr><tr><td>bedrooms</td><td>1.0</td><td>15.0</td></tr><tr><td>age</td><td>1.0</td><td>60.0</td></tr><tr><td>Residual</td><td>16.0</td><td>225.0</td></tr></tbody></table></div>
+      <p class="tag-lbl">Analyst B: price ~ bedrooms + sqft + age</p>
+      <div class="out"><table><thead><tr><th></th><th>df</th><th>sum_sq</th></tr></thead><tbody>
+        <tr><td>bedrooms</td><td>1.0</td><td>480.0</td></tr><tr><td>sqft</td><td>1.0</td><td>235.0</td></tr><tr><td>age</td><td>1.0</td><td>60.0</td></tr><tr><td>Residual</td><td>16.0</td><td>225.0</td></tr></tbody></table></div>
+      <ol type="a"><li>Write what each row of A is, in SSR( | ) notation.</li><li>Why did the bedrooms row change from 15 to 480?</li><li>Why are the age and Residual rows the same in both?</li><li>What is SSR for the full model?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> SSR(sqft) = 700, SSR(bedrooms | sqft) = 15, SSR(age | sqft, bedrooms) = 60, and Residual = SSE(sqft, bedrooms, age) = 225.</p>
+        <p><b>(b)</b> In A, bedrooms comes <b>after</b> sqft, so it only gets the extra beyond sqft. In B it comes <b>first</b>, so it gets credit for everything it explains alone, including the part it shares with sqft. <span class="answer">Whoever goes first gets the overlap.</span></p>
+        <p><b>(c)</b> In both tables, age comes last, after the same two predictors, so it's SSR(age | sqft, bedrooms) both times. The Residual is the full model's SSE, and both analysts fit the same full model.</p>
+        <p><b>(d)</b> Add the three pieces from either table: 700 + 15 + 60 = <span class="answer">775</span> (or 480 + 235 + 60 = 775). Check: SSTO − SSE = 1000 − 225 = 775.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">Dropping one predictor</span><h4>Can age go?</h4></div>
+      <p>From Analyst A's full output, the age row also shows <b>F = 4.27</b> and <b>PR(&gt;F) = 0.055</b>. The summary output gives age t = −2.07.</p>
+      <ol type="a"><li>State H<sub>0</sub> and H<sub>a</sub>, and name the full and reduced models.</li><li>What do you conclude at α = 0.05? At α = 0.10?</li><li>How are F and t related here?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> H<sub>0</sub>: β<sub>3</sub> = 0 (age can be dropped, given sqft and bedrooms). H<sub>a</sub>: β<sub>3</sub> ≠ 0. Full model: sqft, bedrooms, and age. Reduced model: sqft and bedrooms.</p>
+        <p><b>(b)</b> At α = 0.05: 0.055 &gt; 0.05, so <span class="answer">conclude H<sub>0</sub>: age can be dropped</span>. At α = 0.10: 0.055 &lt; 0.10, so <span class="answer">conclude H<sub>a</sub>: keep age</span>. The p-value is right on the edge, so the choice of α decides it.</p>
+        <p class="why"><b class="k">Why the age row works for this test:</b> age is listed last, so its row is SSR(age | sqft, bedrooms), exactly the extra sum of squares the test needs. Its F is that piece divided by the full model's MSE.</p>
+        <p><b>(c)</b> F = t². Here (−2.07)² = 4.28, which matches 4.27 up to rounding. For one predictor, the F test and the t test are the same test.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">Dropping several predictors</span><h4>Can bedrooms and age both go?</h4></div>
+      <p>Using Analyst A's table (n = 20, full-model MSE = 225 / 16 = 14.06), test whether bedrooms and age can both be dropped, keeping only sqft. The software reports F* = 2.67 and p = 0.10.</p>
+      <ol type="a"><li>State H<sub>0</sub> and H<sub>a</sub>.</li><li>Which extra sum of squares goes in the numerator? Find it from the table.</li><li>What are the numerator and denominator df?</li><li>What do you conclude at α = 0.05?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> H<sub>0</sub>: β<sub>2</sub> = β<sub>3</sub> = 0 (both can be dropped). H<sub>a</sub>: not both are 0.</p>
+        <p><b>(b)</b> <span class="answer">SSR(bedrooms, age | sqft) = 15 + 60 = 75.</span> It's the extra explained by adding both after sqft, which is the bedrooms row plus the age row in A's table.</p>
+        <p><b>(c)</b> Numerator: <span class="answer">2</span> (two predictors removed). Denominator: <span class="answer">n − 4 = 16</span> (the full model's error df). That's how F* = (75 / 2) ÷ 14.06 = 2.67.</p>
+        <p><b>(d)</b> p = 0.10 &gt; 0.05, so <span class="answer">conclude H<sub>0</sub>: both can be dropped together.</span> Interesting twist: age alone was borderline in Problem 3, but averaged with nearly useless bedrooms, the pair isn't significant.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Reading the table carefully</span><h4>Two p-values for offices</h4></div>
+      <p>For the coffee data, the anova_lm table (order traffic + offices + seats) gives offices p = <span id="p5a"></span>, but the summary output gives offices P&gt;|t| = <span id="p5b"></span>. Same data, same full model.</p>
+      <ol type="a"><li>What question does each p-value answer?</li><li>Why can the answers differ?</li><li>How would you get the summary's p-value from anova_lm?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> The anova_lm row tests <b>SSR(offices | traffic)</b>: does offices add anything <b>beyond traffic</b>? The summary's t test asks: does offices add anything <b>beyond traffic and seats</b>?</p>
+        <p><b>(b)</b> They're different extra sums of squares, because different predictors are already in the model. Offices adds more on top of traffic alone than on top of traffic and seats, so its p-value is smaller in the anova_lm row.</p>
+        <p><b>(c)</b> Put offices <b>last</b> in the formula: <code>'sales ~ traffic + seats + offices'</code>. Then its row is SSR(offices | traffic, seats), and its p-value matches the summary's. <span class="answer">The last row in anova_lm always matches the summary's t test.</span></p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 9 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">9 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 8</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 10 SUMMARY -->
+  <section class="part" id="summary">
+    <div class="eyebrow">10 · Summary</div>
+    <h2>Lecture 16 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Extra sum of squares</h4><p>SSR(x<sub>2</sub> | x<sub>1</sub>) = SSE(x<sub>1</sub>) − SSE(x<sub>1</sub>, x<sub>2</sub>) = SSR(x<sub>1</sub>, x<sub>2</sub>) − SSR(x<sub>1</sub>). What x<sub>2</sub> adds once x<sub>1</sub> is in. "|" means "given."</p></div>
+      <div class="card"><h4>Why both ways match</h4><p>SSTO = SSR + SSE and SSTO is fixed, so any drop in SSE is the same rise in SSR.</p></div>
+      <div class="card"><h4>Overlap</h4><p>Correlated predictors share information. Alone, each looks strong. Added after the other, each adds little.</p></div>
+      <div class="card"><h4>Splitting SSR</h4><p>SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) = SSR(x<sub>1</sub>) + SSR(x<sub>2</sub> | x<sub>1</sub>) + SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>). Order changes the pieces, not the total.</p></div>
+      <div class="card"><h4>ANOVA table</h4><p>anova_lm: one row per piece, in formula order, each with 1 df. The pieces add up to SSR. The last row equals the summary's t test.</p></div>
+      <div class="card"><h4>General linear test</h4><p>F* = [(SSE(R) − SSE(F)) / (df<sub>R</sub> − df<sub>F</sub>)] ÷ [SSE(F) / df<sub>F</sub>]. The numerator is an extra sum of squares.</p></div>
+      <div class="card"><h4>Drop one</h4><p>H<sub>0</sub>: β<sub>k</sub> = 0. F* = MSR(x<sub>k</sub> | others) / MSE(full), df (1, n − p). Same as the t test: F = t².</p></div>
+      <div class="card"><h4>Drop several</h4><p>H<sub>0</sub>: several β's = 0. Numerator = their joint extra SS divided by how many were removed. df (q, n − p) for q removed.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const D = {"traffic": [5.9, 8.2, 3.5, 4.6, 6.2, 3.8, 3.4, 3.0, 5.2, 4.7, 7.2, 8.4, 4.8, 2.1, 3.0, 2.0, 3.9, 2.9, 5.7, 9.0], "offices": [11, 15, 7, 7, 9, 5, 5, 4, 8, 7, 10, 12, 8, 7, 5, 8, 8, 6, 11, 19], "seats": [34, 31, 18, 34, 32, 35, 36, 22, 22, 27, 19, 28, 45, 45, 19, 43, 20, 31, 37, 43], "sales": [19.6, 29.7, 14.0, 17.1, 18.2, 16.5, 13.2, 10.2, 15.1, 15.9, 18.4, 22.5, 16.8, 13.1, 13.6, 8.2, 13.3, 12.3, 18.0, 32.0], "ssto": 642.226, "models": {"none": {"ssr": 0.0, "sse": 642.226}, "traffic": {"ssr": 532.344, "sse": 109.881}, "offices": {"ssr": 511.747, "sse": 130.478}, "seats": {"ssr": 21.334, "sse": 620.891}, "traffic+offices": {"ssr": 563.516, "sse": 78.71}, "traffic+seats": {"ssr": 554.144, "sse": 88.082}, "offices+seats": {"ssr": 514.125, "sse": 128.101}, "traffic+offices+seats": {"ssr": 567.712, "sse": 74.514}}, "orders": {"traffic+offices+seats": {"ss": [532.344, 31.172, 4.196, 74.514], "F": [114.308, 6.693, 0.901], "p": [1.08e-08, 0.0199, 0.357]}, "traffic+seats+offices": {"ss": [532.344, 21.8, 13.568, 74.514], "F": [114.308, 4.681, 2.913], "p": [1.08e-08, 0.046, 0.107]}, "offices+traffic+seats": {"ss": [511.747, 51.769, 4.196, 74.514], "F": [109.885, 11.116, 0.901], "p": [1.42e-08, 0.00421, 0.357]}, "offices+seats+traffic": {"ss": [511.747, 2.377, 53.587, 74.514], "F": [109.885, 0.51, 11.507], "p": [1.42e-08, 0.485, 0.00372]}, "seats+traffic+offices": {"ss": [21.334, 532.81, 13.568, 74.514], "F": [4.581, 114.408, 2.913], "p": [0.0481, 1.07e-08, 0.107]}, "seats+offices+traffic": {"ss": [21.334, 492.79, 53.587, 74.514], "F": [4.581, 105.815, 11.507], "p": [0.0481, 1.85e-08, 0.00372]}}, "full": {"params": [1.9222, 1.7543, 0.5243, 0.0613], "se": [2.217, 0.517, 0.307, 0.065], "t": [0.867, 3.392, 1.707, 0.949], "p": [0.399, 0.00372, 0.107, 0.357], "mse": 4.6571, "sse": 74.514, "ssr": 567.712, "F": 40.634, "Fp": 1.04e-07, "r2": 0.884, "r2a": 0.8622}, "corr": [[1.0, 0.91, 0.893, 0.182], [0.91, 1.0, 0.855, -0.002], [0.893, 0.855, 1.0, 0.27], [0.182, -0.002, 0.27, 1.0]], "F23": 3.797, "p23": 0.0447, "c1": {"0.1": 3.048, "0.05": 4.494, "0.01": 8.531}, "c2": {"0.1": 2.668, "0.05": 3.634, "0.01": 6.226}};
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+function ticks(lo, hi, want = 5){ const span = hi - lo, raw = span / want, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= want + 1); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function frame(svg, o){
+  svg.innerHTML = '';
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const L = o.L || 48, R = W - (o.Rpad || 14), T = 12, B = H - (o.xlab ? 38 : 22);
+  const px = x => L + (x - o.x0) / (o.x1 - o.x0) * (R - L), py = y => B - (y - o.y0) / (o.y1 - o.y0) * (B - T);
+  if (!o.noY) ticks(o.y0, o.y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+  if (!o.noX) ticks(o.x0, o.x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+  svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+  if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 5, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+  if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+  const path = (f, a = o.x0, b = o.x1, cls = 'fit', extra = {}) => { const pts = []; for (let k = 0; k <= 80; k++){ const x = a + (b - a) * k / 80, y = f(x); if (y >= o.y0 - 1e-9 && y <= o.y1 + 1e-9) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); } return svgEl('path', {d: pts.join(' '), class: cls, ...extra}, svg); };
+  return {px, py, L, R, T, B, path};
+}
+function matHTML(rows, cols, heads, cls){
+  let h = `<div class="mat" style="grid-template-columns:repeat(${cols}, auto)">`;
+  if (heads) heads.forEach(t => h += `<span class="head">${t}</span>`);
+  rows.forEach((r, i) => r.forEach((c, j) => h += `<span data-r="${i}" data-c="${j}" class="${cls ? cls(i, j) : ''}">${c}</span>`));
+  return h + '</div>';
+}
+const lab = (inner, name, shape) => `<div class="mlab">${inner}<span>${name}${shape ? ` <span class="shape">${shape}</span>` : ''}</span></div>`;
+/* decoders: hover or focus a symbol to highlight its meaning, and the reverse */
+document.querySelectorAll('.decoder').forEach(d => {
+  const on = k => { d.querySelectorAll('.on').forEach(n => n.classList.remove('on')); d.querySelectorAll(`[data-d="${k}"]`).forEach(n => n.classList.add('on')); };
+  const off = () => d.querySelectorAll('.on').forEach(n => n.classList.remove('on'));
+  d.querySelectorAll('[data-d]').forEach(n => {
+    if (n.classList.contains('sym')) n.setAttribute('tabindex', '0');
+    n.addEventListener('mouseenter', () => on(n.dataset.d)); n.addEventListener('focus', () => on(n.dataset.d));
+    n.addEventListener('mouseleave', off); n.addEventListener('blur', off);
+  });
+});
+/* show or hide all solutions */
+(function(){
+  const btn = document.getElementById('toggle-all');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('details.sol')];
+    const open = !all.every(x => x.open);
+    all.forEach(x => x.open = open);
+    btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+  });
+})();
+
+(function(){
+  const M = D.models, SSTO = D.ssto, FULL = D.full;
+  const NAME = {traffic: 'traffic', offices: 'offices', seats: 'seats'};
+  const XS = {traffic: 'x₁', offices: 'x₂', seats: 'x₃'};
+  const f2 = v => fmt(v, 2);
+  document.getElementById('r12').textContent = 'r = ' + fmt(D.corr[1][2], 2);
+  document.getElementById('sstov').textContent = 'SSTO = ' + f2(SSTO);
+  document.getElementById('s2alone').textContent = f2(M.offices.ssr);
+
+  /* 1. model explorer */
+  (function(){
+    const L = [['none', 'No predictors'], ['traffic', 'Traffic'], ['offices', 'Offices'], ['seats', 'Seats'], ['traffic+offices', 'Traffic + offices'], ['traffic+offices+seats', 'All three']];
+    const chips = document.getElementById('m-chips'), svg = document.getElementById('m-svg'), tab = document.getElementById('m-tab');
+    chips.innerHTML = L.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join('');
+    const lab = k => k === 'none' ? 'none (just the average)' : k.split('+').map(n => `${NAME[n]} (${XS[n]})`).join(', ');
+    function show(k){
+      chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+      const m = M[k], X0 = 20, W = 600, sx = v => v / SSTO * W;
+      svg.innerHTML = '';
+      svgEl('rect', {x: X0, y: 30, width: sx(m.ssr), height: 34, fill: 'var(--accent)', rx: 3}, svg);
+      svgEl('rect', {x: X0 + sx(m.ssr), y: 30, width: sx(m.sse), height: 34, fill: 'var(--valid)', rx: 3}, svg);
+      svgEl('text', {x: X0, y: 20, class: 'lbl', fill: 'var(--accent)'}, svg).textContent = 'SSR = ' + f2(m.ssr);
+      svgEl('text', {x: X0 + W, y: 20, class: 'lbl', fill: 'var(--valid)', 'text-anchor': 'end'}, svg).textContent = 'SSE = ' + f2(m.sse);
+      svgEl('text', {x: X0 + W / 2, y: 90, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = 'SSTO = ' + f2(SSTO) + ' (the whole bar)';
+      tab.querySelectorAll('tr[data-k]').forEach(r => r.classList.toggle('sel', r.dataset.k === k));
+    }
+    tab.innerHTML = '<thead><tr><th>Predictors in the model</th><th class="num">SSR</th><th class="num">SSE</th></tr></thead><tbody>' +
+      Object.keys(M).map(k => `<tr data-k="${k}"><td>${lab(k)}</td><td class="num">${f2(M[k].ssr)}</td><td class="num">${f2(M[k].sse)}</td></tr>`).join('') + '</tbody>';
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+    show('traffic');
+  })();
+
+  /* 2. extra SS explorer */
+  (function(){
+    const C = [
+      {lab: 'offices | traffic', note: 'SSR(x₂ | x₁)', from: 'traffic', to: 'traffic+offices', add: 'offices', base: 'traffic'},
+      {lab: 'seats | traffic, offices', note: 'SSR(x₃ | x₁, x₂)', from: 'traffic+offices', to: 'traffic+offices+seats', add: 'seats', base: 'traffic and offices'},
+      {lab: 'offices, seats | traffic', note: 'SSR(x₂, x₃ | x₁)', from: 'traffic', to: 'traffic+offices+seats', add: 'offices and seats', base: 'traffic'},
+      {lab: 'offices alone', note: 'SSR(x₂)', from: 'none', to: 'offices', add: 'offices', base: 'nothing'}
+    ];
+    const chips = document.getElementById('x-chips'), svg = document.getElementById('x-svg'), read = document.getElementById('x-read');
+    chips.innerHTML = C.map((c, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${c.lab}</button>`).join('');
+    const nice = k => k === 'none' ? 'no predictors' : k.split('+').join(' + ');
+    const xn = k => k === 'none' ? 'SSTO' : 'SSE(' + k.split('+').map(n => XS[n]).join(', ') + ')';
+    function show(i){
+      const c = C[i], a = M[c.from].sse, b = M[c.to].sse, ex = a - b;
+      chips.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.i === i)));
+      svg.innerHTML = '';
+      const X0 = 190, W = 420, mx = a, sx = v => v / mx * W;
+      const row = (y, label, sub) => { svgEl('text', {x: 10, y: y + 15, class: 'lbl', fill: 'var(--ink)'}, svg).textContent = label; svgEl('text', {x: 10, y: y + 31, class: 'tick'}, svg).textContent = sub; };
+      row(20, 'Before: ' + (c.from === 'none' ? 'SSTO' : xn(c.from)), nice(c.from));
+      svgEl('rect', {x: X0, y: 20, width: sx(a), height: 30, fill: 'var(--valid)', rx: 3}, svg);
+      svgEl('text', {x: X0 + 8, y: 40, class: 'lbl', fill: '#fff', style: 'stroke:none'}, svg).textContent = f2(a);
+      row(80, 'After: ' + xn(c.to), nice(c.to));
+      svgEl('rect', {x: X0, y: 80, width: sx(b), height: 30, fill: 'var(--valid)', rx: 3}, svg);
+      svgEl('rect', {x: X0 + sx(b), y: 80, width: Math.max(2, sx(ex)), height: 30, fill: 'var(--good)', rx: 3}, svg);
+      svgEl('text', {x: X0 + 8, y: 100, class: 'lbl', fill: '#fff', style: 'stroke:none'}, svg).textContent = f2(b);
+      const mid = X0 + sx(b) + sx(ex) / 2;
+      svgEl('path', {d: `M${X0 + sx(b)},118 L${X0 + sx(b)},124 L${X0 + sx(a)},124 L${X0 + sx(a)},118`, fill: 'none', stroke: 'var(--good)', 'stroke-width': 1.5}, svg);
+      svgEl('text', {x: Math.min(mid, X0 + W - 4), y: 142, class: 'lbl', fill: 'var(--good)', 'text-anchor': mid > X0 + W - 120 ? 'end' : 'middle'}, svg).textContent = 'drop = ' + f2(ex);
+      svgEl('text', {x: X0, y: 162, class: 'tick'}, svg).textContent = 'Bars use the same scale. The green piece is how much SSE shrank.';
+      read.innerHTML = `<b>${c.note} = ${f2(a)} − ${f2(b)} = ${f2(ex)}</b>. Adding ${c.add} to a model with ${c.base} cuts the misses by ${f2(ex)}. ` +
+        (i === 3 ? 'Starting from no predictors, this is just offices\' own SSR.' : `Same as the rise in SSR: ${f2(M[c.to].ssr)} − ${f2(M[c.from].ssr)} = ${f2(M[c.to].ssr - M[c.from].ssr)}.`);
+    }
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+    show(0);
+    document.getElementById('v-ssr2').textContent = f2(M.offices.ssr);
+    document.getElementById('v-ssr21').textContent = f2(M.traffic.sse - M['traffic+offices'].sse);
+  })();
+
+  /* 3. decomposition by order */
+  (function(){
+    const keys = Object.keys(D.orders), chips = document.getElementById('o-chips'), svg = document.getElementById('o-svg'), tab = document.getElementById('o-tab');
+    const COL = ['var(--accent)', 'var(--good)', 'var(--valid)'];
+    chips.innerHTML = keys.map(k => `<button type="button" class="chip" data-k="${k}" aria-pressed="false">${k.split('+').join(' → ')}</button>`).join('');
+    function show(k){
+      chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+      const ord = k.split('+'), ss = D.orders[k].ss.slice(0, 3), tot = ss.reduce((a, b) => a + b, 0);
+      svg.innerHTML = ''; const X0 = 20, W = 600; let x = X0;
+      ss.forEach((v, i) => { const w = v / tot * W; svgEl('rect', {x, y: 24, width: Math.max(w, 1.5), height: 34, fill: COL[i]}, svg); x += w; });
+      svgEl('text', {x: X0, y: 16, class: 'lbl', fill: 'var(--ink)'}, svg).textContent = 'SSR for the full model = ' + f2(tot);
+      svgEl('text', {x: X0 + W, y: 80, class: 'tick', 'text-anchor': 'end'}, svg).textContent = 'Total is the same for every order';
+      let h = '<thead><tr><th>Bar color</th><th>Piece</th><th>Meaning</th><th class="num">Value</th></tr></thead><tbody>';
+      ord.forEach((n, i) => {
+        const prev = ord.slice(0, i), note = prev.length ? `SSR(${XS[n]} | ${prev.map(p => XS[p]).join(', ')})` : `SSR(${XS[n]})`;
+        const mean = prev.length ? `${n} added after ${prev.join(' and ')}` : `${n} on its own`;
+        h += `<tr><td><span class="sw" style="background:${COL[i]}"></span></td><td class="math">${note}</td><td>${mean}</td><td class="num">${f2(ss[i])}</td></tr>`;
+      });
+      tab.innerHTML = h + `<tr style="font-weight:700"><td></td><td colspan="2">Total = SSR(x₁, x₂, x₃)</td><td class="num">${f2(tot)}</td></tr></tbody>`;
+    }
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+    show(keys[0]);
+  })();
+
+  /* 4. anova_lm table */
+  (function(){
+    const o = D.orders['traffic+offices+seats'], nm = ['traffic', 'offices', 'seats', 'Residual'];
+    const what = ['SSR(x₁)', 'SSR(x₂ | x₁)', 'SSR(x₃ | x₁, x₂)', 'SSE(x₁, x₂, x₃), MSE'];
+    const df = [1, 1, 1, 16], P = v => v < 0.001 ? v.toExponential(2) : fmt(v, 4);
+    document.getElementById('an1').innerHTML = nm.map((n, i) => `<tr><td>${n}</td><td>${df[i]}.0</td><td>${fmt(o.ss[i], 3)}</td><td>${fmt(o.ss[i] / df[i], 3)}</td><td>${i < 3 ? fmt(o.F[i], 3) : 'NaN'}</td><td>${i < 3 ? P(o.p[i]) : 'NaN'}</td><td class="note">${what[i]}</td></tr>`).join('');
+    document.getElementById('an1sum').textContent = `${f2(o.ss[0])} + ${f2(o.ss[1])} + ${f2(o.ss[2])} = ${f2(o.ss[0] + o.ss[1] + o.ss[2])} = SSR(x₁, x₂, x₃)`;
+    const o2 = D.orders['offices+traffic+seats'], nm2 = ['offices', 'traffic', 'seats', 'Residual'], what2 = ['SSR(x₂)', 'SSR(x₁ | x₂)', 'SSR(x₃ | x₁, x₂)', 'SSE(x₁, x₂, x₃)'];
+    document.getElementById('an2').innerHTML = nm2.map((n, i) => `<tr><td>${n}</td><td>${df[i]}.0</td><td>${fmt(o2.ss[i], 3)}</td><td>${i < 3 ? fmt(o2.F[i], 3) : 'NaN'}</td><td>${i < 3 ? P(o2.p[i]) : 'NaN'}</td><td class="note">${what2[i]}</td></tr>`).join('');
+    document.getElementById('cmpA').textContent = f2(o.ss[1]) + ' (after traffic)';
+    document.getElementById('cmpB').textContent = f2(o2.ss[0]) + ' (first)';
+    const sseR = M.traffic.sse, sseF = FULL.sse, ex = sseR - sseF;
+    document.getElementById('an3').innerHTML = `<tr><td>0</td><td>18.0</td><td>${fmt(sseR, 3)}</td><td>0.0</td><td>NaN</td><td>NaN</td><td>NaN</td></tr><tr><td>1</td><td>16.0</td><td>${fmt(sseF, 3)}</td><td>2.0</td><td>${fmt(ex, 3)}</td><td>${fmt(D.F23, 3)}</td><td>${fmt(D.p23, 4)}</td></tr>`;
+    document.getElementById('p5a').textContent = fmt(o.p[1], 3);
+    document.getElementById('p5b').textContent = fmt(FULL.p[2], 3);
+  })();
+
+  /* 5 and 6. F tests */
+  function fpdf(x, d1, d2){
+    const lg = v => { const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = v, t = v + 5.5; t -= (v + 0.5) * Math.log(t); let s = 1.000000000190015; for (const c of g) s += c / ++y; return -t + Math.log(2.5066282746310005 * s / v); };
+    const lb = lg(d1 / 2) + lg(d2 / 2) - lg((d1 + d2) / 2);
+    return Math.exp((d1 / 2) * Math.log(d1 / d2) + (d1 / 2 - 1) * Math.log(x) - ((d1 + d2) / 2) * Math.log(1 + d1 * x / d2) - lb);
+  }
+  function fchart(svgId, readId, segId, d1, Fs, pval, crits, ctx){
+    const svg = document.getElementById(svgId);
+    function draw(al){
+      const crit = crits[String(al)], X1 = 9, Y1 = d1 === 1 ? 0.6 : 0.75;
+      const g = frame(svg, {x0: 0, x1: X1, y0: 0, y1: Y1, xlab: 'value of F* if H₀ were true', noY: true, L: 20, Rpad: 20});
+      const cp = svgEl('clipPath', {id: svgId + 'c'}, svg); svgEl('rect', {x: g.L, y: g.T, width: g.R - g.L, height: g.B - g.T}, cp);
+      const pts = []; for (let s = 1; s <= 220; s++){ const x = X1 * s / 220; pts.push([x, fpdf(x, d1, 16)]); }
+      const tail = pts.filter(p => p[0] >= crit);
+      svgEl('path', {d: `M${g.px(crit)},${g.py(0)} ` + tail.map(p => `L${g.px(p[0]).toFixed(1)},${g.py(Math.min(p[1], Y1)).toFixed(1)}`).join(' ') + ` L${g.px(X1)},${g.py(0)} Z`, fill: 'var(--valid)', 'fill-opacity': .5}, svg);
+      svgEl('path', {d: 'M' + pts.map(p => `${g.px(p[0]).toFixed(1)},${g.py(p[1]).toFixed(1)}`).join(' L'), class: 'fit', style: 'stroke:var(--accent)', 'clip-path': `url(#${svgId}c)`}, svg);
+      svgEl('line', {x1: g.px(crit), y1: g.py(0), x2: g.px(crit), y2: g.py(Y1 * 0.95), stroke: 'var(--valid)', 'stroke-width': 2}, svg);
+      const cLeft = crit < Fs || crit > X1 * 0.78;
+      svgEl('text', {x: g.px(crit) + (cLeft ? -6 : 6), y: g.py(Y1 * 0.9), class: 'lbl', fill: 'var(--valid)', 'text-anchor': cLeft ? 'end' : 'start'}, svg).textContent = `cutoff = ${fmt(crit, 2)}`;
+      const fx = g.px(Math.min(Fs, X1 - 0.1)), fy = g.py(0), ly = g.py(Y1 * 0.72);
+      svgEl('line', {x1: fx, y1: fy - 10, x2: fx, y2: ly + 4, stroke: 'var(--ink)', 'stroke-dasharray': '3 3'}, svg);
+      svgEl('path', {d: `M${fx},${fy - 9} L${fx + 7},${fy - 2} L${fx},${fy + 5} L${fx - 7},${fy - 2} Z`, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+      svgEl('text', {x: fx + 6, y: ly, class: 'lbl', fill: 'var(--ink)'}, svg).textContent = `our F* = ${fmt(Fs, 2)}`;
+      const rej = Fs > crit;
+      document.getElementById(readId).innerHTML = `α = ${al}: cutoff F(${(1 - al).toFixed(2)}; ${d1}, 16) = ${fmt(crit, 2)}. F* = ${fmt(Fs, 2)} is ${rej ? 'bigger' : 'smaller'}, and the p-value ${fmt(pval, 3)} is ${pval < al ? 'below' : 'above'} α. ` +
+        (rej ? `<span class="badline">Conclude Hₐ: ${ctx[1]}</span>` : `<span class="okline">Conclude H₀: ${ctx[0]}</span>`);
+    }
+    document.querySelectorAll('#' + segId + ' button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#' + segId + ' button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(+b.dataset.a); }));
+    draw(0.05);
+  }
+  const o = D.orders['traffic+offices+seats'];
+  document.getElementById('f1num').textContent = f2(o.ss[2]);
+  document.getElementById('f1den').textContent = fmt(FULL.mse, 2);
+  document.getElementById('f1val').textContent = fmt(o.F[2], 2);
+  document.getElementById('tseats').textContent = fmt(FULL.t[3], 3);
+  document.getElementById('tsq').textContent = `(${fmt(FULL.t[3], 3)})² = ${fmt(FULL.t[3] ** 2, 2)}`;
+  fchart('f1-svg', 'f1-read', 'a1seg', 1, o.F[2], o.p[2], D.c1, ['seats can be dropped from the model with traffic and offices.', 'keep seats.']);
+  const ex2 = o.ss[1] + o.ss[2];
+  document.getElementById('f2block').innerHTML = `SSR(x₂, x₃ | x₁) = ${f2(o.ss[1])} + ${f2(o.ss[2])} = ${f2(ex2)} &nbsp;&nbsp;→&nbsp;&nbsp; F* = <span class="frac"><span>${f2(ex2)} / 2</span><span>${fmt(FULL.mse, 2)}</span></span> = <span class="frac"><span>${f2(ex2 / 2)}</span><span>${fmt(FULL.mse, 2)}</span></span> = <b>${fmt(D.F23, 2)}</b>`;
+  fchart('f2-svg', 'f2-read', 'a2seg', 2, D.F23, D.p23, D.c2, ['offices and seats can both be dropped, keeping only traffic.', 'at least one of offices and seats adds something beyond traffic.']);
+
+  /* quiz */
+  const QUIZ = [
+    {q: 'What does SSR(x₂ | x₁) measure?', o: ['What x₂ adds once x₁ is in', 'What x₁ adds once x₂ is in', 'What x₂ explains on its own', 'What both explain together'], a: 0,
+     e: 'The bar means "given." SSR(x₂ | x₁) is the extra variation explained by adding x₂ to a model that already has x₁.'},
+    {q: 'SSE(x₁) = 90 and SSE(x₁, x₂) = 70. What is SSR(x₂ | x₁)?', o: ['70', '160', '20', '90'], a: 2,
+     e: 'An extra sum of squares is the drop in SSE when the predictor is added: 90 − 70 = 20.'},
+    {q: 'Why does the drop in SSE always equal the rise in SSR?', o: ['SSTO stays fixed', 'MSE stays fixed', 'The df stay fixed', 'R² stays fixed'], a: 0,
+     e: 'SSTO = SSR + SSE, and SSTO depends only on the data. Whatever leaves SSE has to show up in SSR.'},
+    {q: 'Two predictors are highly correlated. Compared with SSR(x₂), SSR(x₂ | x₁) is usually what?', o: ['Much larger', 'Exactly equal', 'Always zero', 'Much smaller'], a: 3,
+     e: 'They share information. Once x₁ is in, x₂ only adds the leftover part, so its extra sum of squares shrinks.'},
+    {q: 'You change the order of predictors in the anova_lm formula. What stays the same?', o: ['Every row', 'The first row', 'The SSR total', 'Every p-value'], a: 2,
+     e: 'The pieces change with the order, but they always add up to the same SSR for the full model.'},
+    {q: 'To test whether one predictor can be dropped, what is the reduced model?', o: ['The model without it', 'The model with only it', 'The model with none', 'The model with all'], a: 0,
+     e: 'The reduced model is what the model becomes when H₀ is true: the predictor is removed, everything else stays.'},
+    {q: 'You test whether 2 of 4 predictors can be dropped, with n = 30. What are the F df?', o: ['(4, 30)', '(2, 25)', '(2, 28)', '(1, 25)'], a: 1,
+     e: 'Numerator: 2 predictors removed. Denominator: the full model\'s error df, n − p = 30 − 5 = 25 (4 predictors plus the intercept).'},
+    {q: 'For a single predictor, how does the F* from extra sums of squares relate to its t*?', o: ['F* = t*', 'F* = 2t*', 'F* = (t*)²', 'F* = √t*'], a: 2,
+     e: 'For one predictor, the F test and the t test are the same test, with F* = (t*)² and the same p-value.'}
+  ];
+  (function(){
+    const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+    let score = 0, answered = 0;
+    const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+    function render(){
+      score = 0; answered = 0; upd();
+      box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+      box.querySelectorAll('.qcard').forEach(card => {
+        const q = QUIZ[+card.dataset.q];
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const ok = +b.dataset.o === q.a;
+          card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          const fb = card.querySelector('.fb');
+          fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+          fb.hidden = false; answered++; if (ok) score++; upd();
+        }));
+      });
+    }
+    document.getElementById('quiz-reset').addEventListener('click', render);
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
