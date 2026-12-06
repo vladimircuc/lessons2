@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applied Regression: Exam Formula Sheet (Lectures 11 to 23)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+
+
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px}
+.f>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.f>span:last-child{padding:0 2px}
+.tblwrap{overflow-x:auto}
+table.ftab{width:100%;border-collapse:collapse;margin-top:10px}
+table.ftab th{text-align:left;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--rule);padding:6px 10px}
+table.ftab td{vertical-align:top;border-bottom:1px solid var(--rule);padding:10px}
+table.ftab td.fx{font-family:var(--font-serif,"Source Serif 4",Georgia,serif);font-size:1.05rem;width:55%;line-height:1.5}
+table.ftab td.mx{color:var(--ink-2,var(--muted));font-size:.93rem}
+table.ftab tr.hide{display:none}
+table.ftab td.fx{padding-left:22px;text-indent:-12px}
+.fseg{display:inline-block;max-width:100%;padding-left:12px;text-indent:-12px;margin-right:.5em}.fseg:last-child{margin-right:0}.fch{white-space:nowrap}.fch.fpr{white-space:normal}.f{text-indent:0}
+@media (max-width:640px){table.ftab td.fx{font-size:.95rem}}
+section.fs.hide{display:none}
+.findbar{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.findbar input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);flex:1;min-width:220px}
+.findbar .cnt{font-family:var(--font-mono);font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){table.ftab,table.ftab tbody,table.ftab tr,table.ftab td,table.ftab td.fx{display:block;width:100%}table.ftab thead{display:none}table.ftab td.fx{border-bottom:none;padding-bottom:2px}table.ftab td.mx{padding-top:0}}
+
+</style></head><body>
+<nav class="topbar" aria-label="Sections"><div class="topbar-inner"><a href="#notation">1 · Notation</a><a href="#matrix">2 · Matrix rules</a><a href="#model">3 · Estimation</a><a href="#anova">4 · ANOVA</a><a href="#infer">5 · Inference</a><a href="#mlr">6 · Model forms</a><a href="#diag">7 · Diagnostics</a><a href="#extra">8 · Extra SS</a><a href="#partial">9 · Partial R²</a><a href="#mc">10 · Multicollinearity</a><a href="#qual">11 · Indicators</a><a href="#select">12 · Selection</a><a href="#avp">13 · Added-variable</a><a href="#outl">14 · Outliers</a><a href="#tests">15 · Decisions</a></div></nav>
+<main>
+<header class="hero" id="top">
+<div class="eyebrow">Applied Regression · Exam review</div>
+<h1>Formula sheet, Lectures 11 to 23</h1>
+<p class="lede">Every formula and rule for the exam, grouped by topic. Each row gives the formula on the left and what it means, or when to use it, on the right. The printable 2-page version has the same content in the same order.</p>
+<p style="margin-top:18px"><b>Topics</b></p>
+<ul class="keypoints"><li><a href="#notation"><span class="kp-num">1</span><span>Notation, shapes, and degrees of freedom</span><span class="kp-go">Lectures 11 to 14</span></a></li><li><a href="#matrix"><span class="kp-num">2</span><span>Matrix toolkit and vector rules</span><span class="kp-go">Lecture 11</span></a></li><li><a href="#model"><span class="kp-num">3</span><span>Model, estimation, fitted values, residuals</span><span class="kp-go">Lectures 11, 12, 14</span></a></li><li><a href="#anova"><span class="kp-num">4</span><span>ANOVA, F test, R²</span><span class="kp-go">Lectures 12, 14, 15</span></a></li><li><a href="#infer"><span class="kp-num">5</span><span>Inference on coefficients, mean response, prediction</span><span class="kp-go">Lectures 12, 14, 19</span></a></li><li><a href="#mlr"><span class="kp-num">6</span><span>Multiple regression model forms</span><span class="kp-go">Lectures 13, 19</span></a></li><li><a href="#diag"><span class="kp-num">7</span><span>Diagnostics and remedial measures</span><span class="kp-go">Lecture 15</span></a></li><li><a href="#extra"><span class="kp-num">8</span><span>Extra sums of squares and the general linear test</span><span class="kp-go">Lecture 16</span></a></li><li><a href="#partial"><span class="kp-num">9</span><span>Partial determination and standardized regression</span><span class="kp-go">Lecture 17</span></a></li><li><a href="#mc"><span class="kp-num">10</span><span>Multicollinearity</span><span class="kp-go">Lecture 18</span></a></li><li><a href="#qual"><span class="kp-num">11</span><span>Qualitative predictors (indicators)</span><span class="kp-go">Lecture 19</span></a></li><li><a href="#select"><span class="kp-num">12</span><span>Model selection criteria</span><span class="kp-go">Lectures 20, 21</span></a></li><li><a href="#avp"><span class="kp-num">13</span><span>Added-variable plots</span><span class="kp-go">Lecture 22</span></a></li><li><a href="#outl"><span class="kp-num">14</span><span>Outliers and leverage</span><span class="kp-go">Lecture 23</span></a></li><li><a href="#tests"><span class="kp-num">15</span><span>Decisions: when to reject H<sub>0</sub></span><span class="kp-go">All lectures</span></a></li></ul>
+<div class="findbar"><input id="find" type="search" placeholder="Search the sheet, for example: Cp, leverage, partial, F*"><span class="cnt" id="cnt"></span></div>
+<div class="how"><b>Notation used throughout.</b> n is the number of observations and p is the number of coefficients, including β<sub>0</sub>. Bold letters are vectors or matrices. Greek letters are true values; Latin letters are estimates. 97 rows in total.</div>
+</header>
+<section class="part fs" id="notation"><div class="eyebrow">1 · Lectures 11 to 14</div><h2>Notation, shapes, and degrees of freedom</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">n</span> <span class="fch">= # observations</span>,</span> <span class="fseg"><span class="fch">p</span> <span class="fch">= # coefficients incl. β<sub>0</sub></span>,</span> <span class="fseg"><span class="fch">p − 1</span> <span class="fch">= # predictors</span></span></td><td class="mx">Simple regression: p = 2. Multiple regression with k predictors: p = k + 1.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">X: n × p (column&nbsp;of&nbsp;1s,&nbsp;then&nbsp;one&nbsp;column&nbsp;per&nbsp;term)</span></span> <span class="fseg"><span class="fch"><b>y</b>, <b>e</b>, <b>ŷ</b>, <b>ε</b>: n × 1</span></span> <span class="fseg"><span class="fch"><b>β</b>, <b>b</b>: p × 1</span></span></td><td class="mx">Anything about observations has n; anything about coefficients has p.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">XᵀX, (XᵀX)⁻¹, s²[<b>b</b>]: p × p</span></span> <span class="fseg"><span class="fch">H, I, J, σ²[<b>ε</b>], s²[<b>e</b>]: n × n</span></span> <span class="fseg"><span class="fch"><b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub>: 1 × 1</span></span></td><td class="mx">J = n × n matrix of all 1s. I = identity.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">df: SSR</span> <span class="fch">= p − 1</span>,</span> <span class="fseg"><span class="fch">SSE</span> <span class="fch">= n − p</span>,</span> <span class="fseg"><span class="fch">SSTO</span> <span class="fch">= n − 1</span></span></td><td class="mx">Each estimated coefficient uses up 1 df. (p − 1) + (n − p) = n − 1.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Greek</span> <span class="fch">= true parameter (β, σ²); Latin</span> <span class="fch">= estimate (b, s², MSE).</span></span> <span class="fseg"><span class="fch">ȳ</span> <span class="fch">= mean, ŷ</span> <span class="fch">= fitted, x̄</span> <span class="fch">= mean of x</span></span></td><td class="mx">σ² is estimated by MSE; σ²[·] becomes s²[·] by replacing σ² with MSE.</td></tr></tbody></table></div></section><section class="part fs" id="matrix"><div class="eyebrow">2 · Lecture 11</div><h2>Matrix toolkit and vector rules</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">(AB)ᵀ</span> <span class="fch">= BᵀAᵀ</span>,</span> <span class="fseg"><span class="fch">(Aᵀ)ᵀ</span> <span class="fch">= A</span>,</span> <span class="fseg"><span class="fch">(A ± B)ᵀ</span> <span class="fch">= Aᵀ ± Bᵀ</span></span></td><td class="mx">Transpose a product: flip each and reverse the order.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">A scalar (1 × 1) equals its transpose: <b>y</b>ᵀX<b>b</b></span> <span class="fch">= <b>b</b>ᵀXᵀ<b>y</b></span></span></td><td class="mx">Check the shape first: only 1 × 1 products can be swapped this way.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">A⁻¹A</span> <span class="fch">= AA⁻¹</span> <span class="fch">= I</span>,</span> <span class="fseg"><span class="fch">IA</span> <span class="fch">= AI</span> <span class="fch">= A</span>,</span> <span class="fseg"><span class="fch">AB ≠ BA in general</span></span></td><td class="mx">Multiply both sides on the same side (premultiply = on the left).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">[a b; c d]⁻¹</span> <span class="fch">= <span class=f><span>1</span><span>ad − bc</span></span>[d −b; −c a]</span></span></td><td class="mx">Swap diagonal, flip signs off it, divide by the determinant. No inverse if ad − bc = 0.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">XᵀX and (XᵀX)⁻¹ are symmetric</span></span></td><td class="mx">(XᵀX)ᵀ = Xᵀ(Xᵀ)ᵀ = XᵀX.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">E[A<b>y</b> + <b>c</b>]</span> <span class="fch">= A E[<b>y</b>] + <b>c</b></span></span></td><td class="mx">A, c constant. E of a vector = E of each entry.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">σ²[A<b>y</b> + <b>c</b>]</span> <span class="fch">= A σ²[<b>y</b>] Aᵀ</span></span></td><td class="mx">Matrix version of Var(aY + c) = a²Var(Y). The constant c drops out.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">σ²[<b>y</b>]: variances on the diagonal, covariances off it (symmetric)</span></span></td><td class="mx">Independent, equal-variance errors: σ²[<b>ε</b>] = σ²I.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">∂(<b>a</b>ᵀ<b>β</b>)/∂<b>β</b></span> <span class="fch">= <b>a</b></span>,</span> <span class="fseg"><span class="fch">∂(<b>β</b>ᵀA<b>β</b>)/∂<b>β</b></span> <span class="fch">= 2A<b>β</b> (A symmetric)</span></span></td><td class="mx">Derivative of a scalar w.r.t. a vector = stack the partial derivatives.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Quadratic form: <b>y</b>ᵀA<b>y</b></span> <span class="fch">= ΣΣ a<sub>ij</sub>y<sub>i</sub>y<sub>j</sub>, A symmetric</span></span></td><td class="mx">Squares' coefficients on the diagonal; split each cross-product coefficient in half off the diagonal.</td></tr></tbody></table></div></section><section class="part fs" id="model"><div class="eyebrow">3 · Lectures 11, 12, 14</div><h2>Model, estimation, fitted values, residuals</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">y<sub>i</sub></span> <span class="fch">= β<sub>0</sub> + β<sub>1</sub>x<sub>i1</sub> + ⋯ + β<sub>p−1</sub>x<sub>i,p−1</sub> + ε<sub>i</sub></span>,</span> <span class="fseg"><span class="fch">ε<sub>i</sub> indep. N(0, σ²)</span></span></td><td class="mx">Assumptions: Linear form, Independent, Normal, Equal variance (LINE).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch"><b>y</b></span> <span class="fch">= X<b>β</b> + <b>ε</b></span>,</span> <span class="fseg"><span class="fch">E[<b>ε</b>]</span> <span class="fch">= <b>0</b></span>,</span> <span class="fseg"><span class="fch">σ²[<b>ε</b>]</span> <span class="fch">= σ²I</span></span> <span class="fseg"><span class="fch">⇒ E[<b>y</b>]</span> <span class="fch">= X<b>β</b></span>,</span> <span class="fseg"><span class="fch">σ²[<b>y</b>]</span> <span class="fch">= σ²I</span></span></td><td class="mx">Xβ is constant, so y has the same spread as ε.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Q</span> <span class="fch">= Σ(y<sub>i</sub> − β<sub>0</sub> − β<sub>1</sub>x<sub>i1</sub> − ⋯)²</span> <span class="fch">= (<b>y</b> − X<b>β</b>)ᵀ(<b>y</b> − X<b>β</b>)</span> <span class="fch">= <b>y</b>ᵀ<b>y</b> − 2<b>β</b>ᵀXᵀ<b>y</b> + <b>β</b>ᵀXᵀX<b>β</b></span></span></td><td class="mx">Least squares minimizes Q. ∂Q/∂β = −2Xᵀy + 2XᵀXβ; set to 0.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Normal equations: XᵀX<b>b</b></span> <span class="fch">= Xᵀ<b>y</b></span></span> <span class="fseg"><span class="fch">⇒ <b>b</b></span> <span class="fch">= (XᵀX)⁻¹Xᵀ<b>y</b></span></span></td><td class="mx">Simple regression: XᵀX = [n Σx; Σx Σx²], Xᵀy = [Σy; Σxy].</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">E[<b>b</b>]</span> <span class="fch">= <b>β</b> (unbiased)</span></span></td><td class="mx">E[b] = (XᵀX)⁻¹XᵀE[y] = (XᵀX)⁻¹XᵀXβ = β.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch"><b>ŷ</b></span> <span class="fch">= X<b>b</b></span> <span class="fch">= H<b>y</b></span>,</span> <span class="fseg"><span class="fch">H</span> <span class="fch">= X(XᵀX)⁻¹Xᵀ</span></span></td><td class="mx">Hat matrix: n × n, uses only X. ŷ<sub>i</sub> = Σ<sub>j</sub> h<sub>ij</sub>y<sub>j</sub>.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Hᵀ</span> <span class="fch">= H (symmetric)</span>,</span> <span class="fseg"><span class="fch">HH</span> <span class="fch">= H (idempotent); same for I − H</span></span></td><td class="mx">Idempotent proof: middle XᵀX(XᵀX)⁻¹ = I. HX = X.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch"><b>e</b></span> <span class="fch">= <b>y</b> − <b>ŷ</b></span> <span class="fch">= (I − H)<b>y</b></span>,</span> <span class="fseg"><span class="fch">Xᵀ<b>e</b></span> <span class="fch">= <b>0</b></span>,</span> <span class="fseg"><span class="fch">Σe<sub>i</sub></span> <span class="fch">= 0</span></span></td><td class="mx">Residuals are orthogonal to the columns of X.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">σ²[<b>e</b>]</span> <span class="fch">= σ²(I − H)</span>,</span> <span class="fseg"><span class="fch">s²[<b>e</b>]</span> <span class="fch">= MSE(I − H)</span></span></td><td class="mx">Proof: σ²[(I−H)y] = (I−H)σ²I(I−H)ᵀ, then symmetric + idempotent.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">σ²[e<sub>i</sub>]</span> <span class="fch">= σ²(1 − h<sub>ii</sub>)</span>,</span> <span class="fseg"><span class="fch">σ[e<sub>i</sub>, e<sub>j</sub>]</span> <span class="fch">= −h<sub>ij</sub>σ²</span></span></td><td class="mx">High leverage ⇒ smaller residual variance. Residuals are correlated; errors are not.</td></tr></tbody></table></div></section><section class="part fs" id="anova"><div class="eyebrow">4 · Lectures 12, 14, 15</div><h2>ANOVA, F test, R²</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">SSTO</span> <span class="fch">= Σ(y<sub>i</sub> − ȳ)²</span></span> <span class="fseg"><span class="fch">SSR</span> <span class="fch">= Σ(ŷ<sub>i</sub> − ȳ)²</span></span> <span class="fseg"><span class="fch">SSE</span> <span class="fch">= Σ(y<sub>i</sub> − ŷ<sub>i</sub>)²</span> <span class="fch">= Σe<sub>i</sub>²</span></span> <span class="fseg"><span class="fch">SSTO</span> <span class="fch">= SSR + SSE</span></span></td><td class="mx">Total = explained + unexplained.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">SSTO</span> <span class="fch">= <b>y</b>ᵀ<b>y</b> − (1/n)<b>y</b>ᵀJ<b>y</b></span></span> <span class="fseg"><span class="fch">SSE</span> <span class="fch">= <b>y</b>ᵀ<b>y</b> − <b>b</b>ᵀXᵀ<b>y</b></span></span> <span class="fseg"><span class="fch">SSR</span> <span class="fch">= <b>b</b>ᵀXᵀ<b>y</b> − (1/n)<b>y</b>ᵀJ<b>y</b></span></span></td><td class="mx">yᵀy = Σy², (1/n)yᵀJy = (Σy)²/n = nȳ².</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">SSTO</span> <span class="fch">= <b>y</b>ᵀ[I − J/n]<b>y</b></span>,</span> <span class="fseg"><span class="fch">SSE</span> <span class="fch">= <b>y</b>ᵀ(I − H)<b>y</b></span>,</span> <span class="fseg"><span class="fch">SSR</span> <span class="fch">= <b>y</b>ᵀ[H − J/n]<b>y</b></span></span></td><td class="mx">Quadratic forms (Eqns. 9 to 11). bᵀXᵀ = (Xb)ᵀ = yᵀH.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">MSR</span> <span class="fch">= SSR/(p − 1)</span>,</span> <span class="fseg"><span class="fch">MSE</span> <span class="fch">= SSE/(n − p)</span>,</span> <span class="fseg"><span class="fch">E[MSE]</span> <span class="fch">= σ²</span></span></td><td class="mx">E[MSR] = σ² + (positive term), = σ² only if all β<sub>k</sub> = 0. √MSE = typical miss.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">H<sub>0</sub>: β<sub>1</sub></span> <span class="fch">= ⋯</span> <span class="fch">= β<sub>p−1</sub></span> <span class="fch">= 0</span></span> <span class="fseg"><span class="fch">F*</span> <span class="fch fpr">= MSR/MSE; reject if F* &gt; F(1&nbsp;−&nbsp;α;&nbsp;p&nbsp;−&nbsp;1,&nbsp;n&nbsp;−&nbsp;p)</span></span></td><td class="mx">Significant F: at least one predictor matters (not which). β<sub>0</sub> is not tested.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">F*</span> <span class="fch">= <span class=f><span>R²/(p − 1)</span><span>(1 − R²)/(n − p)</span></span></span></span></td><td class="mx">Get F from the summary line when no ANOVA table is given.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">R²</span> <span class="fch">= SSR/SSTO</span> <span class="fch">= 1 − SSE/SSTO</span>,</span> <span class="fseg"><span class="fch">R</span> <span class="fch">= √R²</span></span></td><td class="mx">Never decreases when a predictor is added.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">R²<sub>a</sub></span> <span class="fch">= 1 − <span class=f><span>n − 1</span><span>n − p</span></span>·<span class=f><span>SSE</span><span>SSTO</span></span></span> <span class="fch">= 1 − MSE/[SSTO/(n − 1)]</span></span></td><td class="mx">Can decrease when a useless predictor is added. Compare models of different sizes.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Filling a table: df first, then SS</span> <span class="fch">= MS × df, then MS</span> <span class="fch">= SS/df, then F</span> <span class="fch">= MSR/MSE</span></span></td><td class="mx">Python anova_lm: one row per predictor (sequential); rows add to SSR; Residual row = SSE, MSE.</td></tr></tbody></table></div></section><section class="part fs" id="infer"><div class="eyebrow">5 · Lectures 12, 14, 19</div><h2>Inference on coefficients, mean response, prediction</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">σ²[<b>b</b>]</span> <span class="fch">= σ²(XᵀX)⁻¹</span>,</span> <span class="fseg"><span class="fch">s²[<b>b</b>]</span> <span class="fch">= MSE(XᵀX)⁻¹</span></span></td><td class="mx">Proof: b = Ay, A = (XᵀX)⁻¹Xᵀ, σ²[b] = Aσ²IAᵀ. s[b<sub>k</sub>] = √(diagonal entry).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">t*</span> <span class="fch">= b<sub>k</sub>/s[b<sub>k</sub>] ~ t(n − p)</span></span> <span class="fseg"><span class="fch">reject H<sub>0</sub>: β<sub>k</sub></span> <span class="fch">= 0 if |t*| &gt; t(1 − α/2; n − p)</span></span></td><td class="mx">Software: t = coef/std err; P&gt;|t| &lt; α ⇒ significant (given the others).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">CI: b<sub>k</sub> ± t(1 − α/2; n − p) s[b<sub>k</sub>]</span></span></td><td class="mx">Excludes 0 exactly when the two-sided test rejects at the matching α.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">s²[b<sub>j</sub> − b<sub>k</sub>]</span> <span class="fch">= s²[b<sub>j</sub>] + s²[b<sub>k</sub>] − 2s[b<sub>j</sub>, b<sub>k</sub>]</span></span></td><td class="mx">Compare two indicator classes (L19). Covariance from off-diagonal of s²[b].</td></tr><tr><td class="fx"><span class="fseg"><span class="fch"><b>x</b><sub>h</sub></span> <span class="fch">= (1, x<sub>h1</sub>, …, x<sub>h,p−1</sub>)ᵀ</span>,</span> <span class="fseg"><span class="fch">ŷ<sub>h</sub></span> <span class="fch">= <b>x</b><sub>h</sub>ᵀ<b>b</b></span>,</span> <span class="fseg"><span class="fch">E[ŷ<sub>h</sub>]</span> <span class="fch">= <b>x</b><sub>h</sub>ᵀ<b>β</b></span></span></td><td class="mx">The 1 on top is for the intercept.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">s²[ŷ<sub>h</sub>]</span> <span class="fch">= MSE·<b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub></span> <span class="fch">= <b>x</b><sub>h</sub>ᵀs²[<b>b</b>]<b>x</b><sub>h</sub></span>;</span> <span class="fseg"><span class="fch">CI: ŷ<sub>h</sub> ± t(1 − α/2; n − p)s[ŷ<sub>h</sub>]</span></span></td><td class="mx">CI for the mean response E[y<sub>h</sub>] (all cases like x<sub>h</sub>).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">s²[pred]</span> <span class="fch">= MSE + s²[ŷ<sub>h</sub>]</span> <span class="fch">= MSE(1 + <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub>)</span>;</span> <span class="fseg"><span class="fch">PI: ŷ<sub>h</sub> ± t(1 − α/2; n − p)s[pred]</span></span></td><td class="mx">PI for one new observation; always wider than the CI.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Simple regression: <b>x</b><sub>h</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>h</sub></span> <span class="fch">= 1/n + (x<sub>h</sub> − x̄)²/Σ(x<sub>i</sub> − x̄)²</span></span></td><td class="mx">Smallest at x̄; intervals widen away from the center of the data.</td></tr></tbody></table></div></section><section class="part fs" id="mlr"><div class="eyebrow">6 · Lectures 13, 19</div><h2>Multiple regression model forms</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">β<sub>k</sub></span> <span class="fch fpr">= change in E[y] per 1-unit increase in x<sub>k</sub>, others held constant</span></span></td><td class="mx">Partial regression coefficient. β<sub>0</sub> meaningful only if all x = 0 is in range.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">General linear model</span> <span class="fch">= linear in the β's: y</span> <span class="fch">= c<sub>0</sub>β<sub>0</sub> + c<sub>1</sub>β<sub>1</sub> + ⋯ + ε, c's computed from data</span></span></td><td class="mx">x², log x, x<sub>1</sub>x<sub>2</sub>, 0/1 codes are fine. β inside exp() or squared is not.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Interaction: E[y]</span> <span class="fch">= β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + β<sub>2</sub>x<sub>2</sub> + β<sub>3</sub>x<sub>1</sub>x<sub>2</sub></span> <span class="fch">⇒ slope of x<sub>1</sub></span> <span class="fch">= β<sub>1</sub> + β<sub>3</sub>x<sub>2</sub></span></span></td><td class="mx">Slices fan out. No interaction (first-order) ⇒ parallel slices.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">y</span> <span class="fch">= β<sub>0</sub>x<sup>β<sub>1</sub></sup>ε</span> <span class="fch">⇒ ln y</span> <span class="fch">= ln β<sub>0</sub> + β<sub>1</sub>ln x + ln ε</span></span></td><td class="mx">Multiplicative error: a log makes it linear. Additive error with exp(β<sub>1</sub>x): not fixable.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Building X: a column of 1s, then a column for whatever each β multiplies</span></span></td><td class="mx">Polynomial: (1, x, x²). Interaction: (1, x<sub>1</sub>, x<sub>2</sub>, x<sub>1</sub>x<sub>2</sub>).</td></tr></tbody></table></div></section><section class="part fs" id="diag"><div class="eyebrow">7 · Lecture 15</div><h2>Diagnostics and remedial measures</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch fpr">Plot residuals vs. ŷ, each x, omitted x's, x<sub>1</sub>x<sub>2</sub>, time; |e| vs. ŷ; normal QQ plot</span></span></td><td class="mx">Good: shapeless band around 0.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">U or arch</span> <span class="fch">⇒ wrong form; funnel</span> <span class="fch">⇒ unequal variance; bent QQ</span> <span class="fch">⇒ non-normal; lone far point</span> <span class="fch">⇒ outlier</span></span></td><td class="mx">Pattern vs. x<sub>1</sub>x<sub>2</sub> ⇒ add interaction; vs. omitted x ⇒ add it.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Normality: D'Agostino K², Kolmogorov-Smirnov. Equal variance: Brown-Forsythe, Breusch-Pagan</span></span></td><td class="mx">H<sub>0</sub> = assumption holds ⇒ small p is bad news, large p is fine.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">SSPE</span> <span class="fch">= Σ<sub>j</sub>Σ<sub>i</sub>(y<sub>ij</sub> − ȳ<sub>j</sub>)², df n − c</span>;</span> <span class="fseg"><span class="fch">SSLF</span> <span class="fch">= SSE − SSPE, df c − p</span></span></td><td class="mx">Lack of fit needs replicates (repeated x settings). c = # distinct x settings.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">F*</span> <span class="fch">= <span class=f><span>SSLF/(c − p)</span><span>SSPE/(n − c)</span></span></span> <span class="fch fpr">= MSLF/MSPE; reject (lack&nbsp;of&nbsp;fit) if F* &gt; F(1&nbsp;−&nbsp;α;&nbsp;c&nbsp;−&nbsp;p,&nbsp;n&nbsp;−&nbsp;c)</span></span></td><td class="mx">H<sub>0</sub>: E[y] = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + ⋯ (form is right).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Remedies: add x², x<sub>1</sub>x<sub>2</sub>, or a variable; transform y (skew,&nbsp;unequal&nbsp;variance); transform x (curve)</span></span></td><td class="mx">Always refit and re-check. Scatter matrix: row = y-axis, column = x-axis.</td></tr></tbody></table></div></section><section class="part fs" id="extra"><div class="eyebrow">8 · Lecture 16</div><h2>Extra sums of squares and the general linear test</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">SSR(x<sub>2</sub> | x<sub>1</sub>)</span> <span class="fch">= SSE(x<sub>1</sub>) − SSE(x<sub>1</sub>, x<sub>2</sub>)</span> <span class="fch">= SSR(x<sub>1</sub>, x<sub>2</sub>) − SSR(x<sub>1</sub>)</span></span></td><td class="mx">Extra explained by x<sub>2</sub> when x<sub>1</sub> is already in. Drop in SSE = rise in SSR (SSTO fixed).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">SSR(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>)</span> <span class="fch">= SSR(x<sub>1</sub>) + SSR(x<sub>2</sub> | x<sub>1</sub>) + SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</span></span></td><td class="mx">Order changes the pieces, not the total. Overlapping x's: whoever goes first gets the overlap.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">SSR(x<sub>2</sub>, x<sub>3</sub> | x<sub>1</sub>)</span> <span class="fch">= SSR(x<sub>2</sub> | x<sub>1</sub>) + SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)</span></span></td><td class="mx">Each single-variable piece has 1 df.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">General linear test: F*</span> <span class="fch">= <span class=f><span>[SSE(R) − SSE(F)]/(df<sub>R</sub> − df<sub>F</sub>)</span><span>SSE(F)/df<sub>F</sub></span></span></span></span></td><td class="mx">Full vs. reduced (H<sub>0</sub> true) model. Reject if F* &gt; F(1 − α; df<sub>R</sub> − df<sub>F</sub>, df<sub>F</sub>).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Drop one: F*</span> <span class="fch fpr">= MSR(x<sub>k</sub>&nbsp;|&nbsp;others)/MSE(full), df (1,&nbsp;n&nbsp;−&nbsp;p); F*</span> <span class="fch">= (t*)²</span></span></td><td class="mx">Same as the t test for β<sub>k</sub>.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Drop q of them: F*</span> <span class="fch fpr">= [SSR(those&nbsp;|&nbsp;rest)/q] / MSE(full), df (q,&nbsp;n&nbsp;−&nbsp;p)</span></span></td><td class="mx">E.g. H<sub>0</sub>: β<sub>2</sub> = β<sub>3</sub> = 0.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">anova_lm rows: SSR(x<sub>1</sub>), SSR(x<sub>2</sub>|x<sub>1</sub>), SSR(x<sub>3</sub>|x<sub>1</sub>,x<sub>2</sub>), SSE, in formula order</span></span></td><td class="mx">Last row's test = summary t test. anova_lm(reduced, full): 'ssr' column = SSE.</td></tr></tbody></table></div></section><section class="part fs" id="partial"><div class="eyebrow">9 · Lecture 17</div><h2>Partial determination and standardized regression</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">R²<sub>y2|1</sub></span> <span class="fch">= SSR(x<sub>2</sub> | x<sub>1</sub>)/SSE(x<sub>1</sub>)</span>,</span> <span class="fseg"><span class="fch">R²<sub>y3|12</sub></span> <span class="fch">= SSR(x<sub>3</sub> | x<sub>1</sub>, x<sub>2</sub>)/SSE(x<sub>1</sub>, x<sub>2</sub>)</span></span></td><td class="mx">Share of the leftover SSE that the added x removes. Denominator = SSE without it.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">r<sub>y2|1</sub></span> <span class="fch">= ±√R²<sub>y2|1</sub>, sign of b<sub>2</sub></span></span></td><td class="mx">Partial correlation; largest |r| = best next variable to add.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">y*<sub>i</sub></span> <span class="fch">= <span class=f><span>1</span><span>√(n − 1)</span></span>·<span class=f><span>y<sub>i</sub> − ȳ</span><span>s<sub>y</sub></span></span></span>,</span> <span class="fseg"><span class="fch">x*<sub>ik</sub></span> <span class="fch">= <span class=f><span>1</span><span>√(n − 1)</span></span>·<span class=f><span>x<sub>ik</sub> − x̄<sub>k</sub></span><span>s<sub>k</sub></span></span></span></span></td><td class="mx">Correlation transformation. s = √[Σ(· − mean)²/(n − 1)].</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">y*</span> <span class="fch">= β*<sub>1</sub>x*<sub>1</sub> + ⋯ + β*<sub>p−1</sub>x*<sub>p−1</sub> + ε*</span></span></td><td class="mx">No intercept. Purpose: unit-free coefficients; fewer rounding errors inverting XᵀX.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">XᵀX</span> <span class="fch">= r<sub>xx</sub></span>,</span> <span class="fseg"><span class="fch">Xᵀ<b>y</b></span> <span class="fch">= r<sub>yx</sub></span>,</span> <span class="fseg"><span class="fch"><b>b</b>*</span> <span class="fch">= r<sub>xx</sub>⁻¹r<sub>yx</sub></span></span></td><td class="mx">r<sub>xx</sub>: correlations of the x's, 1s on diagonal, entries in [−1, 1], (p−1)×(p−1).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">b<sub>k</sub></span> <span class="fch">= (s<sub>y</sub>/s<sub>k</sub>)b*<sub>k</sub></span>,</span> <span class="fseg"><span class="fch">b<sub>0</sub></span> <span class="fch">= ȳ − b<sub>1</sub>x̄<sub>1</sub> − ⋯ − b<sub>p−1</sub>x̄<sub>p−1</sub></span></span></td><td class="mx">Back to original units. Don't read |b*| as importance if x's are correlated.</td></tr></tbody></table></div></section><section class="part fs" id="mc"><div class="eyebrow">10 · Lecture 18</div><h2>Multicollinearity</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch fpr">Uncorrelated x's: b<sub>k</sub> same in every model; SSR(x<sub>1</sub>&nbsp;|&nbsp;x<sub>2</sub>)</span> <span class="fch">= SSR(x<sub>1</sub>)</span></span></td><td class="mx">Each predictor's contribution doesn't depend on the others.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Correlated x's: b<sub>k</sub> and SSR(x<sub>k</sub>&nbsp;|&nbsp;·) depend on which others are in; s[b<sub>k</sub>] inflates</span></span></td><td class="mx">Coefficients unstable, can change sign; t tests weak while F is significant.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Fit, MSE, and s[ŷ<sub>h</sub>] within the data range are NOT hurt</span></span></td><td class="mx">"Hold others constant" loses meaning. Perfect correlation ⇒ XᵀX has no inverse.</td></tr></tbody></table></div></section><section class="part fs" id="qual"><div class="eyebrow">11 · Lecture 19</div><h2>Qualitative predictors (indicators)</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">c classes</span> <span class="fch">⇒ c − 1 indicators (0/1); baseline</span> <span class="fch">= all 0</span></span></td><td class="mx">c indicators + intercept ⇒ columns dependent ⇒ XᵀX not invertible.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">E[y]</span> <span class="fch fpr">= β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + β<sub>2</sub>x<sub>2</sub>: class 0 line β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub>; class 1 line (β<sub>0</sub>&nbsp;+&nbsp;β<sub>2</sub>) + β<sub>1</sub>x<sub>1</sub></span></span></td><td class="mx">Parallel lines; β<sub>2</sub> = gap between class 1 and baseline at any x<sub>1</sub>.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Compare non-baseline classes: β<sub>4</sub> − β<sub>3</sub>, with s²[b<sub>4</sub>&nbsp;−&nbsp;b<sub>3</sub>] (Inference)</span></span></td><td class="mx">Allocated codes (1, 2, 3) force equal spacing between classes; avoid.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">±1 coding: intercepts β<sub>0</sub> ± β<sub>2</sub>; no-intercept coding: one indicator per class, test β<sub>2</sub></span> <span class="fch">= β<sub>3</sub></span></span></td><td class="mx">Alternative codings; same fitted lines.</td></tr></tbody></table></div></section><section class="part fs" id="select"><div class="eyebrow">12 · Lectures 20, 21</div><h2>Model selection criteria</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">R²<sub>p</sub></span> <span class="fch">= 1 − SSE<sub>p</sub>/SSTO</span></span></td><td class="mx">Higher better, but never decreases: look for where gains level off.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">R²<sub>a,p</sub></span> <span class="fch">= 1 − <span class=f><span>n − 1</span><span>n − p</span></span>·<span class=f><span>SSE<sub>p</sub></span><span>SSTO</span></span></span> <span class="fch">= 1 − MSE<sub>p</sub>/[SSTO/(n − 1)]</span></span></td><td class="mx">Higher better. Equivalent to smallest MSE<sub>p</sub>.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">C<sub>p</sub></span> <span class="fch">= <span class=f><span>SSE<sub>p</sub></span><span>MSE(x<sub>1</sub>, …, x<sub>P−1</sub>)</span></span> − (n − 2p)</span></span></td><td class="mx">Small and near p (little bias). Full model: C<sub>P</sub> = P. Below p = sampling error.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">AIC<sub>p</sub></span> <span class="fch">= n ln SSE<sub>p</sub> − n ln n + 2p</span></span></td><td class="mx">Lower better.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">SBC<sub>p</sub></span> <span class="fch">= n ln SSE<sub>p</sub> − n ln n + (ln n)p</span></span></td><td class="mx">Lower better. Bigger penalty than AIC when n ≥ 8 ⇒ smaller models.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">PRESS<sub>p</sub></span> <span class="fch">= Σ(y<sub>i</sub> − ŷ<sub>i(i)</sub>)²</span> <span class="fch">= Σ[e<sub>i</sub>/(1 − h<sub>ii</sub>)]²</span></span></td><td class="mx">Lower better. ŷ<sub>i(i)</sub> = prediction with case i left out.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">P − 1 potential x's</span> <span class="fch">⇒ 2<sup>P−1</sup> possible models; 1 ≤ p ≤ P</span></span></td><td class="mx">Best subsets: best model(s) per size. Not feasible past ~30 to 40 x's.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Stepwise: add x with smallest p-value if &lt; α<sub>in</sub>; drop x with largest p-value if &gt; α<sub>out</sub>; α<sub>in</sub> &lt; α<sub>out</sub></span></span></td><td class="mx">Uses t*<sub>k</sub> = b<sub>k</sub>/s[b<sub>k</sub>]. Gives one model; may miss others.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">MSPR</span> <span class="fch">= Σ<sub>i=1</sub><sup>n*</sup>(y<sub>i</sub> − ŷ<sub>i</sub>)²/n* on validation data</span></span></td><td class="mx">MSPR ≈ MSE ⇒ model predicts well; MSPR ≫ MSE ⇒ MSE too optimistic.</td></tr></tbody></table></div></section><section class="part fs" id="avp"><div class="eyebrow">13 · Lecture 22</div><h2>Added-variable plots</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">Plot e(y | others) vs. e(x<sub>k</sub> | others)</span></span></td><td class="mx">Residuals of y and of x<sub>k</sub>, each regressed on the other predictors.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Slope of the plot</span> <span class="fch">= b<sub>k</sub> in the full model</span></span></td><td class="mx">No pattern ⇒ x<sub>k</sub> not needed; linear band ⇒ add linear x<sub>k</sub>; curve ⇒ add curved term.</td></tr></tbody></table></div></section><section class="part fs" id="outl"><div class="eyebrow">14 · Lecture 23</div><h2>Outliers and leverage</h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">e<sub>i</sub></span> <span class="fch">= y<sub>i</sub> − ŷ<sub>i</sub></span>,</span> <span class="fseg"><span class="fch">semistudentized e*<sub>i</sub></span> <span class="fch">= e<sub>i</sub>/√MSE</span></span></td><td class="mx">Basic residuals.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">s²[e<sub>i</sub>]</span> <span class="fch">= MSE(1 − h<sub>ii</sub>)</span>,</span> <span class="fseg"><span class="fch">studentized r<sub>i</sub></span> <span class="fch">= e<sub>i</sub>/s[e<sub>i</sub>]</span></span></td><td class="mx">Internally studentized: constant variance.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Deleted d<sub>i</sub></span> <span class="fch">= y<sub>i</sub> − ŷ<sub>i(i)</sub></span> <span class="fch">= e<sub>i</sub>/(1 − h<sub>ii</sub>)</span>,</span> <span class="fseg"><span class="fch">s²[d<sub>i</sub>]</span> <span class="fch">= MSE<sub>(i)</sub>/(1 − h<sub>ii</sub>)</span></span></td><td class="mx">Fit without case i. Same as the PRESS error.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">t<sub>i</sub></span> <span class="fch">= d<sub>i</sub>/s[d<sub>i</sub>]</span> <span class="fch">= e<sub>i</sub>/√[MSE<sub>(i)</sub>(1 − h<sub>ii</sub>)]</span> <span class="fch">= e<sub>i</sub>√[(n − p − 1)/(SSE(1 − h<sub>ii</sub>) − e<sub>i</sub>²)]</span></span></td><td class="mx">Studentized deleted (externally studentized) residual ~ t(n − p − 1).</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">(n − p)MSE</span> <span class="fch">= (n − p − 1)MSE<sub>(i)</sub> + e<sub>i</sub>²/(1 − h<sub>ii</sub>)</span></span></td><td class="mx">Get MSE<sub>(i)</sub> without refitting.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">y outlier if |t<sub>i</sub>| &gt; t(1 − α/2; n − p − 1)</span></span></td><td class="mx">Python: OLSInfluence(lm).resid_studentized_external.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">0 ≤ h<sub>ii</sub> ≤ 1</span>,</span> <span class="fseg"><span class="fch">Σh<sub>ii</sub></span> <span class="fch">= p</span>,</span> <span class="fseg"><span class="fch">h̄</span> <span class="fch">= p/n</span>,</span> <span class="fseg"><span class="fch">h<sub>ii</sub></span> <span class="fch">= <b>x</b><sub>i</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>i</sub></span></span></td><td class="mx">Leverage = distance of case i's x's from the centroid.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">x outlier if h<sub>ii</sub> &gt; 2p/n; or &gt; 0.5 very high, 0.2 to 0.5 moderate</span></span></td><td class="mx">Also look for a gap. Not usable when n is tiny.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">h<sub>new,new</sub></span> <span class="fch">= <b>x</b><sub>new</sub>ᵀ(XᵀX)⁻¹<b>x</b><sub>new</sub> ≫ all h<sub>ii</sub></span> <span class="fch">⇒ hidden extrapolation</span></span></td><td class="mx">Check before predicting at new x values.</td></tr></tbody></table></div></section><section class="part fs" id="tests"><div class="eyebrow">15 · All lectures</div><h2>Decisions: when to reject H<sub>0</sub></h2>
+<div class="tblwrap"><table class="ftab"><thead><tr><th>Formula or rule</th><th>What it means</th></tr></thead><tbody><tr><td class="fx"><span class="fseg"><span class="fch">Conclude H<sub>a</sub> if p &lt; α</span>,</span> <span class="fseg"><span class="fch">or F* &gt; F(1 − α; df<sub>1</sub>, df<sub>2</sub>)</span>,</span> <span class="fseg"><span class="fch">or |t*| &gt; t(1 − α/2; df)</span></span></td><td class="mx">All three always agree; use whichever you're given. Otherwise conclude H<sub>0</sub> (= fail to reject). One β: CI excludes 0 means reject.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Overall F, t test, extra SS F: H<sub>0</sub></span> <span class="fch">= "no effect"</span> <span class="fch">⇒ small p means the predictor(s) matter</span></span></td><td class="mx">Most tests on this sheet.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch">Normality, constant variance, lack of fit: H<sub>0</sub></span> <span class="fch">= "assumption/model OK"</span> <span class="fch">⇒ small p means trouble</span></span></td><td class="mx">Large p = no evidence of a problem.</td></tr><tr><td class="fx"><span class="fseg"><span class="fch fpr">Python: smf.ols('y&nbsp;~&nbsp;x1&nbsp;+&nbsp;x2',&nbsp;data=df).fit(), sm.stats.anova_lm(lm), lm.aic, lm.bic, lm.mse_resid, lm.ssr (=&nbsp;SSE)</span></span></td><td class="mx">sm.OLS(y, X) needs sm.add_constant(X). Standardized: sm.OLS(zscore(y), zscore(X)).</td></tr></tbody></table></div></section>
+</main>
+<script>
+const q=document.getElementById('find'),cnt=document.getElementById('cnt');
+function run(){const t=q.value.trim().toLowerCase();let n=0;
+document.querySelectorAll('section.fs').forEach(s=>{let any=false;
+s.querySelectorAll('tbody tr').forEach(r=>{const ok=!t||r.textContent.toLowerCase().includes(t)||s.querySelector('h2').textContent.toLowerCase().includes(t);r.classList.toggle('hide',!ok);if(ok){any=true;n++;}});
+s.classList.toggle('hide',!any);});
+cnt.textContent=t?n+' matching rows':'';}
+q.addEventListener('input',run);
+</script>
+</body></html>
