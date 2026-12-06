@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 18: Multicollinearity and Its Effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one 800px reading column on a faint graph-paper backdrop; figures, output and problems sit in bordered panels */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f6f7fa;
+  --ink:#17202b;
+  --muted:#5b6777;
+  --rule:#d7dde5;
+  --accent:#3346cf;
+  --accent-tint:#e8ebff;
+  --grid:rgba(51,70,207,.055);
+  /* meaning colors: training data, validation data, cutoff/warning */
+  --train:#3346cf;
+  --valid:#b35c00;  --valid-tint:#ffefdb;
+  --mark:#fff0a3;   --mark-ring:#d4ac00;
+  --good:#1d7a3b;   --good-tint:#e2f4e7;
+  --bad:#b42318;    --bad-tint:#fde7e4;
+  --pen:#08757f;    --pen-tint:#daf1f3;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-math:"Source Serif 4", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+    --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+    --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+    --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+    --good:#63d189; --good-tint:rgba(99,209,137,.14);
+    --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+    --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1319; --surface:#171d26; --surface-2:#1c2330; --ink:#e6ebf2; --muted:#9ba7b6; --rule:#2c3543;
+  --accent:#97a3ff; --accent-tint:rgba(151,163,255,.15); --grid:rgba(151,163,255,.045);
+  --train:#97a3ff; --valid:#f4a656; --valid-tint:rgba(244,166,86,.15);
+  --mark:rgba(255,212,74,.2); --mark-ring:#e3bd3c;
+  --good:#63d189; --good-tint:rgba(99,209,137,.14);
+  --bad:#ff8d7d; --bad-tint:rgba(255,141,125,.14);
+  --pen:#5ccbd5; --pen-tint:rgba(92,203,213,.14);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  font-family:var(--font-body); font-size:17px; line-height:1.62;
+}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+code{font-family:var(--font-mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px; padding:0 4px}
+
+.topbar{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:920px; margin:0 auto; padding:8px 20px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.topbar-inner::-webkit-scrollbar{display:none}
+.topbar a{font-size:.84rem; color:var(--muted); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+.topbar a:hover{color:var(--ink); border-color:var(--rule); background:var(--surface)}
+
+main{max-width:800px; margin:0 auto; padding:0 20px 96px}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--font-mono); font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.1; margin:.3em 0 .35em}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch; margin:0}
+p{max-width:66ch; margin:.6em 0}
+ul,ol{max-width:64ch; padding-left:1.3em} li{margin:.3em 0}
+section.part{margin-top:68px; padding-top:20px; border-top:2px solid var(--ink); scroll-margin-top:60px}
+.part h2{font-size:clamp(1.55rem, 3.5vw, 1.95rem); font-weight:700; line-height:1.15; margin-top:.15em}
+h3{font-size:1.25rem; font-weight:600; margin-top:30px; scroll-margin-top:60px}
+.hint{font-size:.85rem; color:var(--muted)}
+.math{font-family:var(--font-math); font-size:1.07em}
+sub,sup{font-size:.7em}
+
+.panel{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto}
+.big-idea{font-family:var(--font-display); font-size:1.25rem; line-height:1.4; border-left:4px solid var(--accent); padding:4px 0 4px 16px; margin:18px 0; max-width:62ch}
+.callout{border:1px solid var(--rule); border-left:4px solid var(--valid); background:var(--surface); border-radius:0 10px 10px 0; padding:12px 16px; margin:16px 0}
+.callout.accent{border-left-color:var(--accent)}
+.callout.good{border-left-color:var(--good)}
+.callout p{margin:.2em 0}
+
+/* key points */
+.keypoints{display:grid; gap:8px; margin:18px 0 0; padding:0; list-style:none; max-width:none}
+.keypoints li{margin:0}
+.keypoints a{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px}
+.keypoints a:hover{border-color:var(--accent)}
+.kp-num{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 7px}
+.kp-go{font-size:.8rem; color:var(--muted)}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+th{white-space:nowrap}
+th{font-size:.8rem; font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; font-family:var(--font-mono); font-size:.88rem; white-space:nowrap}
+#bs-table th,#bs-table td{padding:7px 6px}
+#bs-table td.num{font-size:.8rem}
+#bs-table td:first-child{min-width:150px}
+td.win{font-weight:700; color:var(--accent); background:var(--accent-tint)}
+.pill{display:inline-block; font-size:.78rem; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap}
+.pill.hi{color:var(--accent); background:var(--accent-tint)}
+.pill.lo{color:var(--pen); background:var(--pen-tint)}
+.pill.ok{color:var(--good); background:var(--good-tint)}
+.pill.no{color:var(--bad); background:var(--bad-tint)}
+
+/* output blocks */
+pre.out{font-family:var(--font-mono); font-size:.78rem; line-height:1.45; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:12px 0; color:var(--ink)}
+pre.out mark{background:var(--mark); color:inherit; border-radius:3px; box-shadow:0 0 0 1px var(--mark-ring)}
+pre.out .tag{display:inline-block; font-family:var(--font-body); font-size:.68rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.5em; text-align:center; margin-left:2px}
+.out-label{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:14px}
+.anno{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none; max-width:none}
+.anno li{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:baseline; margin:0}
+.anno .tag{font-size:.72rem; font-weight:700; color:var(--surface); background:var(--accent); border-radius:999px; min-width:1.6em; text-align:center; padding:1px 4px}
+
+/* controls */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font:inherit; font-size:.9rem; font-weight:500; padding:5px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-tint); box-shadow:inset 0 0 0 1px var(--accent)}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.btn{font:inherit; font-size:.9rem; font-weight:500; padding:6px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--surface); cursor:pointer}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default}
+
+/* model count */
+.count-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 220px; accent-color:var(--accent)}
+.count-big{font-family:var(--font-mono); font-size:1.5rem; font-weight:500}
+.dots{display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; max-height:260px; overflow:hidden}
+.dots i{width:9px; height:9px; border-radius:2px; background:var(--accent); opacity:.8}
+.dots.small i{width:6px; height:6px; gap:2px}
+
+/* svg charts */
+svg.chart{width:100%; height:auto; display:block}
+.ax{stroke:var(--muted); stroke-width:1}
+.gridln{stroke:var(--rule); stroke-width:1}
+.tick{fill:var(--muted); font-family:var(--font-mono); font-size:11px}
+.axlbl{fill:var(--muted); font-family:var(--font-body); font-size:12px}
+.dot{fill:var(--surface); stroke:var(--muted); stroke-width:1.5; cursor:pointer}
+.dot.best{fill:var(--accent); stroke:var(--accent)}
+.dot.top{stroke:var(--good); stroke-width:3}
+.bestline{stroke:var(--accent); stroke-width:2; fill:none}
+.refline{stroke:var(--valid); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.readout{font-size:.9rem; color:var(--muted); min-height:1.6em; margin-top:6px}
+.readout b{color:var(--ink)}
+.crit-note{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; font-size:.92rem}
+
+/* stepwise */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px}
+.flow .box{flex:1 1 140px; background:var(--surface-2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; font-size:.88rem}
+.flow .box b{display:block; font-size:.74rem; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin-bottom:2px}
+.flow .arrow{align-self:center; color:var(--muted); font-size:1.2rem}
+.step-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.step-title{font-family:var(--font-display); font-size:1.15rem; font-weight:600}
+.step-count{font-family:var(--font-mono); font-size:.82rem; color:var(--muted)}
+.inmodel{font-size:.9rem; margin:6px 0 12px}
+.inmodel span{display:inline-block; background:var(--accent-tint); color:var(--accent); font-weight:600; border-radius:6px; padding:1px 8px; margin-right:4px}
+.pbars{display:grid; gap:8px; padding-top:16px}
+.pbar{display:grid; grid-template-columns:70px minmax(0, 1fr) 82px; gap:10px; align-items:center; font-size:.9rem}
+.ptrack{position:relative; height:20px; background:var(--surface-2); border:1px solid var(--rule); border-radius:4px}
+.pfill{position:absolute; left:0; top:0; bottom:0; background:var(--rule); border-radius:3px}
+.pbar.pick .pfill{background:var(--accent)}
+.pbar.pick .pname,.pbar.pick .pval{color:var(--accent); font-weight:700}
+.pcut{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--bad)}
+.pcut span{position:absolute; top:-18px; left:-20px; font-size:.7rem; color:var(--bad); font-family:var(--font-mono); white-space:nowrap}
+.pval{font-family:var(--font-mono); font-size:.85rem; text-align:right}
+.decision{margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--surface-2); border-left:3px solid var(--accent); font-size:.95rem}
+.decision.stop{border-left-color:var(--good); background:var(--good-tint)}
+
+/* compare */
+.vs{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:16px 0}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px}
+.card h4{font-size:1.15rem; margin-bottom:6px}
+.card ul{margin:.3em 0; font-size:.93rem}
+.plus{color:var(--good); font-weight:700} .minus{color:var(--bad); font-weight:700}
+
+/* validation */
+.split{display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.82rem; font-weight:600}
+.split div{display:flex; align-items:center; justify-content:center; color:#fff}
+.split .tr{background:var(--train)} .split .va{background:var(--valid)}
+.msebars{display:grid; gap:10px}
+.mb{display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; align-items:center; font-size:.9rem}
+.mb-pair{display:grid; gap:3px}
+.mb-row{display:grid; grid-template-columns:minmax(0, 1fr) 110px; gap:8px; align-items:center}
+.mb-track{height:14px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+.mb-fill{height:100%; border-radius:3px}
+.mb-val{font-family:var(--font-mono); font-size:.82rem; white-space:nowrap}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:12px; height:12px; display:inline-block; border-radius:3px}
+
+/* problems */
+.prob-tools{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px}
+.prob{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:60px}
+.prob-head{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.prob-num{font-family:var(--font-mono); font-size:.8rem; font-weight:500; color:var(--surface); background:var(--accent); border-radius:6px; padding:2px 8px}
+.prob-type{font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.prob h4{font-size:1.12rem; width:100%; margin-top:6px}
+.prob p, .prob li{font-size:.97rem}
+details.sol{margin-top:12px; border-top:1px dashed var(--rule); padding-top:10px}
+details.sol summary{cursor:pointer; font-weight:600; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸"; transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{margin-top:10px; padding:12px 16px; background:var(--good-tint); border-radius:10px}
+.sol-body p,.sol-body li{font-size:.96rem}
+.sol-body .math{line-height:2}
+.sol-body table{background:var(--surface); border-radius:8px}
+.answer{font-weight:700; white-space:nowrap}
+
+/* quiz */
+.quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.score{font-family:var(--font-mono); font-size:.9rem; color:var(--muted)}
+.score b{color:var(--ink)}
+.qcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:12px 0}
+.q-text{font-weight:500; margin:0 0 10px}
+.q-num{font-family:var(--font-mono); color:var(--accent); font-size:.84rem; margin-right:6px}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px}
+.opt{font:inherit; font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:var(--good-tint); color:var(--good); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--bad-tint); color:var(--bad)}
+.fb{margin-top:10px; font-size:.95rem; padding:8px 12px; border-radius:8px; background:var(--surface-2)}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* cheat sheet */
+.sheet{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin:16px 0}
+.sheet .card{padding:14px 16px}
+.sheet h4{font-size:1.05rem}
+.sheet p,.sheet li{font-size:.92rem; margin:.25em 0}
+
+@media (max-width:680px){
+  body{font-size:16px}
+  .panel,.prob{padding:16px}
+  .pbar{grid-template-columns:56px minmax(0, 1fr) 72px}
+  .mb{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* shared additions for the Lecture 13 and 14 pages */
+.how{font-size:.92rem; color:var(--muted); border:1px dashed var(--rule); border-radius:10px; padding:10px 14px; margin-top:16px}
+.how b{color:var(--ink)}
+.decoder{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; margin:16px 0; overflow-x:auto}
+.decoder .formula{font-family:var(--font-math); font-size:1.32rem; text-align:center; line-height:2; white-space:nowrap}
+.decoder .eqn{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); margin-left:10px}
+.sym{border-radius:6px; padding:0 4px; cursor:help; border-bottom:2px dotted var(--accent); transition:background-color .12s}
+.sym.on{background:var(--mark); box-shadow:0 0 0 1px var(--mark-ring)}
+.decoder ul{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; max-width:none}
+.decoder li{display:grid; grid-template-columns:minmax(110px, auto) 1fr; gap:14px; padding:6px 10px; border-radius:8px; margin:0; align-items:baseline; font-size:.95rem}
+.decoder li.on{background:var(--mark)}
+.decoder li > b:first-child{font-family:var(--font-math); font-size:1.08rem; font-weight:600; white-space:nowrap}
+.plain{background:var(--accent-tint); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.98rem; max-width:none}
+.plain::before{content:"In plain words: "; font-weight:700; color:var(--accent)}
+.math{font-family:var(--font-math); font-size:1.07em}
+.mathblock{font-family:var(--font-math); font-size:1.12rem; line-height:2.1; text-align:center}
+input[type=range]{-webkit-appearance:none; appearance:none; height:6px; border-radius:999px; background:var(--rule); outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--surface); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+.slider-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.slider-row input[type=range]{flex:1 1 180px}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:999px; padding:3px; background:var(--surface); gap:2px}
+.seg button{font:inherit; font-size:.88rem; font-weight:500; padding:4px 14px; border-radius:999px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--surface)}
+.big-read{font-family:var(--font-math); font-size:1.15rem; margin-top:6px}
+.pt{fill:var(--accent); fill-opacity:.8; stroke:var(--surface); stroke-width:1.2}
+.zero{stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4}
+.fit{stroke:var(--ink); stroke-width:2.2; fill:none}
+.curve{stroke:var(--valid); stroke-width:2.5; fill:none}
+.dev{stroke:var(--valid); stroke-width:1.6}
+.lbl{font-family:var(--font-body); font-size:12px; font-weight:600}
+.gallery{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:16px 0; align-items:start}
+.gcard{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.gcard h4{font-size:1.08rem}
+.gcard .f{font-family:var(--font-math); font-size:1rem; background:var(--surface-2); border-radius:8px; padding:6px 10px; line-height:1.6}
+.gcard p{font-size:.92rem; margin:0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; max-width:none}
+.steps > li{counter-increment:s; display:grid; grid-template-columns:auto 1fr; gap:12px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 14px; margin:0}
+.steps > li::before{content:counter(s); font-family:var(--font-mono); font-size:.8rem; font-weight:600; color:var(--surface); background:var(--accent); border-radius:999px; width:1.7em; height:1.7em; display:flex; align-items:center; justify-content:center}
+.mrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.mat{display:inline-grid; position:relative; padding:6px 12px; gap:2px 6px; font-family:var(--font-math); font-size:1.02rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--ink)}
+.mat::before{left:0; border-right:0; border-radius:3px 0 0 3px}
+.mat::after{right:0; border-left:0; border-radius:0 3px 3px 0}
+.mat span{padding:3px 8px; text-align:center; white-space:nowrap; border-radius:5px}
+.mat span.head{font-family:var(--font-body); font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-tint)}
+.mat span.hl{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.mat span.diag{background:var(--accent-tint); color:var(--accent); font-weight:600}
+.mat span.click{cursor:pointer}
+.mlab{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.84rem; color:var(--muted)}
+.mlab .shape{font-family:var(--font-mono); font-size:.76rem; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:1px 7px}
+.op{font-family:var(--font-math); font-size:1.5rem; color:var(--muted)}
+.datatable td.cell{cursor:pointer; font-family:var(--font-mono); text-align:right}
+.datatable td.cell:hover{background:var(--accent-tint)}
+.datatable td.cell.sel{background:var(--mark); box-shadow:inset 0 0 0 1px var(--mark-ring)}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px}
+.two figure{margin:0}
+.two figcaption{font-size:.88rem; color:var(--muted); margin-top:6px}
+.sbar{display:flex; height:34px; border-radius:6px; overflow:hidden; border:1px solid var(--rule); font-size:.8rem; font-weight:600}
+.sbar div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden; padding:0 6px}
+.sbar .r{background:var(--accent)} .sbar .e{background:var(--valid)}
+.sbar-lab{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin:4px 0 14px}
+.anova td,.anova th{text-align:right} .anova td:first-child,.anova th:first-child{text-align:left}
+.heat td{font-family:var(--font-mono); font-size:.76rem; text-align:center; padding:6px 3px; border:1px solid var(--surface); cursor:default}
+.heat th{text-align:center; font-size:.74rem}
+.why{margin-top:8px}
+.why b.k{color:var(--accent)}
+@media (max-width:680px){
+  .gallery,.two{grid-template-columns:1fr}
+  .decoder li{grid-template-columns:1fr; gap:2px}
+}
+
+.lbl, .halo{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.decoder .dshape{font-family:var(--font-mono); font-size:.7rem; font-weight:400; color:var(--muted); margin-left:8px; background:var(--surface-2); border:1px solid var(--rule); border-radius:6px; padding:0 6px}
+@media (max-width:680px){
+  .decoder .formula{white-space:normal; font-size:1.12rem; line-height:1.9}
+  .decoder .formula .sym{white-space:nowrap}
+}
+.sol-body .answer{white-space:normal}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 4px; line-height:1.3}
+.frac > span:first-child{border-bottom:1.5px solid currentColor; padding:0 5px 1px}
+.frac > span:last-child{padding:1px 5px 0}
+.legend{display:flex; flex-wrap:wrap; gap:8px 18px; margin:10px 0 0; padding:0; list-style:none; font-size:.86rem; max-width:none}
+.legend li{display:flex; align-items:center; gap:7px; margin:0}
+.sw{display:inline-block; width:14px; height:14px; border-radius:3px; flex:0 0 auto}
+.sw.line{height:3px; border-radius:2px}
+.sw.dot{border-radius:50%}
+.prooft{width:100%}
+.prooft td{vertical-align:top; padding:9px 10px}
+.prooft td:first-child{font-family:var(--font-mono); color:var(--muted); width:2.2em}
+.prooft td.ex{font-family:var(--font-math); font-size:1.04rem; white-space:nowrap}
+.prooft td.why{font-size:.93rem}
+.rules td,.rules th{padding:8px 10px; vertical-align:top}
+.rules td.math{white-space:nowrap}
+.drill{margin-top:8px}
+.drill select{font:inherit; font-size:.9rem; padding:6px 8px; border-radius:8px; border:1px solid var(--rule); background:var(--surface); color:var(--ink); max-width:100%; width:100%}
+.drill tr.ok select{border-color:var(--good); box-shadow:0 0 0 1px var(--good)}
+.drill tr.no select{border-color:var(--bad); box-shadow:0 0 0 1px var(--bad)}
+.drill .fix{display:block; font-size:.84rem; margin-top:5px; color:var(--bad)}
+.drill tr.ok .fix{color:var(--good)}
+.drill-bar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.drill-res{font-weight:600}
+.examtag{display:inline-block; font-family:var(--font-mono); font-size:.68rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--surface); background:var(--valid); border-radius:999px; padding:2px 9px; margin-left:8px; vertical-align:middle}
+.mrow.left{justify-content:flex-start}
+@media (max-width:680px){ .prooft td.ex{white-space:normal} }
+
+.pieces td,.pieces th{padding:7px 9px}
+.pieces td.num,.pieces th.num{text-align:right; font-family:var(--font-mono)}
+.tag-lbl{font-family:var(--font-mono); font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px}
+div.out{font-family:var(--font-mono); font-size:.82rem; overflow-x:auto}
+div.out table{min-width:460px}
+div.out td,div.out th{text-align:right; padding:6px 8px}
+div.out td:first-child,div.out th:first-child{text-align:left}
+.unit-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.unit-row select{font:inherit; font-size:.92rem; padding:6px 8px; border-radius:8px; border:1px solid var(--rule); background:var(--surface); color:var(--ink)}
+.count-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+.count-row input[type=range]{flex:1 1 200px}
+.big{font-family:var(--font-mono); font-weight:600; color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a href="#keypoints">Key points</a>
+    <a href="#s1">1 · The question</a>
+    <a href="#s2">2 · Uncorrelated</a>
+    <a href="#s3">3 · Why</a>
+    <a href="#s4">4 · Perfectly related</a>
+    <a href="#s5">5 · Three effects</a>
+    <a href="#s6">6 · Coefficients</a>
+    <a href="#s7">7 · Extra SS</a>
+    <a href="#s8">8 · s[b]</a>
+    <a href="#s9">9 · Fit and predictions</a>
+    <a href="#s10">10 · Detecting it</a>
+    <a href="#practice">11 · Practice</a>
+    <a href="#quiz">12 · Quiz</a>
+    <a href="#summary">13 · Summary</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="keypoints">
+    <div class="eyebrow">Applied Regression · Lecture 18</div>
+    <h1>Multicollinearity and its effects</h1>
+    <p class="lede">What happens when predictors overlap. If they don't overlap at all, everything is simple: each predictor gets the same coefficient and the same sum of squares in every model. When they do overlap, coefficients jump around, standard errors blow up, and "hold the others constant" stops making sense. The fit and predictions, though, stay fine.</p>
+    <p style="margin-top:18px"><b>Professor Liu's key points.</b></p>
+    <ul class="keypoints">
+      <li><a href="#s2"><span class="kp-num">1</span><span>What are the implications when predictors are fully uncorrelated?</span><span class="kp-go">Sections 2 and 3</span></a></li>
+      <li><a href="#s5"><span class="kp-num">2</span><span>What is multicollinearity, and what are its implications (Section 1.1.3)?</span><span class="kp-go">Sections 4 to 10</span></a></li>
+    </ul>
+    <div class="how"><b>How to read this page.</b> Equations sit in boxes with their symbols listed underneath. <b>Hover over (or tab to) any symbol</b> with a dotted underline to see what it means. Every algebra step is shown in a numbered table with the reason for that step next to it. Every chart has a legend. There are two made-up data sets: a café where the predictors don't overlap at all (Sections 2 and 3), and 20 apartments where they overlap a lot (Sections 5 to 9).</div>
+  </header>
+
+  <!-- 1 -->
+  <section class="part" id="s1">
+    <div class="eyebrow">1 · Lecture 18, Section 1.1</div>
+    <h2>The questions we want regression to answer</h2>
+    <p>When you fit a multiple regression, you usually want to know four things:</p>
+    <ol>
+      <li>How <b>important</b> is each predictor compared with the others?</li>
+      <li>How <b>big</b> is a predictor's effect on y?</li>
+      <li>Can a predictor be <b>dropped</b> because it does little?</li>
+      <li>Should a predictor not yet in the model be <b>added</b>?</li>
+    </ol>
+    <p>These have simple answers only when the predictors are <b>uncorrelated</b> with each other (and with any useful predictor left out of the model). In real data they usually aren't.</p>
+    <div class="callout accent"><p><b>Multicollinearity</b> (also called intercorrelation) means the predictors are correlated among themselves. For example, an apartment's size and its number of bedrooms rise together. The two predictors carry partly the <b>same information</b>, and that overlap is what causes every effect on this page.</p></div>
+    <p>The plan: first the ideal case with zero overlap (Sections 2 and 3), then the opposite extreme with complete overlap (Section 4), then the realistic middle (Sections 5 to 10).</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="part" id="s2">
+    <div class="eyebrow">2 · Key point 1 · Lecture 18, Section 1.1.1</div>
+    <h2>Uncorrelated predictors: the café</h2>
+    <p>A café tests how many drinks per hour (y) it makes with 2 or 4 baristas (x<sub>1</sub>) and 1 or 2 espresso machines (x<sub>2</sub>). Every combination is run twice, so the design is balanced:</p>
+    <div class="panel" style="overflow-x:auto"><table class="pieces" id="cafe-tab"></table></div>
+    <p>Because each barista level appears equally often with each machine level, knowing x<sub>1</sub> tells you nothing about x<sub>2</sub>. Their correlation is exactly <b>r<sub>12</sub> = 0</b>.</p>
+    <p>Now fit three models: baristas only, machines only, and both. Pick one:</p>
+    <div class="panel">
+      <div class="chips" id="cafe-chips" role="group" aria-label="Pick a model"></div>
+      <div class="out" style="margin-top:12px"><table><thead><tr><th></th><th>coef</th><th>std err</th><th>t</th><th>P&gt;|t|</th></tr></thead><tbody id="cafe-out"></tbody></table></div>
+      <div class="out"><table><thead><tr><th></th><th>SSR</th><th>SSE</th><th>MSE</th><th>R²</th></tr></thead><tbody id="cafe-ss"></tbody></table></div>
+      <div class="readout" id="cafe-read" aria-live="polite"></div>
+    </div>
+    <h3>Two things to notice</h3>
+    <div class="panel" style="overflow-x:auto"><table class="pieces" id="cafe-cmp"></table></div>
+    <ul>
+      <li><b>The coefficients don't change.</b> b<sub>1</sub> = 6.5 whether machines is in the model or not, and b<sub>2</sub> = 8.5 whether baristas is in or not.</li>
+      <li><b>The sums of squares don't depend on the order.</b> SSR(x<sub>1</sub> | x<sub>2</sub>) = SSE(x<sub>2</sub>) − SSE(x<sub>1</sub>, x<sub>2</sub>) = 355.5 − 17.5 = 338 = SSR(x<sub>1</sub>). And SSR(x<sub>2</sub> | x<sub>1</sub>) = 162 − 17.5 = 144.5 = SSR(x<sub>2</sub>). Each predictor's contribution is the same whether the other one is in or out.</li>
+    </ul>
+    <p class="plain">With uncorrelated predictors, each one does its own separate job. Adding or removing the other changes nothing about it.</p>
+    <div class="callout"><p><b>One thing does change: the standard errors.</b> Machines alone has s[b<sub>2</sub>] = 5.44 and p = 0.169 (not significant). With baristas added, s[b<sub>2</sub>] = 1.32 and p = 0.001. Why? Baristas explains a lot of the scatter, so MSE drops from 59.25 to 3.5, and s[b] = √(MSE × …) shrinks with it. The <b>estimate</b> 8.5 stays put. Only the noise around it went down.</p></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="part" id="s3">
+    <div class="eyebrow">3 · Key point 1: why it works</div>
+    <h2>Why zero correlation keeps everything separate</h2>
+    <p>This section shows <b>why</b> r<sub>12</sub> = 0 gives the same b's and the same sums of squares. The lecture states the result. The algebra below is the reason behind it, using only tools from Lectures 11 to 17.</p>
+    <h3>Three shorthand sums</h3>
+    <p>Write each predictor as a distance from its mean. Then three sums do all the work:</p>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="skk">S<sub>kk</sub></span> = Σ(x<sub>ik</sub> − x̄<sub>k</sub>)² &nbsp;&nbsp; <span class="sym" data-d="s12">S<sub>12</sub></span> = Σ(x<sub>i1</sub> − x̄<sub>1</sub>)(x<sub>i2</sub> − x̄<sub>2</sub>) &nbsp;&nbsp; <span class="sym" data-d="sky">S<sub>ky</sub></span> = Σ(x<sub>ik</sub> − x̄<sub>k</sub>)y<sub>i</sub></div>
+      <ul>
+        <li data-d="skk"><b>S<sub>kk</sub></b><span>How spread out predictor k is. Divide by n − 1 and you get its variance s<sub>k</sub>².</span></li>
+        <li data-d="s12"><b>S<sub>12</sub></b><span>How much x<sub>1</sub> and x<sub>2</sub> move together. The correlation is r<sub>12</sub> = S<sub>12</sub> / √(S<sub>11</sub>S<sub>22</sub>), so <b>r<sub>12</sub> = 0 exactly when S<sub>12</sub> = 0</b>.</span></li>
+        <li data-d="sky"><b>S<sub>ky</sub></b><span>How much predictor k moves with y.</span></li>
+      </ul>
+    </div>
+    <p>A fact from simple regression: the slope of y on one predictor is b<sub>1</sub> = S<sub>1y</sub> / S<sub>11</sub>. (That's the familiar Σ(x − x̄)(y − ȳ) / Σ(x − x̄)². Using y instead of y − ȳ in the top gives the same number, because Σ(x − x̄)ȳ = ȳ · Σ(x − x̄) = ȳ · 0.)</p>
+
+    <h3>Part 1: the coefficients are the same</h3>
+    <p>Centering the predictors (subtracting their means) doesn't change any slope. It only moves the intercept. So we can work with centered predictors:</p>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">b = (XᵀX)⁻¹Xᵀy</td><td class="why">The normal-equations solution from Lecture 11. Nothing new yet.</td></tr>
+        <tr><td>2</td><td class="ex">XᵀX = [n 0 0; 0 S<sub>11</sub> S<sub>12</sub>; 0 S<sub>12</sub> S<sub>22</sub>]</td><td class="why">Multiply the columns of X pairwise. Column of 1s times itself = n. Column of 1s times a centered column = Σ(x − x̄) = 0. Centered column k times centered column j = S<sub>kj</sub>.</td></tr>
+        <tr><td>3</td><td class="ex">= [n 0 0; 0 S<sub>11</sub> <b>0</b>; 0 <b>0</b> S<sub>22</sub>]</td><td class="why"><b>This is where r<sub>12</sub> = 0 comes in.</b> Zero correlation means S<sub>12</sub> = 0. Now XᵀX is diagonal: only numbers on the diagonal.</td></tr>
+        <tr><td>4</td><td class="ex">(XᵀX)⁻¹ = [1/n 0 0; 0 1/S<sub>11</sub> 0; 0 0 1/S<sub>22</sub>]</td><td class="why">The inverse of a diagonal matrix just flips each diagonal entry. Check: multiplying it by XᵀX gives n/n, S<sub>11</sub>/S<sub>11</sub>, S<sub>22</sub>/S<sub>22</sub> = 1s on the diagonal, which is I.</td></tr>
+        <tr><td>5</td><td class="ex">Xᵀy = (nȳ, S<sub>1y</sub>, S<sub>2y</sub>)ᵀ</td><td class="why">Column of 1s times y = Σy = nȳ. Centered column k times y = S<sub>ky</sub>.</td></tr>
+        <tr><td>6</td><td class="ex">b<sub>1</sub> = S<sub>1y</sub> / S<sub>11</sub>, &nbsp; b<sub>2</sub> = S<sub>2y</sub> / S<sub>22</sub></td><td class="why">Multiply step 4 by step 5. Each row of the diagonal inverse picks out one entry of Xᵀy and divides it by one number.</td></tr>
+        <tr><td>7</td><td class="ex">= the simple-regression slopes</td><td class="why">These are exactly the formulas for y on x<sub>1</sub> alone and y on x<sub>2</sub> alone. <b>x<sub>2</sub> never appears in b<sub>1</sub>.</b> So adding or removing x<sub>2</sub> can't change it.</td></tr>
+      </tbody></table>
+    </div>
+    <p>With the café numbers:</p>
+    <div class="panel"><div class="mathblock" id="cafe-work" style="line-height:2.4"></div></div>
+    <p class="plain">If S<sub>12</sub> weren't 0, step 3 would keep the off-diagonal S<sub>12</sub>, the inverse in step 4 would mix the two predictors together, and b<sub>1</sub> would depend on x<sub>2</sub>. That mixing is multicollinearity.</p>
+
+    <h3>Part 2: the sums of squares add up</h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">SSR = <b>b</b>ᵀXᵀ<b>y</b> − nȳ²</td><td class="why">From Lecture 12: SSR = bᵀXᵀy − (1/n)yᵀJy, and (1/n)yᵀJy = (Σy)²/n = nȳ².</td></tr>
+        <tr><td>2</td><td class="ex">bᵀXᵀy = b<sub>0</sub>(nȳ) + b<sub>1</sub>S<sub>1y</sub> + b<sub>2</sub>S<sub>2y</sub></td><td class="why">Multiply the row (b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub>) by the column Xᵀy from Part 1, step 5.</td></tr>
+        <tr><td>3</td><td class="ex">b<sub>0</sub> = ȳ</td><td class="why">From Part 1: the first row of the inverse gives b<sub>0</sub> = nȳ/n. With centered predictors, the intercept is the mean of y.</td></tr>
+        <tr><td>4</td><td class="ex">SSR(x<sub>1</sub>, x<sub>2</sub>) = b<sub>1</sub>S<sub>1y</sub> + b<sub>2</sub>S<sub>2y</sub></td><td class="why">Put steps 2 and 3 into step 1. The ȳ · nȳ cancels the − nȳ².</td></tr>
+        <tr><td>5</td><td class="ex">= <span class="frac"><span>S<sub>1y</sub>²</span><span>S<sub>11</sub></span></span> + <span class="frac"><span>S<sub>2y</sub>²</span><span>S<sub>22</sub></span></span></td><td class="why">Substitute b<sub>1</sub> = S<sub>1y</sub>/S<sub>11</sub> and b<sub>2</sub> = S<sub>2y</sub>/S<sub>22</sub>.</td></tr>
+        <tr><td>6</td><td class="ex">= SSR(x<sub>1</sub>) + SSR(x<sub>2</sub>)</td><td class="why">The same steps for the one-predictor model give SSR(x<sub>1</sub>) = b<sub>1</sub>S<sub>1y</sub> = S<sub>1y</sub>²/S<sub>11</sub>. Likewise for x<sub>2</sub>.</td></tr>
+        <tr><td>7</td><td class="ex">SSR(x<sub>2</sub> | x<sub>1</sub>) = SSR(x<sub>2</sub>)</td><td class="why">From Lecture 16, SSR(x<sub>2</sub> | x<sub>1</sub>) = SSR(x<sub>1</sub>, x<sub>2</sub>) − SSR(x<sub>1</sub>). Subtract SSR(x<sub>1</sub>) from both sides of step 6.</td></tr>
+      </tbody></table>
+    </div>
+    <p>Café check: 52²/8 + 17²/2 = 338 + 144.5 = 482.5, which is the SSR of the model with both predictors.</p>
+    <div class="callout good"><p><b>The rule for the exam:</b> when predictors are uncorrelated, (1) each b<sub>k</sub> is the same in every model, and (2) each predictor's extra sum of squares is the same whatever else is in the model, so SSR(x<sub>k</sub> | others) = SSR(x<sub>k</sub>). The four questions from Section 1 then have simple answers.</p></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="part" id="s4">
+    <div class="eyebrow">4 · Lecture 18, Section 1.1.2</div>
+    <h2>The opposite extreme: perfectly related predictors</h2>
+    <p>Four observations where x<sub>2</sub> = 3 + 2x<sub>1</sub> exactly. Knowing x<sub>1</sub> tells you x<sub>2</sub> perfectly.</p>
+    <div class="panel" style="overflow-x:auto"><table class="pieces">
+      <thead><tr><th>Case</th><th class="num">x<sub>1</sub></th><th class="num">x<sub>2</sub> = 3 + 2x<sub>1</sub></th><th class="num">y</th></tr></thead>
+      <tbody><tr><td>1</td><td class="num">1</td><td class="num">5</td><td class="num">17</td></tr><tr><td>2</td><td class="num">2</td><td class="num">7</td><td class="num">24</td></tr><tr><td>3</td><td class="num">3</td><td class="num">9</td><td class="num">31</td></tr><tr><td>4</td><td class="num">4</td><td class="num">11</td><td class="num">38</td></tr></tbody>
+    </table></div>
+    <p>Student A reports ŷ = 4 + 3x<sub>1</sub> + 2x<sub>2</sub>. Student B reports ŷ = −0.5 + 0x<sub>1</sub> + 3.5x<sub>2</sub>. <b>Both fit every point exactly.</b> In fact there are infinitely many perfect fits. Slide to pick how much weight goes on x<sub>2</sub>:</p>
+    <div class="panel">
+      <div class="count-row">
+        <label for="cslider">Weight on x<sub>2</sub>: <b id="cval">2.0</b></label>
+        <input type="range" id="cslider" min="-1" max="4" step="0.5" value="2">
+      </div>
+      <p class="mathblock" id="cfit" style="margin:12px 0"></p>
+      <div style="overflow-x:auto"><table class="pieces" id="ctab"></table></div>
+      <div class="readout" id="cread" aria-live="polite"></div>
+    </div>
+    <h3>Where the family of fits comes from</h3>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">ŷ = a + b·x<sub>1</sub> + c·x<sub>2</sub></td><td class="why">Any fit with two predictors.</td></tr>
+        <tr><td>2</td><td class="ex">= a + b·x<sub>1</sub> + c(3 + 2x<sub>1</sub>)</td><td class="why">On the data, x<sub>2</sub> is always 3 + 2x<sub>1</sub>, so substitute it.</td></tr>
+        <tr><td>3</td><td class="ex">= (a + 3c) + (b + 2c)x<sub>1</sub></td><td class="why">Collect the constants and the x<sub>1</sub> terms.</td></tr>
+        <tr><td>4</td><td class="ex">The data need y = 10 + 7x<sub>1</sub></td><td class="why">Check: 10 + 7 = 17, 10 + 14 = 24, and so on. So a perfect fit needs a + 3c = 10 and b + 2c = 7.</td></tr>
+        <tr><td>5</td><td class="ex">a = 10 − 3c, &nbsp; b = 7 − 2c</td><td class="why">Two equations, three unknowns. Pick any c and solve for a and b. Every c gives a perfect fit.</td></tr>
+      </tbody></table>
+    </div>
+    <p><b>Why software can't pick one:</b> the x<sub>2</sub> column of X equals 3 × (column of 1s) + 2 × (x<sub>1</sub> column). When one column is a combination of others, XᵀX has determinant 0 and <b>no inverse</b>, so b = (XᵀX)⁻¹Xᵀy doesn't exist. (Lecture 13 made the same point about using c indicators for c classes.)</p>
+    <div class="callout accent"><p><b>The lecture's two implications:</b></p>
+      <p>1. The perfect relation between x<sub>1</sub> and x<sub>2</sub> <b>did not stop us from fitting the data well</b>. Every fit above has SSE = 0.</p>
+      <p>2. Since many different sets of coefficients fit equally well, <b>no single set can be read as the effect of each predictor</b>. Student B's b<sub>1</sub> = 0 doesn't mean x<sub>1</sub> is useless. Student A's fit gives it a 3.</p></div>
+    <p>The fits only agree on points that follow x<sub>2</sub> = 3 + 2x<sub>1</sub>. Off that pattern, like (x<sub>1</sub>, x<sub>2</sub>) = (2, 5) in the table, they disagree. Keep that in mind for Section 9.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="part" id="s5">
+    <div class="eyebrow">5 · Key point 2 · Lecture 18, Section 1.1.3</div>
+    <h2>Real data: the three effects of multicollinearity</h2>
+    <p>Real predictors are rarely perfectly related, but they're often strongly correlated. The lessons from Section 4 still apply, in a softer form. The lecture lists three:</p>
+    <ul class="steps">
+      <li><span><b>The fit is fine.</b> Correlated predictors don't stop the model from fitting well, and they don't hurt estimates of the mean response or predictions of new observations, <b>as long as you stay within the region of the data</b>.</span></li>
+      <li><span><b>The coefficients are imprecise.</b> The b's have large sampling variability: they'd change a lot from one sample to the next. So you learn little about each individual β.</span></li>
+      <li><span><b>"Holding the others constant" breaks down.</b> The usual reading of b<sub>k</sub> (change in E[y] per 1-unit increase in x<sub>k</sub>, others held fixed) doesn't fully apply. If the predictors always move together, you can't change one and freeze the others.</span></li>
+    </ul>
+    <h3>The apartments</h3>
+    <p>Made-up data on 20 apartments: monthly rent (y, in $100s), size (x<sub>1</sub>, in 100s of square feet), and number of bedrooms (x<sub>2</sub>). Bigger apartments have more bedrooms, so the two predictors are strongly correlated: <b>r<sub>12</sub> = <span id="a-r12"></span></b>.</p>
+    <div class="panel">
+      <svg class="chart" id="sc-svg" viewBox="0 0 640 260" role="img" aria-label="Scatter plot of bedrooms against size"></svg>
+      <ul class="legend">
+        <li><span class="sw dot" style="background:var(--accent)"></span><span>One apartment: its size (across) and bedrooms (up)</span></li>
+      </ul>
+      <p class="hint" style="margin-bottom:0">The points climb together from bottom left to top right. That's the overlap: size and bedrooms carry much of the same information.</p>
+    </div>
+    <p>Sections 6 to 9 go through what this does, one effect at a time.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="part" id="s6">
+    <div class="eyebrow">6 · Effect on the coefficients</div>
+    <h2>The coefficients depend on what else is in the model</h2>
+    <p>Fit size alone, bedrooms alone, and both together:</p>
+    <div class="panel" style="overflow-x:auto"><table class="pieces" id="coef-tab"></table></div>
+    <p>Size's coefficient drops from <span id="b1a"></span> to <span id="b1b"></span> when bedrooms is added. Bedrooms' drops from <span id="b2a"></span> to <span id="b2b"></span>. Compare the café, where nothing moved.</p>
+    <div class="panel">
+      <svg class="chart" id="ci-svg" viewBox="0 0 640 250" role="img" aria-label="Coefficient estimates with 95% confidence intervals"></svg>
+      <ul class="legend">
+        <li><span class="sw dot" style="background:var(--accent)"></span><span>Estimate b in a model with only that predictor</span></li>
+        <li><span class="sw dot" style="background:var(--valid)"></span><span>Estimate b in the model with both predictors</span></li>
+        <li><span class="sw line" style="background:var(--muted)"></span><span>Horizontal line: the 95% confidence interval, b ± t · s[b]</span></li>
+        <li><span class="sw line" style="background:var(--ink)"></span><span>Dashed vertical line: 0 (an interval crossing it means "not significant")</span></li>
+      </ul>
+    </div>
+    <h3>Why the coefficient changes</h3>
+    <p>Alone, size gets credit for everything it shares with bedrooms: bigger apartments have more bedrooms, and both push rent up. With bedrooms in the model, b<sub>1</sub> only measures what size does <b>beyond bedrooms</b>. The shared part gets split between them.</p>
+    <div class="callout accent"><p><b>The lecture's conclusion:</b> when predictors are correlated, a coefficient doesn't measure a fixed, built-in effect of that predictor. It measures a <b>partial effect, given whichever correlated predictors are in the model</b>. In the lecture's body fat example, one coefficient even changed sign when a third predictor was added.</p></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="part" id="s7">
+    <div class="eyebrow">7 · Effect on extra sums of squares</div>
+    <h2>No single "sum of squares for size"</h2>
+    <p>From Lecture 16: SSR(x<sub>1</sub>) is what size explains on its own, and SSR(x<sub>1</sub> | x<sub>2</sub>) is what it adds after bedrooms is already in.</p>
+    <div class="panel">
+      <svg class="chart" id="ss-svg" viewBox="0 0 640 152" role="img" aria-label="SSTO split two ways"></svg>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--accent)"></span><span>Explained by size, entered first: SSR(x₁)</span></li>
+        <li><span class="sw" style="background:var(--valid)"></span><span>Explained by bedrooms, entered first: SSR(x₂)</span></li>
+        <li><span class="sw" style="background:var(--good)"></span><span>Extra explained by the second predictor (the thin slice): SSR(x₂ | x₁) or SSR(x₁ | x₂)</span></li>
+        <li><span class="sw" style="background:var(--muted)"></span><span>Still unexplained: SSE(x₁, x₂)</span></li>
+      </ul>
+      <div style="overflow-x:auto;margin-top:10px"><table class="pieces" id="ss-tab"></table></div>
+    </div>
+    <p>Size explains <span id="ss1"></span> alone but only <span id="ss12"></span> once bedrooms is in. The reason: bedrooms already carries most of the information size has, so size has little new to add.</p>
+    <div class="callout accent"><p><b>The lecture's conclusion:</b> with correlated predictors, there's <b>no unique sum of squares</b> that belongs to one predictor. Its contribution has to be read in the context of which other predictors are already in. (That's why the order matters in Python's <code>anova_lm</code> table, Lecture 16.)</p></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="part" id="s8">
+    <div class="eyebrow">8 · Effect on s[b<sub>k</sub>]</div>
+    <h2>The standard errors blow up</h2>
+    <p>From the table in Section 6: s[b<sub>1</sub>] goes from <span id="se1a"></span> (size alone) to <span id="se1b"></span> (with bedrooms). That's <span id="se1x"></span> times bigger. Bedrooms: <span id="se2a"></span> to <span id="se2b"></span>. Here's exactly where that comes from.</p>
+    <h3>The formula for s²[b<sub>1</sub>] with two predictors</h3>
+    <p>Start from s²[b] = MSE(XᵀX)⁻¹ (Lecture 14) and use the centered XᵀX from Section 3, but this time <b>without</b> assuming S<sub>12</sub> = 0:</p>
+    <div class="panel" style="overflow-x:auto">
+      <table class="prooft"><tbody>
+        <tr><td>1</td><td class="ex">s²[b<sub>1</sub>] = MSE × [(XᵀX)⁻¹]<sub>11</sub></td><td class="why">b<sub>1</sub>'s variance is MSE times its diagonal entry of (XᵀX)⁻¹ (row and column for x<sub>1</sub>).</td></tr>
+        <tr><td>2</td><td class="ex">slope part of XᵀX = [S<sub>11</sub> S<sub>12</sub>; S<sub>12</sub> S<sub>22</sub>]</td><td class="why">From Section 3, step 2. With centered predictors the intercept's row and column are (n, 0, 0), so it splits off and the slopes only need this 2 × 2 block.</td></tr>
+        <tr><td>3</td><td class="ex">its inverse = <span class="frac"><span>1</span><span>S<sub>11</sub>S<sub>22</sub> − S<sub>12</sub>²</span></span>[S<sub>22</sub> −S<sub>12</sub>; −S<sub>12</sub> S<sub>11</sub>]</td><td class="why">The 2 × 2 inverse recipe: swap the diagonal, flip the signs off it, divide by the determinant ad − bc.</td></tr>
+        <tr><td>4</td><td class="ex">[(XᵀX)⁻¹]<sub>11</sub> = <span class="frac"><span>S<sub>22</sub></span><span>S<sub>11</sub>S<sub>22</sub> − S<sub>12</sub>²</span></span></td><td class="why">Take the top-left entry of step 3.</td></tr>
+        <tr><td>5</td><td class="ex">= <span class="frac"><span>1</span><span>S<sub>11</sub> − S<sub>12</sub>²/S<sub>22</sub></span></span></td><td class="why">Divide the top and the bottom by S<sub>22</sub>.</td></tr>
+        <tr><td>6</td><td class="ex">= <span class="frac"><span>1</span><span>S<sub>11</sub>(1 − S<sub>12</sub>²/(S<sub>11</sub>S<sub>22</sub>))</span></span></td><td class="why">Factor S<sub>11</sub> out of the bottom.</td></tr>
+        <tr><td>7</td><td class="ex">= <span class="frac"><span>1</span><span>S<sub>11</sub>(1 − r<sub>12</sub>²)</span></span></td><td class="why">S<sub>12</sub>/√(S<sub>11</sub>S<sub>22</sub>) is r<sub>12</sub>, so S<sub>12</sub>²/(S<sub>11</sub>S<sub>22</sub>) is r<sub>12</sub>².</td></tr>
+      </tbody></table>
+    </div>
+    <div class="decoder">
+      <div class="formula"><span class="sym" data-d="v">s²[b<sub>1</sub>]</span> = <span class="frac"><span><span class="sym" data-d="mse">MSE</span></span><span><span class="sym" data-d="s11">S<sub>11</sub></span></span></span> × <span class="frac"><span>1</span><span><span class="sym" data-d="r">1 − r<sub>12</sub>²</span></span></span></div>
+      <ul>
+        <li data-d="v"><b>s²[b<sub>1</sub>]</b><span>The estimated variance of b<sub>1</sub>. Its square root is the std err in the output.</span></li>
+        <li data-d="mse"><b>MSE</b><span>The noise left after the fit, from that model's ANOVA table.</span></li>
+        <li data-d="s11"><b>S<sub>11</sub></b><span>How spread out x<sub>1</sub> is. MSE / S<sub>11</sub> is exactly s²[b<sub>1</sub>] in simple regression.</span></li>
+        <li data-d="r"><b>1 / (1 − r<sub>12</sub>²)</b><span><b>The inflation factor.</b> It's 1 when r<sub>12</sub> = 0, and it grows without limit as r<sub>12</sub> approaches ±1.</span></li>
+      </ul>
+    </div>
+    <p class="plain">The variance of b<sub>1</sub> is the simple-regression variance multiplied by 1 / (1 − r<sub>12</sub>²). The more the predictors overlap, the bigger that multiplier.</p>
+    <h3>Try it</h3>
+    <div class="panel">
+      <div class="count-row">
+        <label for="rslider">Correlation r<sub>12</sub>: <b id="rval">0.50</b></label>
+        <input type="range" id="rslider" min="0" max="0.99" step="0.01" value="0.5">
+      </div>
+      <svg class="chart" id="inf-svg" viewBox="0 0 640 250" role="img" aria-label="How much s[b] is multiplied as the correlation grows" style="margin-top:10px"></svg>
+      <ul class="legend">
+        <li><span class="sw line" style="background:var(--accent)"></span><span>Curve: how many times bigger s[b₁] gets, √(1 / (1 − r₁₂²))</span></li>
+        <li><span class="sw dot" style="background:var(--accent)"></span><span>Your slider value</span></li>
+        <li><span class="sw dot" style="background:var(--valid)"></span><span>The apartments (r₁₂ = <span class="a-r12b"></span>)</span></li>
+      </ul>
+      <div class="readout" id="inf-read" aria-live="polite"></div>
+    </div>
+    <p>We take the square root because the output shows s[b], not s²[b]. At r<sub>12</sub> = 0.5 the factor is barely noticeable. Past 0.9 it climbs fast.</p>
+    <h3>Check with the apartments</h3>
+    <div class="panel"><div class="mathblock" id="se-check" style="line-height:2.3"></div></div>
+    <p>It matches the output exactly. The jump in s[b<sub>1</sub>] is the inflation factor, slightly softened because MSE went down a bit when bedrooms was added.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="part" id="s9">
+    <div class="eyebrow">9 · What multicollinearity does not hurt</div>
+    <h2>The fit and predictions stay fine</h2>
+    <p>Look at how well each model fits, and how precisely it estimates the mean rent for a typical apartment, here 1,200 square feet with 3 bedrooms (size = 12, bedrooms = 3):</p>
+    <div class="panel" style="overflow-x:auto"><table class="pieces" id="fit-tab"></table></div>
+    <ul>
+      <li><b>MSE keeps going down</b> as predictors are added. Overlap doesn't stop the model from fitting.</li>
+      <li><b>s[ŷ<sub>h</sub>] stays about the same</b> (and even shrinks slightly), even though s[b<sub>1</sub>] more than doubled. The estimate of the mean response is just as precise as before.</li>
+    </ul>
+    <h3>Why the fit survives when the b's don't</h3>
+    <p>Remember Section 4: all the perfect fits agreed on every point that followed the pattern in the data. It's the same here, in a softer form. The data can't tell <b>how to split credit</b> between size and bedrooms, but it pins down their <b>combined</b> effect very well. A typical apartment (size 12, 3 bedrooms) follows the usual size-to-bedrooms pattern, so its prediction uses only that well-measured combination.</p>
+    <div class="callout"><p><b>The catch: stay within the region of the data.</b> A 1,500-square-foot studio (size 15, 1 bedroom) breaks the pattern. Different ways of splitting the credit give very different predictions there, just as the fits in Section 4 disagreed at (2, 5).</p></div>
+    <h3>Putting it together: reading the summary</h3>
+    <p>Here's the coefficient table for the model with both predictors. It's a classic multicollinearity pattern:</p>
+    <pre class="out">lm = smf.ols('rent ~ size + bed', data=df).fit()
+print(lm.summary())</pre>
+    <div class="out"><table><thead><tr><th></th><th>coef</th><th>std err</th><th>t</th><th>P&gt;|t|</th></tr></thead><tbody id="sum-tab"></tbody></table></div>
+    <p class="hint" id="sum-line"></p>
+    <p>The overall F test is hugely significant, yet <b>neither predictor is significant on its own</b>. That's not a contradiction:</p>
+    <ul>
+      <li>The <b>F test</b> asks whether size and bedrooms, together, help predict rent. Clearly yes.</li>
+      <li>Each <b>t test</b> asks whether that predictor helps <b>after the other is already in</b>. Since they carry nearly the same information, neither adds much beyond the other.</li>
+    </ul>
+    <div class="callout accent"><p><b>Don't drop both.</b> Each t test assumes the other predictor stays in the model. Dropping one is reasonable here (size alone has R² = <span id="r2s"></span> vs. <span id="r2b"></span> for both). Dropping both throws away a strong relation.</p></div>
+    <h3>The interpretation problem</h3>
+    <p>b<sub>1</sub> = <span id="b1c"></span> literally says: each extra 100 square feet adds $<span id="b1d"></span> to the mean rent, <b>holding bedrooms constant</b>. But in this data, size and bedrooms almost always move together. There are hardly any apartments that get bigger without gaining a bedroom, so the data barely contains the comparison that b<sub>1</sub> describes. That's effect 3 from Section 5.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="part" id="s10">
+    <div class="eyebrow">10 · Lecture 18, Section 1.1.4</div>
+    <h2>Detecting multicollinearity</h2>
+    <p>The tool from this lecture is simple: look at how the predictors relate to each other.</p>
+    <pre class="out">dfX = df[['size', 'bed']]
+sns.pairplot(dfX)    # scatter plot matrix: every pair of predictors
+dfX.corr()           # correlation matrix of the predictors</pre>
+    <div class="out"><table><thead><tr><th></th><th>size</th><th>bed</th></tr></thead><tbody id="corr-tab"></tbody></table></div>
+    <p>A pairwise correlation close to ±1, or a tight band in the scatter plot matrix, is a warning sign. Here 0.91 is high.</p>
+    <div class="callout"><p><b>The limitation.</b> Pairwise correlations can miss serious multicollinearity. A predictor can be only moderately correlated with each other predictor separately, yet almost exactly predictable from <b>several of them together</b>. In the lecture's body fat example, midarm circumference had correlations of only 0.46 and 0.08 with the other two predictors, but regressing it on both of them gave R² = 0.998. A more powerful diagnostic comes in a later lecture.</p></div>
+    <h3>Questions to ask on the exam</h3>
+    <div class="panel" style="overflow-x:auto"><table class="tablelist">
+      <thead><tr><th>You see</th><th>Suspect</th></tr></thead>
+      <tbody>
+        <tr><td>A big overall F but no significant t tests</td><td>Multicollinearity</td></tr>
+        <tr><td>A coefficient that changes a lot (or flips sign) when another predictor is added</td><td>Multicollinearity</td></tr>
+        <tr><td>Large standard errors for predictors that clearly relate to y on their own</td><td>Multicollinearity</td></tr>
+        <tr><td>SSR(x<sub>k</sub> | others) much smaller than SSR(x<sub>k</sub>)</td><td>Overlap with the others</td></tr>
+        <tr><td>SSR(x<sub>k</sub> | others) = SSR(x<sub>k</sub>) and b<sub>k</sub> the same in every model</td><td>Uncorrelated predictors</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 11 PRACTICE -->
+  <section class="part" id="practice">
+    <div class="eyebrow">11 · Practice</div>
+    <h2>Practice problems</h2>
+    <p>Simple arithmetic only. Try each before opening the solution.</p>
+    <div class="prob-tools"><span class="hint">6 problems</span><button type="button" class="btn ghost" id="toggle-all">Show all solutions</button></div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">1</span><span class="prob-type">Uncorrelated predictors</span><h4>Fill in what you can</h4></div>
+      <p>Two predictors with r<sub>12</sub> = 0, n = 12. Fitting x<sub>1</sub> alone gives b<sub>1</sub> = 3.2 and SSR(x<sub>1</sub>) = 160. Fitting x<sub>2</sub> alone gives b<sub>2</sub> = −1.5 and SSR(x<sub>2</sub>) = 90. SSTO = 400.</p>
+      <ol type="a"><li>In the model with both, what are b<sub>1</sub> and b<sub>2</sub>?</li><li>Find SSR(x<sub>1</sub>, x<sub>2</sub>), SSE(x<sub>1</sub>, x<sub>2</sub>), and SSR(x<sub>2</sub> | x<sub>1</sub>).</li><li>Will s[b<sub>1</sub>] be the same in both models? Why or why not?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">b<sub>1</sub> = 3.2 and b<sub>2</sub> = −1.5</span>, the same as alone. With r<sub>12</sub> = 0, each b<sub>k</sub> = S<sub>ky</sub>/S<sub>kk</sub> doesn't involve the other predictor (Section 3).</p>
+        <p><b>(b)</b> The SSRs add: SSR(x<sub>1</sub>, x<sub>2</sub>) = 160 + 90 = <span class="answer">250</span>. SSE = 400 − 250 = <span class="answer">150</span>. SSR(x<sub>2</sub> | x<sub>1</sub>) = 250 − 160 = <span class="answer">90</span> = SSR(x<sub>2</sub>).</p>
+        <p><b>(c)</b> <span class="answer">No.</span> s²[b<sub>1</sub>] = MSE / S<sub>11</sub> (the inflation factor is 1), but MSE changes. Alone: SSE = 240 on 10 df, MSE = 24. Both: SSE = 150 on 9 df, MSE = 16.7. So s[b<sub>1</sub>] gets <b>smaller</b> when x<sub>2</sub> is added.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">2</span><span class="prob-type">Correlated or not?</span><h4>Read the sums of squares</h4></div>
+      <p>From one data set: SSR(x<sub>1</sub>) = 120, SSR(x<sub>2</sub>) = 100, SSR(x<sub>1</sub>, x<sub>2</sub>) = 130.</p>
+      <ol type="a"><li>Find SSR(x<sub>1</sub> | x<sub>2</sub>) and SSR(x<sub>2</sub> | x<sub>1</sub>).</li><li>Are x<sub>1</sub> and x<sub>2</sub> uncorrelated? How do you know?</li><li>Someone asks, "How much of SSTO is due to x<sub>1</sub>?" What's the honest answer?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> SSR(x<sub>1</sub> | x<sub>2</sub>) = 130 − 100 = <span class="answer">30</span>. SSR(x<sub>2</sub> | x<sub>1</sub>) = 130 − 120 = <span class="answer">10</span>.</p>
+        <p><b>(b)</b> <span class="answer">No, they're strongly correlated.</span> If they were uncorrelated, SSR(x<sub>1</sub>, x<sub>2</sub>) would be 120 + 100 = 220. It's only 130, so they overlap a lot: x<sub>1</sub>'s extra contribution drops from 120 to 30 once x<sub>2</sub> is in.</p>
+        <p><b>(c)</b> There's no single answer. It's 120 if x<sub>1</sub> goes in first and 30 if it goes in after x<sub>2</sub>. With correlated predictors, a predictor's sum of squares depends on what else is in the model.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">3</span><span class="prob-type">Inflation factor</span><h4>How much bigger does s[b] get?</h4></div>
+      <p>Two predictors have r<sub>12</sub> = 0.8. (a) Find the variance inflation factor 1 / (1 − r<sub>12</sub>²). (b) By how much is s[b<sub>1</sub>] multiplied, if MSE stays the same? (c) Repeat for r<sub>12</sub> = 0.98.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> 1 − 0.64 = 0.36, so the factor is 1 / 0.36 = <span class="answer">2.78</span>.</p>
+        <p><b>(b)</b> s[b] is the square root of the variance, so it's multiplied by √2.78 = <span class="answer">1.67</span>.</p>
+        <p><b>(c)</b> 1 − 0.9604 = 0.0396, factor = 1 / 0.0396 = <span class="answer">25.3</span>, and s[b<sub>1</sub>] is multiplied by √25.3 = <span class="answer">5.03</span>.</p>
+        <p class="why"><b class="k">The lesson:</b> going from 0.8 to 0.98 doesn't look like much, but the standard error goes from 1.7 times to 5 times bigger.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">4</span><span class="prob-type">Perfect relation</span><h4>Why no unique b?</h4></div>
+      <p>A data set has x<sub>2</sub> = 4x<sub>1</sub> for every observation. (a) What is r<sub>12</sub>? (b) Write the x<sub>2</sub> column of X in terms of the x<sub>1</sub> column. (c) What goes wrong with b = (XᵀX)⁻¹Xᵀy? (d) Can the model still fit y well?</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">r<sub>12</sub> = 1</span>: x<sub>2</sub> is an exact increasing straight-line function of x<sub>1</sub>.</p>
+        <p><b>(b)</b> Column x<sub>2</sub> = 4 × column x<sub>1</sub>.</p>
+        <p><b>(c)</b> One column is a multiple of another, so XᵀX has determinant 0 and <span class="answer">no inverse</span>. There's no unique b: infinitely many combinations fit equally well.</p>
+        <p><b>(d)</b> <span class="answer">Yes.</span> The perfect relation doesn't stop a good fit (implication 1). You just can't tell the two predictors' effects apart (implication 2).</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">5</span><span class="prob-type">Reading output</span><span class="lvl hard">harder</span><h4>Significant F, no significant t</h4></div>
+      <p>A model of house price on square footage and number of rooms (r<sub>12</sub> = 0.95, n = 30) gives an overall F with p &lt; 0.001, R² = 0.78. The t tests give p = 0.21 for square footage and p = 0.34 for rooms. Square footage alone has p &lt; 0.001 and R² = 0.77.</p>
+      <ol type="a"><li>Is there a contradiction between the F test and the t tests?</li><li>A classmate concludes "neither predictor matters, drop both." What's wrong?</li><li>What would you do instead?</li><li>Would predictions of the mean price for a typical house be bad with the two-predictor model?</li></ol>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <p><b>(a)</b> <span class="answer">No.</span> F asks if the predictors help together (yes). Each t asks if one helps after the other is in (no, because they carry the same information).</p>
+        <p><b>(b)</b> Each t test assumes the other predictor stays. Dropping both removes all the information, and square footage alone explains 77% of the variation.</p>
+        <p><b>(c)</b> Keep one of them. Square footage alone has almost the same R² (0.77 vs. 0.78) with a precise, interpretable coefficient.</p>
+        <p><b>(d)</b> <span class="answer">No.</span> For a typical house, inside the data's pattern, the mean response is estimated well. Multicollinearity hurts the individual b's, not the fit.</p>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <div class="prob-head"><span class="prob-num">6</span><span class="prob-type">Concept check</span><h4>Hurt or not hurt?</h4></div>
+      <p>Strong multicollinearity is present. For each item, say whether it's hurt: (a) MSE, (b) the size of each b<sub>k</sub>, (c) s[b<sub>k</sub>], (d) s[ŷ<sub>h</sub>] for x<sub>h</sub> inside the data, (e) prediction for x<sub>h</sub> far outside the pattern of the data, (f) the "holding the others constant" interpretation.</p>
+      <details class="sol"><summary>Show solution</summary><div class="sol-body">
+        <div style="overflow-x:auto"><table class="pieces"><thead><tr><th>Item</th><th>Hurt?</th><th>Why</th></tr></thead><tbody>
+          <tr><td>(a) MSE</td><td><span class="answer">No</span></td><td>The fit is still good. MSE keeps going down as predictors are added.</td></tr>
+          <tr><td>(b) Each b<sub>k</sub></td><td><span class="answer">Yes</span></td><td>It depends on which other predictors are in, and it varies a lot from sample to sample.</td></tr>
+          <tr><td>(c) s[b<sub>k</sub>]</td><td><span class="answer">Yes</span></td><td>Multiplied by √(1 / (1 − r<sub>12</sub>²)) with two predictors.</td></tr>
+          <tr><td>(d) s[ŷ<sub>h</sub>] inside the data</td><td><span class="answer">No</span></td><td>The combined effect is pinned down well.</td></tr>
+          <tr><td>(e) Far outside the pattern</td><td><span class="answer">Yes</span></td><td>Different splits of the credit give different predictions there (Section 4).</td></tr>
+          <tr><td>(f) "Holding others constant"</td><td><span class="answer">Yes</span></td><td>The predictors move together, so changing one alone isn't realistic.</td></tr>
+        </tbody></table></div>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 12 QUIZ -->
+  <section class="part" id="quiz">
+    <div class="quiz-top">
+      <div><div class="eyebrow">12 · Check yourself</div><h2>Quick quiz</h2></div>
+      <div class="score" id="score">Score <b>0</b> / 8</div>
+    </div>
+    <div id="quiz-box"></div>
+    <div class="controls"><button type="button" class="btn ghost" id="quiz-reset">Reset quiz</button></div>
+  </section>
+
+  <!-- 13 SUMMARY -->
+  <section class="part" id="summary">
+    <div class="eyebrow">13 · Summary</div>
+    <h2>Lecture 18 on one screen</h2>
+    <div class="sheet">
+      <div class="card"><h4>Multicollinearity</h4><p>The predictors are correlated among themselves, so they carry partly the same information.</p></div>
+      <div class="card"><h4>Uncorrelated (r<sub>12</sub> = 0)</h4><p>Each b<sub>k</sub> is the same in every model. SSR(x<sub>k</sub> | others) = SSR(x<sub>k</sub>), so the SSRs simply add.</p></div>
+      <div class="card"><h4>Why</h4><p>S<sub>12</sub> = 0 makes the centered XᵀX diagonal, so b<sub>k</sub> = S<sub>ky</sub>/S<sub>kk</sub>, the simple-regression slope.</p></div>
+      <div class="card"><h4>Perfectly related</h4><p>XᵀX has no inverse, and infinitely many b's fit equally well. Good fit, but no b can be read as an effect.</p></div>
+      <div class="card"><h4>Effect on b and SS</h4><p>b<sub>k</sub> and SSR(x<sub>k</sub> | ·) depend on which other predictors are in. There's no unique SS for a predictor.</p></div>
+      <div class="card"><h4>Effect on s[b]</h4><p>s²[b<sub>1</sub>] = MSE / [S<sub>11</sub>(1 − r<sub>12</sub>²)]. The factor 1 / (1 − r<sub>12</sub>²) blows up as r<sub>12</sub> → ±1.</p></div>
+      <div class="card"><h4>Not hurt</h4><p>The fit, MSE, and s[ŷ<sub>h</sub>] for x<sub>h</sub> within the region of the data. Predictions far off the data's pattern are risky.</p></div>
+      <div class="card"><h4>Symptoms and detection</h4><p>Big F but no significant t's, coefficients that jump or flip sign. Check <code>df.corr()</code> and the pairplot. Pairwise r can miss it.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const D = {"apt": {"size": [9.4, 12.9, 8.1, 5.9, 15.7, 11.2, 12.1, 11.3, 10.2, 6.3, 8.4, 13.1, 15.0, 14.8, 15.4, 5.3, 13.1, 12.4, 11.9, 12.0], "bed": [2.0, 3.0, 2.0, 1.0, 4.0, 3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 3.0, 4.0, 4.0, 4.0, 1.0, 3.0, 4.0, 3.0, 2.0], "rent": [14.9, 19.0, 14.8, 10.1, 21.7, 19.8, 15.3, 15.5, 14.7, 11.2, 13.8, 19.4, 23.9, 19.7, 27.4, 10.9, 18.2, 19.0, 17.5, 13.6], "r12": 0.9125028089406361, "ssto": 368.37199999999996, "models": {"size": {"params": {"Intercept": 3.1104711077904152, "size": 1.2391562487491836}, "se": {"Intercept": 1.7991768181270444, "size": 0.15463700663343374}, "t": {"Intercept": 1.728830138567724, "size": 8.013322785577435}, "p": {"Intercept": 0.10095305558747306, "size": 2.393307091511065e-07}, "sse": 80.65231060292729, "ssr": 287.71968939707267, "mse": 4.480683922384849, "r2": 0.7810574348676683, "F": 64.21334206585443, "Fp": 2.3933070915110834e-07, "dfe": 18}, "bed": {"params": {"Intercept": 5.896056338028166, "bed": 4.045070422535213}, "se": {"Intercept": 1.43569379164237, "bed": 0.49389367892103986}, "t": {"Intercept": 4.106764529004015, "bed": 8.190164392004517}, "p": {"Intercept": 0.0006621803371450143, "bed": 1.7510241889354253e-07}, "sse": 77.93594366197182, "ssr": 290.43605633802815, "mse": 4.329774647887323, "r2": 0.7884314126427312, "F": 67.07879276805872, "Fp": 1.7510241889354253e-07, "dfe": 18}, "both": {"params": {"Intercept": 4.003496388529533, "size": 0.6161015883283023, "bed": 2.2184593754491893}, "se": {"Intercept": 1.7372767276488783, "size": 0.35196744011076647, "bed": 1.1435680968714428}, "t": {"Intercept": 2.3044667120750617, "size": 1.7504505193276148, "bed": 1.939945143204343}, "p": {"Intercept": 0.03408168619919013, "size": 0.09806489933165138, "bed": 0.06916154068901294}, "sse": 66.03398904879974, "ssr": 302.3380109512002, "mse": 3.88435229698822, "r2": 0.8207410198147531, "F": 38.917429192200416, "Fp": 4.5142731267350703e-07, "dfe": 17}}, "sh": {"size": 0.4882588491660532, "bed": 0.48138801166444906, "both": 0.45611014235631336}, "yh": {"size": 17.980346092780618, "bed": 18.031267605633804, "both": 18.05209357481673}, "anova": {"size_first": [287.7196893970729, 14.618321554127489, 66.03398904879974], "bed_first": [290.4360563380282, 11.901954613172041, 66.03398904879977]}}, "cafe": {"baristas": [2, 2, 2, 2, 4, 4, 4, 4], "machines": [1, 1, 2, 2, 1, 1, 2, 2], "drinks": [31, 28, 38, 41, 43, 45, 52, 50], "r12": 0.0, "ssto": 500.0, "models": {"baristas": {"params": {"Intercept": 21.49999999999998, "baristas": 6.500000000000009}, "se": {"Intercept": 5.809475019311125, "baristas": 1.837117307087384}, "t": {"Intercept": 3.7008507530426393, "baristas": 3.5381518506868166}, "p": {"Intercept": 0.010078212804949666, "baristas": 0.01224625549368019}, "sse": 162.00000000000006, "ssr": 337.99999999999994, "mse": 27.00000000000001, "r2": 0.6759999999999999, "F": 12.518518518518512, "Fp": 0.012246255493680264, "dfe": 6}, "machines": {"params": {"Intercept": 28.24999999999997, "machines": 8.50000000000001}, "se": {"Intercept": 8.60595723902925, "machines": 5.44288526426931}, "t": {"Intercept": 3.2826098498238143, "machines": 1.5616717213937281}, "p": {"Intercept": 0.016767817514656842, "machines": 0.16938993985741788}, "sse": 355.5, "ssr": 144.5, "mse": 59.25, "r2": 0.28900000000000003, "F": 2.438818565400844, "Fp": 0.16938993985741832, "dfe": 6}, "both": {"params": {"Intercept": 8.749999999999982, "baristas": 6.500000000000005, "machines": 8.500000000000004}, "se": {"Intercept": 2.883140648667699, "baristas": 0.661437827766148, "machines": 1.3228756555322947}, "t": {"Intercept": 3.0348848933344135, "baristas": 9.827076298239911, "machines": 6.425396041156868}, "p": {"Intercept": 0.02891937616658174, "baristas": 0.00018585181444342414, "machines": 0.001355885835316006}, "sse": 17.50000000000001, "ssr": 482.5, "mse": 3.500000000000002, "r2": 0.965, "F": 68.92857142857139, "Fp": 0.00022917651493990418, "dfe": 5}}, "ry": [0.8221921916437784, 0.5375872022286244]}};
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d) => v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+function ticks(lo, hi, want = 5){ const span = hi - lo, raw = span / want, mag = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= want + 1); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function frame(svg, o){
+  svg.innerHTML = '';
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const L = o.L || 48, R = W - (o.Rpad || 14), T = 12, B = H - (o.xlab ? 38 : 22);
+  const px = x => L + (x - o.x0) / (o.x1 - o.x0) * (R - L), py = y => B - (y - o.y0) / (o.y1 - o.y0) * (B - T);
+  if (!o.noY) ticks(o.y0, o.y1).forEach(t => { svgEl('line', {x1: L, y1: py(t), x2: R, y2: py(t), class: 'gridln'}, svg); svgEl('text', {x: L - 6, y: py(t) + 4, class: 'tick', 'text-anchor': 'end'}, svg).textContent = t; });
+  if (!o.noX) ticks(o.x0, o.x1).forEach(t => svgEl('text', {x: px(t), y: B + 15, class: 'tick', 'text-anchor': 'middle'}, svg).textContent = t);
+  svgEl('line', {x1: L, y1: B, x2: R, y2: B, class: 'ax'}, svg);
+  if (o.xlab) svgEl('text', {x: (L + R) / 2, y: H - 5, class: 'axlbl', 'text-anchor': 'middle'}, svg).textContent = o.xlab;
+  if (o.ylab) svgEl('text', {x: 12, y: (T + B) / 2, class: 'axlbl', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + B) / 2})`}, svg).textContent = o.ylab;
+  const path = (f, a = o.x0, b = o.x1, cls = 'fit', extra = {}) => { const pts = []; for (let k = 0; k <= 80; k++){ const x = a + (b - a) * k / 80, y = f(x); if (y >= o.y0 - 1e-9 && y <= o.y1 + 1e-9) pts.push(`${pts.length ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`); } return svgEl('path', {d: pts.join(' '), class: cls, ...extra}, svg); };
+  return {px, py, L, R, T, B, path};
+}
+function matHTML(rows, cols, heads, cls){
+  let h = `<div class="mat" style="grid-template-columns:repeat(${cols}, auto)">`;
+  if (heads) heads.forEach(t => h += `<span class="head">${t}</span>`);
+  rows.forEach((r, i) => r.forEach((c, j) => h += `<span data-r="${i}" data-c="${j}" class="${cls ? cls(i, j) : ''}">${c}</span>`));
+  return h + '</div>';
+}
+const lab = (inner, name, shape) => `<div class="mlab">${inner}<span>${name}${shape ? ` <span class="shape">${shape}</span>` : ''}</span></div>`;
+/* decoders: hover or focus a symbol to highlight its meaning, and the reverse */
+document.querySelectorAll('.decoder').forEach(d => {
+  const on = k => { d.querySelectorAll('.on').forEach(n => n.classList.remove('on')); d.querySelectorAll(`[data-d="${k}"]`).forEach(n => n.classList.add('on')); };
+  const off = () => d.querySelectorAll('.on').forEach(n => n.classList.remove('on'));
+  d.querySelectorAll('[data-d]').forEach(n => {
+    if (n.classList.contains('sym')) n.setAttribute('tabindex', '0');
+    n.addEventListener('mouseenter', () => on(n.dataset.d)); n.addEventListener('focus', () => on(n.dataset.d));
+    n.addEventListener('mouseleave', off); n.addEventListener('blur', off);
+  });
+});
+/* show or hide all solutions */
+(function(){
+  const btn = document.getElementById('toggle-all');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('details.sol')];
+    const open = !all.every(x => x.open);
+    all.forEach(x => x.open = open);
+    btn.textContent = open ? 'Hide all solutions' : 'Show all solutions';
+  });
+})();
+/* proof drills: pick the reason for each step */
+function proofDrill(boxId, steps, pool){
+  const box = document.getElementById(boxId);
+  const opts = ['Pick a reason…'].concat(pool);
+  let h = '<div style="overflow-x:auto"><table class="prooft drill"><tbody>';
+  steps.forEach((s, i) => {
+    h += `<tr data-i="${i}"><td>${i + 1}</td><td class="ex">${s[0]}</td><td class="why"><select aria-label="Reason for step ${i + 1}">` +
+      opts.map((o, k) => `<option value="${k - 1}">${o}</option>`).join('') + `</select><span class="fix" hidden></span></td></tr>`;
+  });
+  h += '</tbody></table></div><div class="drill-bar"><button type="button" class="btn">Check my reasons</button><button type="button" class="btn ghost">Reset</button><span class="drill-res" aria-live="polite"></span></div>';
+  box.innerHTML = h;
+  const [chk, rst] = box.querySelectorAll('.drill-bar button'), res = box.querySelector('.drill-res');
+  chk.addEventListener('click', () => {
+    let right = 0;
+    box.querySelectorAll('tr[data-i]').forEach(tr => {
+      const s = steps[+tr.dataset.i], v = +tr.querySelector('select').value, ok = pool[v] === s[1], fix = tr.querySelector('.fix');
+      tr.classList.toggle('ok', ok); tr.classList.toggle('no', !ok);
+      fix.hidden = false; fix.textContent = ok ? 'Correct.' : 'Answer: ' + s[1];
+      if (ok) right++;
+    });
+    res.textContent = `${right} of ${steps.length} right`;
+  });
+  rst.addEventListener('click', () => { box.querySelectorAll('tr[data-i]').forEach(tr => { tr.classList.remove('ok', 'no'); tr.querySelector('select').value = '-1'; tr.querySelector('.fix').hidden = true; }); res.textContent = ''; });
+}
+function quizBox(QUIZ){
+  const box = document.getElementById('quiz-box'), scoreEl = document.getElementById('score');
+  let score = 0, answered = 0;
+  const upd = () => { scoreEl.innerHTML = `Score <b>${score}</b> / ${QUIZ.length}` + (answered === QUIZ.length ? ' · done' : ''); };
+  function render(){
+    score = 0; answered = 0; upd();
+    box.innerHTML = QUIZ.map((q, qi) => `<div class="qcard" data-q="${qi}"><p class="q-text"><span class="q-num">Q${qi + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, oi) => `<button type="button" class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+    box.querySelectorAll('.qcard').forEach(card => {
+      const q = QUIZ[+card.dataset.q];
+      card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+        const ok = +b.dataset.o === q.a;
+        card.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        const fb = card.querySelector('.fb');
+        fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.e}`;
+        fb.hidden = false; answered++; if (ok) score++; upd();
+      }));
+    });
+  }
+  document.getElementById('quiz-reset').addEventListener('click', render);
+  render();
+}
+
+(function(){
+  const C = D.cafe, A = D.apt, f2 = v => fmt(v, 2), f3 = v => fmt(v, 3), P = v => v < 0.001 ? '0.000' : fmt(v, 3);
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+  /* cafe data table */
+  document.getElementById('cafe-tab').innerHTML = '<thead><tr><th>Run</th>' + C.drinks.map((_, i) => `<th class="num">${i + 1}</th>`).join('') + '</tr></thead><tbody>' +
+    `<tr><td>Baristas x₁</td>${C.baristas.map(v => `<td class="num">${v}</td>`).join('')}</tr>` +
+    `<tr><td>Machines x₂</td>${C.machines.map(v => `<td class="num">${v}</td>`).join('')}</tr>` +
+    `<tr><td>Drinks y</td>${C.drinks.map(v => `<td class="num">${v}</td>`).join('')}</tr></tbody>`;
+
+  /* cafe model chips */
+  (function(){
+    const K = [['baristas', 'Baristas only'], ['machines', 'Machines only'], ['both', 'Both']];
+    const chips = document.getElementById('cafe-chips');
+    chips.innerHTML = K.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="false">${l}</button>`).join('');
+    function show(k){
+      chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+      const m = C.models[k], names = Object.keys(m.params);
+      document.getElementById('cafe-out').innerHTML = names.map(n => `<tr${n !== 'Intercept' ? ' style="font-weight:700"' : ''}><td>${n}</td><td>${fmt(m.params[n], 4)}</td><td>${f3(m.se[n])}</td><td>${f3(m.t[n])}</td><td>${P(m.p[n])}</td></tr>`).join('');
+      document.getElementById('cafe-ss').innerHTML = `<tr><td>${K.find(x => x[0] === k)[1]}</td><td>${fmt(m.ssr, 1)}</td><td>${fmt(m.sse, 1)}</td><td>${f3(m.mse)}</td><td>${f3(m.r2)}</td></tr>`;
+      const msg = {baristas: 'Baristas alone: b₁ = 6.5. Each extra barista adds 6.5 drinks per hour, so going from 2 to 4 baristas adds 13.',
+        machines: 'Machines alone: b₂ = 8.5. Not significant here (p = 0.169), because baristas\' effect is left in the noise and makes MSE large.',
+        both: 'Both: b₁ = 6.5 and b₂ = 8.5, exactly the same as alone. SSR = 482.5 = 338 + 144.5.'};
+      document.getElementById('cafe-read').innerHTML = `<b>${msg[k]}</b>`;
+    }
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+    show('both');
+    const M = C.models;
+    document.getElementById('cafe-cmp').innerHTML = '<thead><tr><th>Quantity</th><th class="num">Alone</th><th class="num">With the other</th><th>Same?</th></tr></thead><tbody>' +
+      `<tr><td>b₁ (baristas)</td><td class="num">${fmt(M.baristas.params.baristas, 2)}</td><td class="num">${fmt(M.both.params.baristas, 2)}</td><td>Yes</td></tr>` +
+      `<tr><td>b₂ (machines)</td><td class="num">${fmt(M.machines.params.machines, 2)}</td><td class="num">${fmt(M.both.params.machines, 2)}</td><td>Yes</td></tr>` +
+      `<tr><td>Baristas' SS: SSR(x₁) vs. SSR(x₁ | x₂)</td><td class="num">${fmt(M.baristas.ssr, 1)}</td><td class="num">${fmt(M.machines.sse - M.both.sse, 1)}</td><td>Yes</td></tr>` +
+      `<tr><td>Machines' SS: SSR(x₂) vs. SSR(x₂ | x₁)</td><td class="num">${fmt(M.machines.ssr, 1)}</td><td class="num">${fmt(M.baristas.sse - M.both.sse, 1)}</td><td>Yes</td></tr></tbody>`;
+    // worked sums
+    const x1 = C.baristas, x2 = C.machines, y = C.drinks, m1 = mean(x1), m2 = mean(x2);
+    const S11 = x1.reduce((s, v) => s + (v - m1) ** 2, 0), S22 = x2.reduce((s, v) => s + (v - m2) ** 2, 0);
+    const S12 = x1.reduce((s, v, i) => s + (v - m1) * (x2[i] - m2), 0), S1y = x1.reduce((s, v, i) => s + (v - m1) * y[i], 0), S2y = x2.reduce((s, v, i) => s + (v - m2) * y[i], 0);
+    document.getElementById('cafe-work').innerHTML =
+      `x̄₁ = ${m1}: centered baristas are −1 or +1. &nbsp; x̄₂ = ${m2}: centered machines are −0.5 or +0.5.<br>` +
+      `S<sub>11</sub> = 8 × 1² = <b>${S11}</b>, &nbsp; S<sub>22</sub> = 8 × 0.5² = <b>${S22}</b>, &nbsp; S<sub>12</sub> = Σ(±1)(±0.5) = <b>${S12}</b> (the + and − products cancel)<br>` +
+      `S<sub>1y</sub> = −(31 + 28 + 38 + 41) + (43 + 45 + 52 + 50) = −138 + 190 = <b>${S1y}</b><br>` +
+      `S<sub>2y</sub> = −0.5(31 + 28 + 43 + 45) + 0.5(38 + 41 + 52 + 50) = −73.5 + 90.5 = <b>${S2y}</b><br>` +
+      `b<sub>1</sub> = ${S1y} / ${S11} = <b>${S1y / S11}</b>, &nbsp; b<sub>2</sub> = ${S2y} / ${S22} = <b>${S2y / S22}</b>, matching the output for every model.`;
+  })();
+
+  /* perfect relation slider */
+  (function(){
+    const sl = document.getElementById('cslider'), X1 = [1, 2, 3, 4], Y = [17, 24, 31, 38];
+    const sg = v => v < 0 ? `− ${fmt(-v, 1)}` : `+ ${fmt(v, 1)}`;
+    function draw(){
+      const c = +sl.value, a = 10 - 3 * c, b = 7 - 2 * c;
+      document.getElementById('cval').textContent = fmt(c, 1);
+      document.getElementById('cfit').innerHTML = `ŷ = ${fmt(a, 1)} ${sg(b)}x<sub>1</sub> ${sg(c)}x<sub>2</sub>` + (c === 2 ? ' &nbsp;(Student A)' : c === 3.5 ? ' &nbsp;(Student B)' : '');
+      let h = '<thead><tr><th>Point</th><th class="num">x₁</th><th class="num">x₂</th><th class="num">ŷ from this fit</th><th class="num">Actual y</th></tr></thead><tbody>';
+      X1.forEach((x, i) => { const x2 = 3 + 2 * x; h += `<tr><td>Case ${i + 1}</td><td class="num">${x}</td><td class="num">${x2}</td><td class="num"><b>${fmt(a + b * x + c * x2, 1)}</b></td><td class="num">${Y[i]}</td></tr>`; });
+      h += `<tr><td>Off the pattern</td><td class="num">2</td><td class="num">5</td><td class="num"><b>${fmt(a + 2 * b + 5 * c, 1)}</b></td><td class="num">?</td></tr></tbody>`;
+      document.getElementById('ctab').innerHTML = h;
+      document.getElementById('cread').innerHTML = `<b>Every case is fitted exactly, whatever the weight.</b> But the prediction at (2, 5), a point where x₂ ≠ 3 + 2x₁, is ${fmt(a + 2 * b + 5 * c, 1)} for this fit. It changes as you move the slider: the data can't tell you which one is right.`;
+    }
+    sl.addEventListener('input', draw); draw();
+  })();
+
+  /* apartments */
+  const M = A.models, r12 = A.r12;
+  document.getElementById('a-r12').textContent = fmt(r12, 3);
+  document.querySelectorAll('.a-r12b').forEach(e => e.textContent = fmt(r12, 2));
+  (function(){
+    const svg = document.getElementById('sc-svg');
+    const g = frame(svg, {x0: 4, x1: 17, y0: 0.5, y1: 4.5, xlab: 'size (100s of square feet)', ylab: 'bedrooms', L: 56});
+    // two apartments with identical values are nudged sideways so both stay visible
+    const seen = {};
+    A.size.forEach((s, i) => { const key = s + ',' + A.bed[i]; seen[key] = (seen[key] || 0) + 1; svgEl('circle', {cx: g.px(s) + (seen[key] - 1) * 8, cy: g.py(A.bed[i]), r: 5.5, fill: 'var(--accent)', 'fill-opacity': .7, stroke: 'var(--surface)'}, svg); });
+  })();
+
+  /* coefficient table */
+  const rows = [['Size only', 'size'], ['Bedrooms only', 'bed'], ['Both', 'both']];
+  const cell = (k, v) => M[k].params[v] === undefined ? '<td class="num">·</td><td class="num">·</td>' : `<td class="num"><b>${f3(M[k].params[v])}</b></td><td class="num">${f3(M[k].se[v])}</td>`;
+  document.getElementById('coef-tab').innerHTML = '<thead><tr><th>Model</th><th class="num">b₁ (size)</th><th class="num">s[b₁]</th><th class="num">b₂ (bedrooms)</th><th class="num">s[b₂]</th></tr></thead><tbody>' +
+    rows.map(([l, k]) => `<tr><td>${l}</td>${cell(k, 'size')}${cell(k, 'bed')}</tr>`).join('') + '</tbody>';
+  document.getElementById('b1a').textContent = f3(M.size.params.size); document.getElementById('b1b').textContent = f3(M.both.params.size);
+  document.getElementById('b2a').textContent = f3(M.bed.params.bed); document.getElementById('b2b').textContent = f3(M.both.params.bed);
+
+  /* CI chart */
+  (function(){
+    const svg = document.getElementById('ci-svg'), t18 = 2.101, t17 = 2.110;
+    const R = [['size, alone', M.size.params.size, M.size.se.size, t18, 'var(--accent)'], ['size, with bedrooms', M.both.params.size, M.both.se.size, t17, 'var(--valid)'],
+               ['bedrooms, alone', M.bed.params.bed, M.bed.se.bed, t18, 'var(--accent)'], ['bedrooms, with size', M.both.params.bed, M.both.se.bed, t17, 'var(--valid)']];
+    const g = frame(svg, {x0: -1, x1: 6, y0: 0, y1: 4.6, xlab: 'coefficient value', noY: true, L: 150});
+    svgEl('line', {x1: g.px(0), y1: g.T, x2: g.px(0), y2: g.B, stroke: 'var(--ink)', 'stroke-dasharray': '4 4', 'stroke-width': 1.2}, svg);
+    R.forEach(([lb, b, s, t, col], i) => {
+      const y = g.py(4 - i), lo = b - t * s, hi = b + t * s;
+      svgEl('text', {x: 8, y: y + 4, class: 'lbl', fill: 'var(--ink)'}, svg).textContent = lb;
+      svgEl('line', {x1: g.px(lo), y1: y, x2: g.px(hi), y2: y, stroke: 'var(--muted)', 'stroke-width': 3, 'stroke-linecap': 'round'}, svg);
+      svgEl('circle', {cx: g.px(b), cy: y, r: 6.5, fill: col, stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+      svgEl('text', {x: g.px(b), y: y - 12, class: 'tick', 'text-anchor': 'middle', style: 'paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round'}, svg).textContent = `b = ${f2(b)}, CI ${f2(lo)} to ${f2(hi)}`;
+    });
+  })();
+
+  /* SS bars */
+  (function(){
+    const svg = document.getElementById('ss-svg'), SSTO = A.ssto, X0 = 150, W = 470;
+    const s1 = M.size.ssr, s2 = M.bed.ssr, sb = M.both.ssr, e = M.both.sse, s1g2 = sb - s2, s2g1 = sb - s1;
+    const bar = (y, parts, lb) => {
+      svgEl('text', {x: 8, y: y + 21, class: 'lbl', fill: 'var(--ink)'}, svg).textContent = lb;
+      let x = X0; parts.forEach(([v, col]) => { const w = v / SSTO * W; svgEl('rect', {x, y, width: Math.max(w, 2), height: 32, fill: col}, svg); x += w; });
+    };
+    bar(14, [[s1, 'var(--accent)'], [s2g1, 'var(--good)'], [e, 'var(--muted)']], 'size first');
+    bar(78, [[s2, 'var(--valid)'], [s1g2, 'var(--good)'], [e, 'var(--muted)']], 'bedrooms first');
+    svgEl('text', {x: X0, y: 140, class: 'tick'}, svg).textContent = `Each bar = all the variation in rent, SSTO = ${f2(SSTO)}`;
+    document.getElementById('ss-tab').innerHTML = '<thead><tr><th>Piece</th><th>Meaning</th><th class="num">Value</th></tr></thead><tbody>' +
+      `<tr><td>SSR(x₁)</td><td>size on its own</td><td class="num">${f2(s1)}</td></tr>` +
+      `<tr><td>SSR(x₁ | x₂)</td><td>size added after bedrooms</td><td class="num"><b>${f2(s1g2)}</b></td></tr>` +
+      `<tr><td>SSR(x₂)</td><td>bedrooms on its own</td><td class="num">${f2(s2)}</td></tr>` +
+      `<tr><td>SSR(x₂ | x₁)</td><td>bedrooms added after size</td><td class="num"><b>${f2(s2g1)}</b></td></tr>` +
+      `<tr><td>SSE(x₁, x₂)</td><td>still unexplained</td><td class="num">${f2(e)}</td></tr></tbody>`;
+    document.getElementById('ss1').textContent = f2(s1); document.getElementById('ss12').textContent = f2(s1g2);
+  })();
+
+  /* SE numbers and inflation */
+  const se1a = M.size.se.size, se1b = M.both.se.size;
+  document.getElementById('se1a').textContent = f3(se1a); document.getElementById('se1b').textContent = f3(se1b);
+  document.getElementById('se1x').textContent = f2(se1b / se1a);
+  document.getElementById('se2a').textContent = f3(M.bed.se.bed); document.getElementById('se2b').textContent = f3(M.both.se.bed);
+  (function(){
+    const svg = document.getElementById('inf-svg'), sl = document.getElementById('rslider'), fac = r => Math.sqrt(1 / (1 - r * r));
+    function draw(){
+      const r = +sl.value;
+      document.getElementById('rval').textContent = fmt(r, 2);
+      const g = frame(svg, {x0: 0, x1: 1, y0: 0, y1: 8, xlab: 'correlation between the two predictors, r₁₂', ylab: 's[b₁] multiplied by', L: 56});
+      g.path(x => fac(Math.min(x, 0.992)), 0, 0.992, 'fit', {style: 'stroke:var(--accent)'});
+      svgEl('circle', {cx: g.px(r12), cy: g.py(fac(r12)), r: 6, fill: 'var(--valid)', stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+      svgEl('circle', {cx: g.px(r), cy: g.py(fac(r)), r: 7, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+      document.getElementById('inf-read').innerHTML = `<b>r₁₂ = ${fmt(r, 2)}: inflation factor 1 / (1 − ${fmt(r * r, 4)}) = ${fmt(1 / (1 - r * r), 2)}</b>, so s[b₁] is ${fmt(fac(r), 2)} times what it would be with uncorrelated predictors (same MSE).`;
+    }
+    sl.addEventListener('input', draw); draw();
+    const x1 = A.size, m1 = mean(x1), S11 = x1.reduce((s, v) => s + (v - m1) ** 2, 0);
+    document.getElementById('se-check').innerHTML =
+      `S<sub>11</sub> = Σ(size − ${fmt(m1, 3)})² = ${f2(S11)}, &nbsp; r<sub>12</sub> = ${fmt(r12, 4)}, &nbsp; 1 − r<sub>12</sub>² = ${fmt(1 - r12 * r12, 4)}<br>` +
+      `Size alone: s²[b<sub>1</sub>] = MSE / S<sub>11</sub> = ${f3(M.size.mse)} / ${f2(S11)} = ${fmt(M.size.mse / S11, 5)}, so s[b<sub>1</sub>] = <b>${f3(Math.sqrt(M.size.mse / S11))}</b> ✓<br>` +
+      `With bedrooms: s²[b<sub>1</sub>] = ${f3(M.both.mse)} / [${f2(S11)} × ${fmt(1 - r12 * r12, 4)}] = ${fmt(M.both.mse / (S11 * (1 - r12 * r12)), 5)}, so s[b<sub>1</sub>] = <b>${f3(Math.sqrt(M.both.mse / (S11 * (1 - r12 * r12))))}</b> ✓`;
+  })();
+
+  /* fit table */
+  document.getElementById('fit-tab').innerHTML = '<thead><tr><th>Model</th><th class="num">MSE</th><th class="num">R²</th><th class="num">ŷ<sub>h</sub></th><th class="num">s[ŷ<sub>h</sub>]</th><th class="num">s[b₁]</th></tr></thead><tbody>' +
+    [['Size only', 'size'], ['Bedrooms only', 'bed'], ['Both', 'both']].map(([l, k]) => `<tr><td>${l}</td><td class="num">${f3(M[k].mse)}</td><td class="num">${f3(M[k].r2)}</td><td class="num">${f2(A.yh[k])}</td><td class="num"><b>${f3(A.sh[k])}</b></td><td class="num">${M[k].se.size === undefined ? '·' : f3(M[k].se.size)}</td></tr>`).join('') + '</tbody>';
+
+  /* summary */
+  const mb = M.both;
+  document.getElementById('sum-tab').innerHTML = ['Intercept', 'size', 'bed'].map(n => `<tr><td>${n}</td><td>${fmt(mb.params[n], 4)}</td><td>${f3(mb.se[n])}</td><td>${f3(mb.t[n])}</td><td><b>${P(mb.p[n])}</b></td></tr>`).join('');
+  document.getElementById('sum-line').textContent = `R-squared: ${f3(mb.r2)}   F-statistic: ${f2(mb.F)}   Prob (F-statistic): ${mb.Fp.toExponential(2)}   Df Residuals: ${mb.dfe}`;
+  document.getElementById('r2s').textContent = f3(M.size.r2); document.getElementById('r2b').textContent = f3(mb.r2);
+  document.getElementById('b1c').textContent = f3(mb.params.size); document.getElementById('b1d').textContent = fmt(mb.params.size * 100, 0);
+  document.getElementById('corr-tab').innerHTML = `<tr><td>size</td><td>1.000000</td><td>${fmt(r12, 6)}</td></tr><tr><td>bed</td><td>${fmt(r12, 6)}</td><td>1.000000</td></tr>`;
+
+  quizBox([
+    {q: 'Two predictors have r₁₂ = 0. b₁ = 2.4 with x₁ alone. What is b₁ with both?', o: ['Smaller than 2.4', 'Exactly 2.4', 'Larger than 2.4', 'Cannot tell'], a: 1,
+     e: 'With uncorrelated predictors, each b_k = S_ky / S_kk does not involve the other predictor, so it stays 2.4.'},
+    {q: 'r₁₂ = 0, SSR(x₁) = 50, SSR(x₂) = 30. What is SSR(x₁ | x₂)?', o: ['20', '30', '50', '80'], a: 2,
+     e: 'With uncorrelated predictors, SSR(x₁ | x₂) = SSR(x₁) = 50.'},
+    {q: 'SSR(x₁) = 80, SSR(x₂) = 60, SSR(x₁, x₂) = 90. What does this suggest?', o: ['No overlap', 'Strong overlap', 'A coding error', 'Perfect fit'], a: 1,
+     e: 'Without overlap the total would be 140. It is only 90, so x₁ adds just 30 after x₂: they share a lot.'},
+    {q: 'When one column of X is an exact combination of others, what fails?', o: ['The fit', 'The inverse of XᵀX', 'The mean of y', 'The residual plot'], a: 1,
+     e: 'XᵀX has determinant 0 and no inverse, so there is no unique b. The fit can still be perfect.'},
+    {q: 'With two predictors, s²[b₁] is multiplied by what?', o: ['1 − r₁₂²', 'r₁₂²', '1 / (1 − r₁₂²)', '1 / r₁₂'], a: 2,
+     e: 's²[b₁] = MSE / [S₁₁(1 − r₁₂²)], so the simple-regression variance is multiplied by 1 / (1 − r₁₂²).'},
+    {q: 'r₁₂ = 0.6. What is the inflation factor 1 / (1 − r₁₂²)?', o: ['1.25', '1.56', '2.50', '0.64'], a: 1,
+     e: '1 − 0.36 = 0.64, and 1 / 0.64 = 1.5625.'},
+    {q: 'Within the region of the data, which is NOT hurt by multicollinearity?', o: ['s[b₁]', 'b₁ itself', 'Each t test', 's[ŷₕ]'], a: 3,
+     e: 'Fitted values and predictions inside the data stay precise. The individual coefficients are what suffer.'},
+    {q: 'The overall F is significant but no t test is. What is most likely?', o: ['A coding error', 'Multicollinearity', 'Unequal variance', 'Too few x levels'], a: 1,
+     e: 'Together the predictors help, but each adds little once the others are in, because they overlap.'}
+  ]);
+})();
+</script>
+</body>
+</html>
