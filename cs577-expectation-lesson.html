@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 577 · Random variables and linearity of expectation</title>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#fff; --ink:#1f2433; --muted:#5d6475; --line:#e3e6ee;
+  --accent:#4f46e5; --accent-soft:#eef2ff;
+  --t1:#2563eb; --t1s:#dbeafe; --t2:#7c3aed; --t2s:#ede9fe;
+  --t3:#ea580c; --t3s:#ffedd5; --t4:#16a34a; --t4s:#dcfce7;
+  --yes:#15803d; --no:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px}
+header.top{background:#151a2d;color:#fff;padding:22px 28px 18px}
+header.top h1{margin:0;font-size:24px;letter-spacing:.2px}
+header.top p{margin:4px 0 0;color:#aeb6d3;font-size:14px}
+nav.tabs{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 16px;box-shadow:0 2px 8px rgba(20,25,45,.05)}
+.tab-btn{border:0;background:transparent;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:inherit}
+.tab-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.tab-btn.active{background:var(--accent);color:#fff}
+.tab-btn .num{opacity:.65;margin-right:5px}
+main{max-width:1040px;margin:0 auto;padding:26px 20px 80px}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:27px;margin:0 0 6px}
+h3{font-size:19px;margin:34px 0 10px}
+h4{margin:0 0 4px;font-size:16px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px;margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.card p:last-child{margin-bottom:0}
+.callout{border-radius:12px;padding:12px 16px;margin:14px 0;border-left:5px solid}
+.callout.idea{background:#fefce8;border-color:#eab308}
+.callout.warn{background:#fef2f2;border-color:#dc2626}
+.callout.tip{background:#ecfeff;border-color:#0891b2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid4 .card{margin:0}
+@media(max-width:820px){.grid2,.grid4{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.badge.t1{background:var(--t1s);color:var(--t1)}
+.badge.t2{background:var(--t2s);color:var(--t2)}
+.badge.t3{background:var(--t3s);color:var(--t3)}
+.badge.t4{background:var(--t4s);color:var(--t4)}
+.badge.gray{background:#eef0f5;color:#475069}
+.badge.cP{background:#bbf7d0;color:#14532d}
+.badge.cNP{background:#bfdbfe;color:#1e3a8a}
+.badge.cNPC{background:#ddd6fe;color:#4c1d95}
+.badge.cNPH{background:#fecaca;color:#7f1d1d}
+.btn{border:0;background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:9px;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid #c7cbf5}
+.btn.sel{background:#1e1b4b}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+pre.code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;font-size:13.5px;overflow-x:auto;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0}
+pre.code .c{color:#94a3b8}
+pre.code .k{color:#c4b5fd}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:13px 16px 13px 60px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:13px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+ol.steps>li p{margin:4px 0 0}
+.r-t1 ol.steps>li::before{background:var(--t1)}
+.r-t2 ol.steps>li::before{background:var(--t2)}
+.r-t3 ol.steps>li::before{background:var(--t3)}
+.r-t4 ol.steps>li::before{background:var(--t4)}
+.recipe{border-radius:16px;padding:16px 18px;margin:16px 0;border:1px solid var(--line);background:#fff}
+.recipe.r-t1{border-top:5px solid var(--t1)}
+.recipe.r-t2{border-top:5px solid var(--t2)}
+.recipe.r-t3{border-top:5px solid var(--t3)}
+.recipe.r-t4{border-top:5px solid var(--t4)}
+.recipe h3{margin:0 0 6px}
+.recipe ol.steps>li{background:#fafbfd}
+.viz{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.viz-title{font-weight:700;margin-bottom:6px}
+.viz svg{width:100%;height:auto;display:block}
+.status{font-size:15px;padding:10px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--line);min-height:44px;margin-top:8px}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:170px;overflow:auto;margin-top:8px;white-space:pre-wrap}
+.log:empty{display:none}
+.yes{color:var(--yes);font-weight:700}
+.no{color:var(--no);font-weight:700}
+table.simple{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+table.simple th,table.simple td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+table.simple th{background:#f3f4f8;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#475069}
+table.simple tr:last-child td{border-bottom:0}
+.prob-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pnum{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
+.statement{background:#f8fafc}
+.part{margin-top:38px;padding-top:10px;border-top:2px dashed #d5d9e4}
+.part-label{display:inline-block;font-weight:800;font-size:15px;background:#1e1b4b;color:#fff;border-radius:8px;padding:3px 10px;margin-right:8px}
+.navfoot{display:flex;justify-content:space-between;margin-top:40px;gap:10px}
+.numchip{border:2px solid #c7cbf5;background:#fff;border-radius:10px;font-size:18px;font-weight:700;padding:8px 14px;margin:4px;cursor:pointer;color:var(--ink);font-family:inherit;transition:all .15s}
+.numchip.on{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px)}
+.chain{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.pill.known{background:#fee2e2;color:#991b1b}
+.pill.new{background:#ede9fe;color:#5b21b6}
+.chain .arr{font-weight:800;color:var(--muted)}
+.chain .where{font-size:13px;color:var(--muted)}
+.cls{cursor:pointer;transition:box-shadow .2s,transform .2s}
+.cls:hover{transform:translateY(-2px)}
+.cls.on{box-shadow:0 0 0 3px var(--accent)}
+.cls .ex{font-size:13.5px;color:var(--muted)}
+.cert{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.cert .v{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;border:2px solid #334155;background:#fff;transition:all .2s}
+.cert .v.cur{background:#ffedd5;border-color:#ea580c}
+.cert .v.ok{background:#dcfce7;border-color:#16a34a}
+.cert .v.bad{background:#fee2e2;border-color:#dc2626}
+.cert .sep{color:#94a3b8;font-weight:700}
+.tt{border-collapse:collapse;margin:8px 0;font-size:15px}
+.tt th,.tt td{padding:6px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.tt th{background:#f3f4f8}
+.tt td.T{color:var(--yes);font-weight:700}
+.tt td.F{color:#9aa3b5}
+.tt tr.sat td{background:#f0fdf4}
+.tt tr.pop td{animation:pop .5s ease}
+.tt .ycol{background:#faf5ff}
+@keyframes pop{from{background:#fde68a}to{}}
+.palette{display:flex;gap:10px;margin:8px 0;flex-wrap:wrap}
+.sw{width:58px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;position:relative;transition:all .2s}
+.sw.blocked{opacity:.3}
+.sw.blocked::after{content:"✕";position:absolute;font-size:26px;color:#111}
+.sw.pick{box-shadow:0 0 0 4px #111;transform:scale(1.08)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+input[type=number]{font-size:15px;padding:7px 10px;border:1.5px solid #c7cbf5;border-radius:8px;width:140px;font-family:inherit}
+input[type=range]{width:160px}
+/* SVG graph styling */
+.g-edge{stroke:#9aa3b5;stroke-width:3.5;stroke-linecap:round;transition:stroke .35s,opacity .45s,stroke-width .35s}
+.g-edge.e-check{stroke:#ea580c;stroke-width:6;stroke-dasharray:9 6}
+.g-edge.e-good{stroke:#16a34a;stroke-width:6}
+.g-edge.e-bad{stroke:#dc2626;stroke-width:5;stroke-dasharray:7 6}
+.g-edge.e-gone{opacity:.12;stroke-dasharray:4 6}
+.g-edge.e-keep{stroke:#1e293b;stroke-width:5}
+.g-edge.e-path{stroke:#16a34a;stroke-width:7}
+.g-edge.e-tree{stroke:#60a5fa;stroke-width:5}
+.g-edge.e-hub{stroke:#c4b5fd;stroke-width:2.5;stroke-dasharray:6 5}
+.g-edge.hidden,.g-node.hidden{opacity:0}
+.g-node circle{fill:#fff;stroke:#334155;stroke-width:2.5;transition:fill .35s,stroke .35s}
+.g-node text{font-weight:800;font-size:15px;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:#1f2433}
+.g-node{transition:opacity .45s}
+.g-node.n-cur circle{fill:#ffedd5;stroke:#ea580c;stroke-width:4}
+.g-node.n-front circle{fill:#fef3c7;stroke:#d97706}
+.g-node.n-done circle{fill:#dbeafe;stroke:#2563eb}
+.g-node.n-ok circle{fill:#dcfce7;stroke:#16a34a}
+.g-node.n-hub circle{fill:#ede9fe;stroke:#7c3aed}
+.dlabel{font-size:12.5px;font-weight:700;fill:#2563eb;text-anchor:middle}
+.v-np{fill:#bfdbfe;stroke:#3b82f6;stroke-width:2}
+.v-hard{fill:#fecaca;stroke:#ef4444;stroke-width:2}
+.v-npc{fill:#ddd6fe;stroke:none}
+.v-p{fill:#bbf7d0;stroke:#22c55e;stroke-width:2;opacity:.95}
+.v-hl{stroke:#111 !important;stroke-width:4 !important}
+.vlab{font-weight:800;font-size:17px;text-anchor:middle}
+.vex{font-size:12.5px;text-anchor:middle;fill:#334155}
+.pbox{fill:#fff;stroke:#334155;stroke-width:2}
+.pbox.lit{fill:#fef3c7;stroke:#d97706}
+.ptxt{font-size:14px;font-weight:800;text-anchor:middle}
+.psub{font-size:11.5px;text-anchor:middle;fill:#5d6475}
+.pouter{fill:#f5f3ff;stroke:#7c3aed;stroke-width:2;stroke-dasharray:8 6}
+.parrow{stroke:#334155;stroke-width:2.2;fill:none}
+.trick{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.trick.k1{background:#dbeafe;color:#1d4ed8}
+.trick.k2{background:#fce7f3;color:#be185d}
+.trick.k3{background:#fef3c7;color:#b45309}
+.trick.k4{background:#dcfce7;color:#15803d}
+.tcard{border-top:5px solid}
+.tcard.k1{border-top-color:#3b82f6}
+.tcard.k2{border-top-color:#ec4899}
+.tcard.k3{border-top-color:#f59e0b}
+.tcard.k4{border-top-color:#22c55e}
+.jump{border:0;background:#eef2ff;color:#4f46e5;font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;margin:2px;font-family:inherit}
+.jump:hover{background:#e0e7ff}
+details.exam{background:#fff;border:2px solid #c7cbf5;border-radius:12px;padding:12px 16px;margin:18px 0}
+details.exam summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.exam .ans{margin-top:10px;font-size:15px}
+details.exam .ans p{margin:6px 0}
+.dirline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.dirline .lbl{font-size:13px;color:var(--muted);font-weight:700}
+.item{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #c7cbf5;border-radius:10px;padding:6px 12px;margin:4px;cursor:pointer;background:#fff;font-family:inherit;font-size:13px;min-width:70px;color:var(--ink);transition:all .15s}
+.item b{font-size:20px}
+.item.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.item.b2{background:#ea580c;border-color:#ea580c;color:#fff}
+.seg{display:inline-flex;border:1.5px solid #c7cbf5;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 14px;font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;font-size:14px}
+.seg button.sel{background:var(--accent);color:#fff}
+.case3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case3 .card{margin:0}
+@media(max-width:820px){.case3{grid-template-columns:1fr}}
+.ex-line{font-size:14.5px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px}
+.sym{font-size:14px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:8px 12px;margin:10px 0}
+table.simple td.okc{color:var(--yes);font-weight:800}
+table.simple td.badc{color:var(--no);font-weight:800}
+.g-node.n-pick circle{fill:#ffedd5;stroke:#ea580c;stroke-width:4}
+.g-node.n-join circle{fill:#ede9fe;stroke:#7c3aed;stroke-width:3}
+.g-node.n-lone circle{fill:#f1f5f9;stroke:#94a3b8;stroke-dasharray:4 3}
+.g-edge.e-join{stroke:#c4b5fd;stroke-width:2.5;stroke-dasharray:6 5}
+.g-node{cursor:default}
+.clickable .g-node{cursor:pointer}
+.elab rect{fill:#fff;stroke:#94a3b8;stroke-width:1}
+.elab text{font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#334155}
+.coin{display:inline-flex;width:56px;height:56px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-size:22px;margin:4px 6px;border:3px solid #b45309;background:#fde68a;color:#78350f}
+.coin.T{background:#e2e8f0;border-color:#64748b;color:#334155}
+.coin.flip{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.outgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}
+@media(max-width:820px){.outgrid{grid-template-columns:repeat(4,1fr)}}
+.out{border:1.5px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;background:#fff;transition:all .2s}
+.out b{display:block;font-size:15px;letter-spacing:1px}
+.out.cur{border-color:#ea580c;background:#ffedd5}
+.formula{font-size:17px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;overflow-x:auto}
+.ol{text-decoration:overline}
+.lit{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;margin:0 1px}
+.lit.t{background:#dcfce7;color:#15803d}
+.lit.f{background:#fee2e2;color:#b91c1c}
+.clause{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff}
+.clause .nm{font-weight:800;min-width:96px}
+.clause .res{margin-left:auto;font-weight:800;min-width:150px;text-align:right}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.vbtn{border:2px solid #c7cbf5;border-radius:10px;padding:6px 12px;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px}
+.vbtn.one{background:#dcfce7;border-color:#16a34a;color:#15803d}
+.vbtn.zero{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
+.ch-grid{stroke:#e5e7eb;stroke-width:1}
+.ch-axis{stroke:#94a3b8;stroke-width:1.5}
+.ch-tick{font-size:11.5px;fill:#64748b}
+.ch-title{font-size:12px;fill:#475069;font-weight:700}
+.ch-line{fill:none;stroke:#2563eb;stroke-width:2;stroke-linejoin:round}
+.ch-target{stroke:#111;stroke-width:1.5;stroke-dasharray:6 5}
+.bits{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:700}
+.why4{border-collapse:collapse;margin:8px 0;font-size:14.5px}
+.why4 th,.why4 td{border:1px solid var(--line);padding:8px 12px;text-align:center;background:#fff}
+.why4 th{background:#f3f4f8}
+.why4 td.okc{background:#dcfce7;color:#15803d;font-weight:800}
+.why4 td.badc{background:#fff;color:#b91c1c;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Random variables and linearity of expectation</h1>
+  <p>CS 577 · final prep · practice final Problem 7 and HW7 Problem 1 · the ideas from scratch, the method, then every problem solved step by step</p>
+</header>
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="rv" data-label="Random variables"><span class="num">1</span>Random variables</button>
+  <button class="tab-btn" data-tab="lin" data-label="Indicators + linearity"><span class="num">2</span>Indicators + linearity</button>
+  <button class="tab-btn" data-tab="method" data-label="The method"><span class="num">3</span>The method</button>
+  <button class="tab-btn" data-tab="tags" data-label="P7.1 Name tags"><span class="num">P7.1</span>Name tags</button>
+  <button class="tab-btn" data-tab="babies" data-label="P7.2 Babies"><span class="num">P7.2</span>Babies</button>
+  <button class="tab-btn" data-tab="hw1a" data-label="HW7 1(a) Clauses"><span class="num">HW7 1a</span>Clauses</button>
+  <button class="tab-btn" data-tab="hw1b" data-label="HW7 1(b) 15m/16"><span class="num">HW7 1b</span>15m/16</button>
+</nav>
+<main>
+<!-- ===================== RANDOM VARIABLES ===================== -->
+<section class="tab-panel active" id="tab-rv">
+  <h2>Random variables and expected value</h2>
+  <p class="lead">This part of the unit is about averages of random things. Two ideas carry everything: a random variable, and its expected value.</p>
+
+  <h3>1. A random variable is a number that comes from chance</h3>
+  <p>Flip 3 coins and let <b>X = the number of heads</b>. Before you flip, you don't know X. After you flip, X is a number: 0, 1, 2, or 3. That's a random variable.</p>
+  <div class="viz">
+    <div class="viz-title">Flip 3 coins</div>
+    <div id="rv-coins"></div>
+    <div class="controls"><button class="btn" id="rv-flip">Flip</button></div>
+    <div class="status" id="rv-status">Press Flip.</div>
+    <p class="small muted" style="margin:14px 0 0">All 8 possible outcomes, each with probability 1/8. The number under each one is its X. Your last flip is highlighted in orange.</p>
+    <div class="outgrid" id="rv-grid"></div>
+  </div>
+
+  <h3>2. Each value has a probability</h3>
+  <p>Count the outcomes in the grid: X = 0 happens in 1 of the 8, X = 1 in 3, X = 2 in 3, and X = 3 in 1.</p>
+  <div class="viz">
+    <svg id="rv-dist" viewBox="0 0 640 250"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>bar height: the probability of getting that many heads (hover a bar for details)</span><span>▲ E[X] = 1.5: if the bars were weights on a ruler, the ruler would balance here</span></div>
+  </div>
+
+  <h3>3. Expected value = the long-run average</h3>
+  <div class="formula">E[X] = 0 · 1/8 + 1 · 3/8 + 2 · 3/8 + 3 · 1/8 = 12/8 = <b>1.5</b></div>
+  <p>Multiply each value by its probability, then add. You can never flip 1.5 heads, but if you repeat the experiment many times, the average number of heads gets close to 1.5.</p>
+  <div class="viz">
+    <div class="viz-title">Repeat the 3-coin experiment 1,000 times</div>
+    <svg id="rv-chart"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>blue line: the average number of heads over all experiments so far</span><span><i style="background:#111"></i>dashed line: E[X] = 1.5</span><span>Hover the chart to read a point.</span></div>
+    <div class="controls"><button class="btn" id="rv-run">▶ Run 1,000 experiments</button></div>
+    <div class="status" id="rv-run-status">The line starts jumpy and settles near 1.5.</div>
+  </div>
+  <div class="callout tip"><b>One more example.</b> Roll a die. E[roll] = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5. You can't roll 3.5 either, but it's the long-run average.</div>
+</section>
+
+<!-- ===================== LINEARITY ===================== -->
+<section class="tab-panel" id="tab-lin">
+  <h2>Indicators and linearity</h2>
+  <p class="lead">Listing every outcome (the long way) explodes fast. These two tools skip it.</p>
+
+  <h3>1. Indicator variables: 1 if it happens, 0 if not</h3>
+  <p>An <b>indicator</b> for an event A is a random variable that equals 1 if A happens and 0 if it doesn't.</p>
+  <div class="formula">E[indicator] = 1 · P(A) + 0 · (1 − P(A)) = <b>P(A)</b></div>
+  <p>So <b>the expected value of an indicator is the probability of its event.</b> Example: I₁ = 1 if coin 1 lands heads. E[I₁] = 1/2.</p>
+
+  <h3>2. Linearity of expectation</h3>
+  <div class="formula">E[X + Y] = E[X] + E[Y]</div>
+  <p>The expected value of a sum is the sum of the expected values. Always.</p>
+  <div class="grid2">
+    <div class="card"><h4>The long way</h4><p>List all 8 outcomes of 3 flips, find each value's probability, then compute 0 · 1/8 + 1 · 3/8 + 2 · 3/8 + 3 · 1/8 = 1.5.</p></div>
+    <div class="card"><h4>The short way</h4><p>Heads = I₁ + I₂ + I₃, one indicator per coin. So E[heads] = 1/2 + 1/2 + 1/2 = <b>1.5</b>. No list needed.</p></div>
+  </div>
+  <div class="viz">
+    <div class="viz-title">How much work does each way take?</div>
+    <div class="controls"><label class="small">Number of coins: <b id="lin-nv">3</b> <input type="range" id="lin-n" min="1" max="30" value="3"></label></div>
+    <table class="simple" id="lin-table" style="margin-top:10px"></table>
+  </div>
+
+  <h3>3. It works even when the pieces depend on each other</h3>
+  <p>This is the part that surprises people. Flip 3 coins, let X = heads and Y = tails. They're completely tied together (Y = 3 − X), and linearity still works: the average of X + Y is the average of X plus the average of Y.</p>
+  <table class="simple" id="lin-dep"></table>
+  <div class="callout idea"><b>Why this matters for the exam.</b> In the name-tag problem, whether one person gets their own tag changes the odds for everyone else. You never have to deal with that: linearity lets you look at each person alone.</div>
+  <div class="callout warn"><b>Don't mix it up with multiplying.</b> Adding expected values never needs independence. Multiplying probabilities, like P(A and B) = P(A) · P(B), does. The babies problem uses both, so watch which one you're doing.</div>
+</section>
+
+<!-- ===================== METHOD ===================== -->
+<section class="tab-panel" id="tab-method">
+  <h2>The method</h2>
+  <p class="lead">Every "expected number of ..." question uses the same four steps. Only step 3 needs real thinking.</p>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Name what you're counting</h4><p>Give it a letter. Example: S = the number of people who get their own tag.</p></li>
+    <li><h4>Split it into indicators</h4><p>One indicator per thing that could be counted: Xᵢ = 1 if person i gets their own tag, 0 otherwise. Then S = X₁ + X₂ + … + Xₙ.</p></li>
+    <li><h4>Find the probability for ONE thing</h4><p>Forget everyone else. What's the chance that this one person, baby, or clause counts? That's E[Xᵢ].</p></li>
+    <li><h4>Add them up</h4><p>By linearity, E[S] = E[X₁] + … + E[Xₙ]. If every piece has the same probability p, that's n × p.</p></li>
+  </ol></div>
+<pre class="code"><span class="c">Write-up template</span>
+Let S = (the count). For each i, let Xᵢ = 1 if (thing i counts), else 0,
+so S = X₁ + X₂ + … + Xₙ.
+P(Xᵢ = 1) = (probability) because (one-line reason).
+By linearity of expectation,
+E[S] = E[X₁] + … + E[Xₙ] = P(X₁ = 1) + … + P(Xₙ = 1) = (answer).</pre>
+
+  <h3>The four problems with the method</h3>
+  <table class="simple">
+    <tr><th>Problem</th><th>Counting</th><th>Indicator = 1 when...</th><th>Probability</th><th>Answer</th></tr>
+    <tr><td><button class="jump" data-go="tags">P7.1</button></td><td>people with their own tag</td><td>person i gets their own tag</td><td>1/n</td><td>n × 1/n = <b>1</b></td></tr>
+    <tr><td><button class="jump" data-go="babies">P7.2</button></td><td>unpoked babies</td><td>both neighbors of baby i poke away from it</td><td>1/2 × 1/2 = 1/4</td><td>2000 × 1/4 = <b>500</b></td></tr>
+    <tr><td><button class="jump" data-go="hw1a">HW7 1(a)</button></td><td>satisfied clauses</td><td>clause j is true</td><td>1 − (1/2)<sup>|Cⱼ|</sup></td><td>∑ (1 − (1/2)<sup>|Cⱼ|</sup>)</td></tr>
+    <tr><td><button class="jump" data-go="hw1b">HW7 1(b)</button></td><td>satisfied clauses, all size 4</td><td>clause j is true</td><td>15/16</td><td><b>15m/16</b>, then try all 2ⁿ settings</td></tr>
+  </table>
+
+  <h3>Common mistakes</h3>
+  <div class="callout warn">
+    <p><b>Doing it the long way.</b> Trying to find P(S = 0), P(S = 1), P(S = 2), and so on. For name tags that's really hard, and you never need it.</p>
+    <p><b>Thinking dependence breaks linearity.</b> It doesn't. Linearity works for any random variables.</p>
+    <p><b>Forgetting that E[indicator] = probability.</b> That's the step that turns "expected value" into "find one probability."</p>
+  </div>
+</section>
+
+<!-- ===================== P7.1 NAME TAGS ===================== -->
+<section class="tab-panel" id="tab-tags">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 7.1</div><h2>Name tags</h2></div><span class="badge t2">Expected value · indicators</span></div>
+  <div class="card statement"><b>Question.</b> At a party, there are n people, each with a name tag. We shuffle the name tags and randomly give each person one of them. Let S be the number of people who receive their own name tag. Prove that the expected value of S is 1.</div>
+  <div class="callout idea"><b>The idea.</b> Look at one person at a time. Person i gets a random tag out of n, so they get their own with probability 1/n. There are n people, so E[S] = n × 1/n = 1.</div>
+
+  <div class="viz">
+    <div class="viz-title">Shuffle the tags</div>
+    <div class="controls"><span class="small">People:</span><span class="seg" id="tags-seg"><button data-n="3">3</button><button data-n="4">4</button><button data-n="6">6</button><button data-n="10">10</button></span><button class="btn" id="tags-shuffle">Shuffle</button></div>
+    <svg id="tags-svg" viewBox="0 0 640 175"></svg>
+    <div class="legend"><span>Top row: the people (circles). Bottom row: the tag each one received.</span><span><i style="background:#16a34a"></i>green: this person got their own tag</span></div>
+    <div class="status" id="tags-status">Press Shuffle.</div>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Every possible shuffle for 3 people (each one is equally likely)</div>
+    <table class="simple" id="tags-all"></table>
+    <p class="small muted" style="margin:8px 0 0">Green letters are matches. The average of S over all 6 shuffles is exactly 1.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Shuffle 1,000 times and average S</div>
+    <svg id="tags-chart"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>blue line: average S over all shuffles so far</span><span><i style="background:#111"></i>dashed line: E[S] = 1</span><span>Hover the chart to read a point.</span></div>
+    <div class="controls"><button class="btn" id="tags-run">▶ Run 1,000 shuffles</button></div>
+    <div class="status" id="tags-run-status">Uses the number of people picked above.</div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Name the count</h4><p>S = the number of people who get their own tag.</p></li>
+    <li><h4>Split into indicators</h4><p>For each person i, let Xᵢ = 1 if person i gets their own tag, and 0 otherwise. Then S = X₁ + X₂ + … + Xₙ.</p></li>
+    <li><h4>One person</h4><p>The tags are shuffled randomly, so person i's tag is equally likely to be any of the n tags. Exactly one of them is theirs: P(Xᵢ = 1) = 1/n, so E[Xᵢ] = 1/n.</p></li>
+    <li><h4>Add them up</h4><p>By linearity, E[S] = 1/n + 1/n + … + 1/n (n times) = n × 1/n = 1.</p></li>
+  </ol></div>
+  <div class="callout tip"><b>Two things worth pointing out.</b> The answer is 1 whether there are 3 people or 3 million. And the Xᵢ's depend on each other (if 9 of 10 people get their own tag, the 10th must too), but linearity doesn't care.</div>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p>For i = 1, …, n, let Xᵢ = 1 if person i receives their own tag and 0 otherwise. Then S = ∑ Xᵢ.</p>
+    <p>Since the tags are assigned uniformly at random, person i's tag is equally likely to be any of the n tags, so E[Xᵢ] = P(Xᵢ = 1) = 1/n.</p>
+    <p>By linearity of expectation, E[S] = ∑ E[Xᵢ] = n · (1/n) = 1.</p>
+  </div></details>
+</section>
+
+<!-- ===================== P7.2 BABIES ===================== -->
+<section class="tab-panel" id="tab-babies">
+  <div class="prob-head"><div><div class="pnum">Practice final · Problem 7.2</div><h2>Babies in a circle</h2></div><span class="badge t2">Expected value · indicators</span></div>
+  <div class="card statement"><b>Question.</b> At a nursery, 2000 babies sit in a circle. Suddenly, each baby randomly pokes either the baby to its left or to its right. What is the expected number of unpoked babies?</div>
+  <div class="callout idea"><b>The idea.</b> Look at one baby. It stays unpoked only if <b>both</b> of its neighbors poke away from it. Each neighbor does that with probability 1/2, so the chance is 1/4. Then E = 2000 × 1/4 = 500.</div>
+
+  <div class="viz">
+    <div class="viz-title">12 babies (so the picture fits). Expected unpoked: 12 × 1/4 = 3.</div>
+    <svg id="bab-svg" viewBox="0 0 640 345" style="max-width:600px;margin:0 auto"></svg>
+    <div class="legend"><span>Numbered circle: a baby.</span><span><i style="background:#334155"></i>arrow: who that baby poked</span><span><i style="background:#16a34a"></i>green: unpoked</span><span><i style="background:#ea580c"></i>orange: poked at least once</span></div>
+    <div class="controls"><button class="btn" id="bab-poke">Poke!</button></div>
+    <div class="status" id="bab-status">Press Poke! Every baby picks left or right at random.</div>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Why 1/4: the two neighbors of baby i each pick a side</div>
+    <table class="why4">
+      <tr><th></th><th>Right neighbor pokes away from i</th><th>Right neighbor pokes i</th></tr>
+      <tr><th>Left neighbor pokes away from i</th><td class="okc">i is unpoked ✓</td><td class="badc">i is poked</td></tr>
+      <tr><th>Left neighbor pokes i</th><td class="badc">i is poked</td><td class="badc">i is poked (twice)</td></tr>
+    </table>
+    <p class="small muted" style="margin:6px 0 0">4 equally likely cases (each neighbor chooses independently, 1/2 each), and only 1 leaves baby i unpoked: 1/2 × 1/2 = 1/4.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Poke 1,000 times and average the unpoked count (12 babies)</div>
+    <svg id="bab-chart"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>blue line: average number of unpoked babies so far</span><span><i style="background:#111"></i>dashed line: 12 × 1/4 = 3</span><span>Hover the chart to read a point.</span></div>
+    <div class="controls"><button class="btn" id="bab-run">▶ Run 1,000 rounds</button></div>
+    <div class="status" id="bab-run-status">With 2000 babies, the same math gives 2000 × 1/4 = 500.</div>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Name the count</h4><p>U = the number of unpoked babies.</p></li>
+    <li><h4>Split into indicators</h4><p>For each baby i, let Xᵢ = 1 if baby i is unpoked, and 0 otherwise. Then U = X₁ + … + X₂₀₀₀.</p></li>
+    <li><h4>One baby</h4><p>Only baby i's two neighbors can poke it. Each neighbor pokes either its own left or its own right, and exactly one of those directions points at baby i. So each neighbor misses baby i with probability 1/2. The two neighbors choose independently, so P(Xᵢ = 1) = 1/2 × 1/2 = 1/4.</p></li>
+    <li><h4>Add them up</h4><p>By linearity, E[U] = 2000 × 1/4 = <b>500</b>.</p></li>
+  </ol></div>
+  <div class="callout tip"><b>Where independence is used, and where it isn't.</b> Step 3 multiplies, so it needs the two neighbors to choose independently (they do). Step 4 adds, so it doesn't care that neighboring Xᵢ's depend on each other (they share pokers).</div>
+  <details class="exam"><summary>Exam-ready answer (open after the student tries)</summary><div class="ans">
+    <p>Let Xᵢ = 1 if baby i is unpoked and 0 otherwise, so the number of unpoked babies is U = ∑<sub>i=1</sub><sup>2000</sup> Xᵢ.</p>
+    <p>Baby i is unpoked exactly when its left neighbor pokes away from it and its right neighbor pokes away from it. Each happens with probability 1/2, independently, so E[Xᵢ] = P(Xᵢ = 1) = 1/4.</p>
+    <p>By linearity of expectation, E[U] = ∑ E[Xᵢ] = 2000 · 1/4 = 500.</p>
+  </div></details>
+</section>
+
+<!-- ===================== HW7 1(a) ===================== -->
+<section class="tab-panel" id="tab-hw1a">
+  <div class="prob-head"><div><div class="pnum">HW7 · Problem 1(a)</div><h2>Expected number of satisfied clauses</h2></div><span class="badge t2">Expected value · indicators</span></div>
+  <div class="card statement"><b>Question.</b> Variables x₁, …, xₙ are each set to 0 or 1. A clause is an OR of some variables or their negations, like C = x₁ ∨ x₇ ∨ <span class="ol">x</span>₃ ∨ x₁₀ (size 4). Only one of xᵢ and <span class="ol">x</span>ᵢ appears in any clause. Given clauses C₁, …, Cₘ, set each xᵢ to 0 or 1 with equal probability, independently. Find the expected number of clauses that evaluate to 1.</div>
+  <div class="sym"><b>Reading the symbols.</b> ∨ means OR. <span class="ol">x</span>₃ ("x₃ bar") means NOT x₃: it's 1 when x₃ = 0. |Cⱼ| is the size of clause j, the number of variables in it.</div>
+  <div class="callout idea"><b>The idea.</b> An OR is false only when <b>every</b> part is false. With k parts, each false with probability 1/2, that's (1/2)<sup>k</sup>. So a clause of size k is true with probability 1 − (1/2)<sup>k</sup>. Add that up over the clauses.</div>
+
+  <div class="viz">
+    <div class="viz-title">A small example: 5 variables, 4 clauses of sizes 1, 2, 3, and 4</div>
+    <div class="vars" id="a-vars"></div>
+    <div id="a-clauses"></div>
+    <div class="legend"><span><i style="background:#dcfce7;border:1px solid #16a34a"></i>green part: true for the current setting</span><span><i style="background:#fee2e2;border:1px solid #dc2626"></i>red part: false</span><span>Click a variable to flip it between 0 and 1.</span></div>
+    <div class="controls"><button class="btn" id="a-rand">Random setting</button></div>
+    <div class="status" id="a-status"></div>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">2,000 random settings: average number of true clauses</div>
+    <svg id="a-chart"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>blue line: average number of true clauses so far</span><span><i style="background:#111"></i>dashed line: the formula's answer, 1/2 + 3/4 + 7/8 + 15/16 = 3.0625</span><span>Hover the chart to read a point.</span></div>
+    <div class="controls"><button class="btn" id="a-run">▶ Run 2,000 random settings</button></div>
+    <div class="status" id="a-run-status">The simulation should land near 3.0625.</div>
+  </div>
+
+  <table class="simple">
+    <tr><th>Clause size k</th><th>P(false) = (1/2)<sup>k</sup></th><th>P(true) = 1 − (1/2)<sup>k</sup></th></tr>
+    <tr><td>1</td><td>1/2</td><td>1/2</td></tr>
+    <tr><td>2</td><td>1/4</td><td>3/4</td></tr>
+    <tr><td>3</td><td>1/8</td><td>7/8</td></tr>
+    <tr><td>4</td><td>1/16</td><td><b>15/16</b> (used in part b)</td></tr>
+  </table>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t2"><ol class="steps">
+    <li><h4>Name the count</h4><p>Y = the number of clauses that evaluate to 1.</p></li>
+    <li><h4>Split into indicators</h4><p>For each clause j, let Yⱼ = 1 if Cⱼ evaluates to 1, and 0 otherwise. Then Y = Y₁ + … + Yₘ.</p></li>
+    <li><h4>One clause</h4><p>Cⱼ is an OR of |Cⱼ| parts on different variables (the problem says xᵢ and <span class="ol">x</span>ᵢ never appear together). It's 0 only if every part is 0. Each part is 0 with probability 1/2, independently, so P(Cⱼ = 0) = (1/2)<sup>|Cⱼ|</sup> and P(Yⱼ = 1) = 1 − (1/2)<sup>|Cⱼ|</sup>.</p></li>
+    <li><h4>Add them up</h4><p>By linearity, E[Y] = ∑<sub>j=1</sub><sup>m</sup> (1 − (1/2)<sup>|Cⱼ|</sup>) = ∑<sub>j=1</sub><sup>m</sup> (1 − 2<sup>−|Cⱼ|</sup>).</p></li>
+  </ol></div>
+  <div class="callout tip"><b>Why the "only one of xᵢ and <span class="ol">x</span>ᵢ" rule matters.</b> A clause like x₁ ∨ <span class="ol">x</span>₁ is always true, and its two parts aren't independent. The problem's promise rules that out, so the (1/2)<sup>k</sup> step is valid.</div>
+  <details class="exam"><summary>Write-up (open after the student tries)</summary><div class="ans">
+    <p>Let Y be the number of satisfied clauses and Yⱼ = 1 if Cⱼ evaluates to 1, else 0, so Y = ∑<sub>j</sub> Yⱼ.</p>
+    <p>Cⱼ is an OR of |Cⱼ| literals on distinct variables, so it evaluates to 0 only if all |Cⱼ| literals are 0. Each literal is 0 with probability 1/2, independently, so P(Cⱼ = 0) = 2<sup>−|Cⱼ|</sup> and E[Yⱼ] = 1 − 2<sup>−|Cⱼ|</sup>.</p>
+    <p>By linearity of expectation, E[Y] = ∑<sub>j=1</sub><sup>m</sup> (1 − 2<sup>−|Cⱼ|</sup>).</p>
+  </div></details>
+</section>
+
+<!-- ===================== HW7 1(b) ===================== -->
+<section class="tab-panel" id="tab-hw1b">
+  <div class="prob-head"><div><div class="pnum">HW7 · Problem 1(b)</div><h2>Satisfy at least 15m/16 clauses</h2></div><span class="badge t4">Expected value → algorithm</span></div>
+  <div class="card statement"><b>Question.</b> Now every clause has size 4, and m is a multiple of 16. Give an algorithm with worst-case running time O(m·2ⁿ) that finds a setting of the xᵢ so that at least 15m/16 of the clauses are satisfied.</div>
+  <div class="callout idea"><b>The idea.</b> From part (a), a random setting satisfies 15m/16 clauses <b>on average</b>. Not everything can be below average, so some setting reaches 15m/16. Try all 2ⁿ settings and keep the best one.</div>
+  <div class="callout tip"><b>The class-average analogy.</b> If a class averages 80 on a test, at least one student scored 80 or more. Same logic: the "students" are the 2ⁿ settings, and the "score" is the number of satisfied clauses.</div>
+
+  <div class="viz">
+    <div class="viz-title">Try every setting: n = 5 variables (32 settings), m = 16 clauses of size 4</div>
+    <svg id="b-hist" viewBox="0 0 640 270" style="max-width:780px;margin:0 auto"></svg>
+    <div class="legend"><span><i style="background:#2563eb"></i>bar: how many of the settings tried so far satisfy that many clauses (number on top; hover for details)</span><span><i style="background:#ea580c"></i>orange: the bar the latest setting was added to</span><span>▲ the average from part (a): 15m/16 = 15</span></div>
+    <div class="controls"><button class="btn" id="b-run">▶ Try all 32 settings</button><button class="btn" id="b-step">Step</button><button class="btn ghost" id="b-reset">Reset</button></div>
+    <div class="status" id="b-status">Press Step or Try all.</div>
+    <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700;color:#4f46e5">Show the 16 clauses</summary><div id="b-clauses" class="small" style="margin-top:8px;line-height:1.9"></div></details>
+  </div>
+
+  <h3>Solve it with the method</h3>
+  <div class="r-t4"><ol class="steps">
+    <li><h4>Use part (a)</h4><p>Every clause has size 4, so each is true with probability 1 − 1/16 = 15/16. The expected number of satisfied clauses is m × 15/16 = 15m/16.</p></li>
+    <li><h4>Average → at least one setting reaches it</h4><p>Each of the 2ⁿ settings is equally likely, so the expected value is the plain average of "clauses satisfied" over all 2ⁿ settings. If every setting satisfied fewer than 15m/16, the average would be below 15m/16. That's a contradiction, so some setting satisfies at least 15m/16.</p></li>
+    <li><h4>Algorithm</h4><p>For each of the 2ⁿ settings, count the satisfied clauses and remember the best setting. Return it.</p></li>
+    <li><h4>Runtime</h4><p>Checking one setting looks at m clauses of 4 literals each: O(m). Doing that for 2ⁿ settings costs O(m·2ⁿ).</p></li>
+  </ol></div>
+  <p class="small muted">"m is a multiple of 16" just makes 15m/16 a whole number.</p>
+  <details class="exam"><summary>Write-up (open after the student tries)</summary><div class="ans">
+    <p><b>Algorithm:</b> enumerate all 2ⁿ assignments; for each, evaluate the m clauses and count how many are satisfied; return an assignment with the maximum count.</p>
+    <p><b>Correctness:</b> by part (a) with |Cⱼ| = 4, a uniformly random assignment satisfies 15m/16 clauses in expectation. This expectation is the average of the counts over all 2ⁿ equally likely assignments, so the maximum count is at least the average, 15m/16. The algorithm returns an assignment achieving the maximum.</p>
+    <p><b>Runtime:</b> each assignment takes O(4m) = O(m) to evaluate, so the total is O(m·2ⁿ).</p>
+  </div></details>
+</section>
+</main>
+<script>
+/* ---------- helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function T(tag,attrs,text,parent){const e=S(tag,attrs,parent);e.textContent=text;return e;}
+function H(tag,c,html){const e=document.createElement(tag);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;}
+function cls(e,c){e.setAttribute('class',c);}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function Runner(){let tok=0;return{start(){tok+=1;return tok;},alive(t){return t===tok;},stop(){tok+=1;}};}
+function tween(dur,fn){return new Promise(res=>{const t0=performance.now();function f(now){const k=Math.min(1,(now-t0)/dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else res();}requestAnimationFrame(f);});}
+function drawGraph(svg,nodes,edges,opt){
+  opt=opt||{};const r=opt.r||19;
+  const gE=S('g',{},svg),gX=S('g',{},svg),gN=S('g',{},svg);
+  const E=edges.map(([u,v])=>S('line',{x1:nodes[u].x,y1:nodes[u].y,x2:nodes[v].x,y2:nodes[v].y,class:'g-edge'},gE));
+  const N=nodes.map(nd=>{const g=S('g',{class:'g-node',transform:`translate(${nd.x},${nd.y})`},gN);S('circle',{r:r},g);T('text',{},nd.label,g);return g;});
+  return {E,N,gE,gX,gN};
+}
+function edgeIndex(edges){const m={};edges.forEach(([u,v],i)=>{m[u+','+v]=i;m[v+','+u]=i;});return m;}
+
+/* ---------- tabs ---------- */
+const tabBtns=[...document.querySelectorAll('.tab-btn')];
+const panels=[...document.querySelectorAll('.tab-panel')];
+function showTab(id){
+  tabBtns.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  panels.forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+  window.scrollTo({top:0});
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+panels.forEach((p,i)=>{
+  const f=H('div','navfoot');
+  if(i>0){const b=H('button','btn ghost','← '+tabBtns[i-1].dataset.label);b.onclick=()=>showTab(tabBtns[i-1].dataset.tab);f.appendChild(b);} else f.appendChild(H('span'));
+  if(i<panels.length-1){const b=H('button','btn','Next: '+tabBtns[i+1].dataset.label+' →');b.onclick=()=>showTab(tabBtns[i+1].dataset.tab);f.appendChild(b);}
+  p.appendChild(f);
+});
+
+document.querySelectorAll('.jump').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+function yn(v){return v?'<span class="yes">YES</span>':'<span class="no">NO</span>';}
+
+document.querySelectorAll('.jump').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+const fmtN=v=>v.toLocaleString('en-US');
+const nextFrame=()=>new Promise(r=>requestAnimationFrame(r));
+const SUB='₀₁₂₃₄₅₆₇₈₉';const sub=n=>String(n).split('').map(d=>SUB[+d]).join('');
+
+/* running-average chart: one series, a dashed target line, hover readout */
+let chartId=0;
+function RunChart(svg,opt){
+  const W=640,HH=232,L=58,R=620,TP=18,B=184;svg.setAttribute('viewBox',`0 0 ${W} ${HH}`);
+  const X=i=>L+(i/opt.N)*(R-L),Y=v=>B-(v/opt.yMax)*(B-TP);
+  const id='clip'+(chartId+=1);const cp=S('clipPath',{id},S('defs',{},svg));S('rect',{x:L,y:TP,width:R-L,height:B-TP},cp);
+  opt.yTicks.forEach(v=>{S('line',{x1:L,y1:Y(v),x2:R,y2:Y(v),class:'ch-grid'},svg);T('text',{x:L-8,y:Y(v)+4,class:'ch-tick','text-anchor':'end'},String(v),svg);});
+  [0,.25,.5,.75,1].forEach(f=>{const i=Math.round(opt.N*f);T('text',{x:X(i),y:B+18,class:'ch-tick','text-anchor':'middle'},fmtN(i),svg);});
+  S('line',{x1:L,y1:B,x2:R,y2:B,class:'ch-axis'},svg);
+  T('text',{x:(L+R)/2,y:B+40,class:'ch-title','text-anchor':'middle'},opt.xTitle||'number of trials',svg);
+  T('text',{x:16,y:(TP+B)/2,class:'ch-title','text-anchor':'middle',transform:`rotate(-90 16 ${(TP+B)/2})`},'running average',svg);
+  S('line',{x1:L,y1:Y(opt.target),x2:R,y2:Y(opt.target),class:'ch-target'},svg);
+  T('text',{x:R,y:Y(opt.target)-8,class:'ch-title','text-anchor':'end'},opt.targetLabel,svg);
+  const line=S('polyline',{class:'ch-line',points:'','clip-path':`url(#${id})`},svg);
+  const hv=S('g',{style:'display:none;pointer-events:none'},svg);
+  const hl=S('line',{y1:TP,y2:B,stroke:'#94a3b8','stroke-width':1},hv),hd=S('circle',{r:4.5,fill:'#2563eb',stroke:'#fff','stroke-width':2},hv);
+  const hb=S('rect',{rx:6,fill:'#1f2433',height:22},hv),ht=T('text',{style:'font-size:12px;fill:#fff;font-weight:700'},'',hv);
+  const ov=S('rect',{x:L,y:TP,width:R-L,height:B-TP,fill:'none','pointer-events':'all',style:'cursor:crosshair'},svg);
+  let avgs=[];
+  ov.addEventListener('mousemove',e=>{if(!avgs.length)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    let i=Math.round((p.x-L)/(R-L)*opt.N);i=Math.max(1,Math.min(avgs.length,i));const a=avgs[i-1];hv.style.display='';
+    hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hd.setAttribute('cx',X(i));hd.setAttribute('cy',Math.max(TP,Y(a)));
+    const s=`after ${fmtN(i)} trials: average ${a.toFixed(3)}`;ht.textContent=s;const w=s.length*6.7+16;let bx=X(i)+10;if(bx+w>R)bx=X(i)-10-w;
+    hb.setAttribute('x',bx);hb.setAttribute('y',TP+4);hb.setAttribute('width',w);ht.setAttribute('x',bx+8);ht.setAttribute('y',TP+19);});
+  ov.addEventListener('mouseleave',()=>{hv.style.display='none';});
+  return{reset(){avgs=[];line.setAttribute('points','');hv.style.display='none';},push(a){avgs.push(a);},
+    draw(){line.setAttribute('points',avgs.map((a,i)=>`${X(i+1).toFixed(1)},${Y(a).toFixed(1)}`).join(' '));}};
+}
+async function simulate(chart,trial,N,el,msg,R){
+  const t=R.start();chart.reset();let sum=0;
+  for(let i=1;i<=N;i++){sum+=trial();chart.push(sum/i);
+    if(i%Math.max(1,Math.round(N/100))===0||i===N){chart.draw();el.innerHTML=msg(i,sum/i);await nextFrame();if(!R.alive(t))return;}}
+}
+function barPath(x,y,w,h,r){r=Math.min(r,h,w/2);return `M${x},${y+h} L${x},${y+r} Q${x},${y} ${x+r},${y} L${x+w-r},${y} Q${x+w},${y} ${x+w},${y+r} L${x+w},${y+h} Z`;}
+
+/* ---------- 1. random variables ---------- */
+(function(){
+  const outs=[];for(let m=0;m<8;m++){const s=[0,1,2].map(i=>(m>>(2-i))&1?'H':'T').join('');outs.push(s);}
+  const grid=$('rv-grid');const cells=outs.map(s=>{const c=H('div','out',`<b>${s}</b>X = ${[...s].filter(ch=>ch==='H').length}`);grid.appendChild(c);return c;});
+  const box=$('rv-coins');const coins=[0,1,2].map(()=>{const c=H('span','coin','?');box.appendChild(c);return c;});
+  $('rv-flip').onclick=()=>{
+    const r=[0,1,2].map(()=>Math.random()<.5?'H':'T');
+    coins.forEach((c,i)=>{c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');c.textContent=r[i];c.className='coin flip'+(r[i]==='T'?' T':'');});
+    const s=r.join(''),x=r.filter(ch=>ch==='H').length;cells.forEach(c=>c.classList.toggle('cur',c.querySelector('b').textContent===s));
+    $('rv-status').innerHTML=`You flipped <b>${s}</b>, so X = <b>${x}</b>. Flip again and X will probably change: that's what makes it random.`;};
+  // distribution chart
+  const svg=$('rv-dist'),L=70,R=600,TP=22,B=190,vals=[0,1,2,3],pr=[1,3,3,1],X=v=>L+(v+0.5)/4*(R-L),Y=p=>B-p/(3/8)*(B-TP-14);
+  [0,1/8,2/8,3/8].forEach(p=>{S('line',{x1:L,y1:Y(p),x2:R,y2:Y(p),class:'ch-grid'},svg);T('text',{x:L-8,y:Y(p)+4,class:'ch-tick','text-anchor':'end'},p===0?'0':`${Math.round(p*8)}/8`,svg);});
+  vals.forEach((v,i)=>{const w=70,h=B-Y(pr[i]/8),x=X(v)-w/2;const pth=S('path',{d:barPath(x,Y(pr[i]/8),w,h,4),fill:'#2563eb'},svg);
+    T('title',{},`${v} heads: probability ${pr[i]}/8`,pth);
+    T('text',{x:X(v),y:Y(pr[i]/8)-8,class:'ch-tick','text-anchor':'middle',style:'font-weight:800;fill:#1f2433;font-size:13px'},`${pr[i]}/8`,svg);
+    T('text',{x:X(v),y:B+18,class:'ch-tick','text-anchor':'middle',style:'font-size:13px;fill:#1f2433'},`X = ${v}`,svg);});
+  S('line',{x1:L,y1:B,x2:R,y2:B,class:'ch-axis'},svg);
+  const ex=L+(1.5+0.5)/4*(R-L);S('path',{d:`M${ex},${B+26} l-9,15 l18,0 z`,fill:'#111'},svg);
+  T('text',{x:ex,y:B+56,class:'ch-title','text-anchor':'middle'},'E[X] = 1.5',svg);
+  T('text',{x:16,y:(TP+B)/2,class:'ch-title','text-anchor':'middle',transform:`rotate(-90 16 ${(TP+B)/2})`},'probability',svg);
+  // running average
+  const ch=RunChart($('rv-chart'),{N:1000,yMax:3,yTicks:[0,1,2,3],target:1.5,targetLabel:'E[X] = 1.5'}),Rn=Runner();
+  $('rv-run').onclick=()=>simulate(ch,()=>(Math.random()<.5)+(Math.random()<.5)+(Math.random()<.5),1000,$('rv-run-status'),(i,a)=>`After ${fmtN(i)} experiments, the average number of heads is <b>${a.toFixed(3)}</b>.`,Rn);
+})();
+
+/* ---------- 2. linearity ---------- */
+(function(){
+  function upd(){const n=+$('lin-n').value;$('lin-nv').textContent=n;
+    $('lin-table').innerHTML=`<tr><th></th><th>Long way</th><th>Short way</th></tr>`+
+      `<tr><td>What you do</td><td>List every outcome of ${n} coin${n>1?'s':''}</td><td>Add one indicator per coin</td></tr>`+
+      `<tr><td>How many things</td><td><b>2<sup>${n}</sup> = ${fmtN(2**n)}</b> outcomes</td><td><b>${n}</b> indicator${n>1?'s':''}</td></tr>`+
+      `<tr><td>Answer</td><td>${(n/2).toString()} (eventually)</td><td>${n} × 1/2 = <b>${n/2}</b></td></tr>`;}
+  $('lin-n').oninput=upd;upd();
+  let h='<tr><th>Outcome</th><th>X = heads</th><th>Y = tails</th><th>X + Y</th></tr>';
+  for(let m=0;m<8;m++){const s=[0,1,2].map(i=>(m>>(2-i))&1?'H':'T').join(''),x=[...s].filter(c=>c==='H').length;h+=`<tr><td class="bits">${s}</td><td>${x}</td><td>${3-x}</td><td>3</td></tr>`;}
+  h+='<tr><td><b>Average</b></td><td><b>1.5</b></td><td><b>1.5</b></td><td><b>3 = 1.5 + 1.5</b> ✓</td></tr>';
+  $('lin-dep').innerHTML=h;
+})();
+
+/* ---------- P7.1 name tags ---------- */
+(function(){
+  const LET='ABCDEFGHIJ',svg=$('tags-svg'),Rn=Runner();let n=6,perm=null;
+  function shuffled(k){const a=[...Array(k).keys()];for(let i=k-1;i>0;i-=1){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function draw(){
+    clear(svg);const x0=95,x1=600,step=n>1?(x1-x0)/(n-1):0;
+    T('text',{x:10,y:58,class:'ch-title'},'person',svg);T('text',{x:10,y:127,class:'ch-title'},'tag',svg);
+    for(let i=0;i<n;i++){const x=x0+i*step,match=!!perm&&perm[i]===i;
+      S('circle',{cx:x,cy:54,r:21,fill:match?'#dcfce7':'#fff',stroke:match?'#16a34a':'#334155','stroke-width':match?4:2.5},svg);
+      T('text',{x,y:55,style:'font-size:16px;font-weight:800;text-anchor:middle;dominant-baseline:central'},LET[i],svg);
+      S('line',{x1:x,y1:77,x2:x,y2:104,stroke:'#cbd5e1','stroke-width':2},svg);
+      S('rect',{x:x-20,y:106,width:40,height:32,rx:6,fill:perm?(match?'#16a34a':'#e2e8f0'):'#f8fafc',stroke:match?'#15803d':'#94a3b8','stroke-width':1.5},svg);
+      T('text',{x,y:123,style:`font-size:15px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:${match?'#fff':'#334155'}`},perm?LET[perm[i]]:'?',svg);}
+    if(!perm){$('tags-status').innerHTML=`${n} people. Press Shuffle.`;return;}
+    const m=perm.map((t,i)=>t===i?LET[i]:null).filter(Boolean);
+    $('tags-status').innerHTML=`S = <b>${m.length}</b>${m.length?`: ${m.length>1?m.slice(0,-1).join(', ')+' and '+m[m.length-1]:m[0]} got their own tag`:': nobody got their own tag'}. On average, S = n × 1/n = 1.`;
+  }
+  function setN(k){n=k;perm=null;document.querySelectorAll('#tags-seg button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===n));draw();}
+  document.querySelectorAll('#tags-seg button').forEach(b=>b.onclick=()=>setN(+b.dataset.n));
+  $('tags-shuffle').onclick=()=>{perm=shuffled(n);draw();};
+  setN(6);
+  const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  let h='<tr><th>Shuffle</th><th>A gets</th><th>B gets</th><th>C gets</th><th>S</th></tr>',tot=0;
+  P.forEach((p,k)=>{const s=p.filter((t,i)=>t===i).length;tot+=s;h+=`<tr><td>${k+1}</td>${p.map((t,i)=>`<td>${t===i?`<b class="yes">${'ABC'[t]}</b>`:'ABC'[t]}</td>`).join('')}<td><b>${s}</b></td></tr>`;});
+  h+=`<tr><td colspan="4"><b>Average S</b> = (${P.map(p=>p.filter((t,i)=>t===i).length).join(' + ')}) / 6</td><td><b>${tot/6}</b></td></tr>`;
+  $('tags-all').innerHTML=h;
+  const ch=RunChart($('tags-chart'),{N:1000,yMax:3,yTicks:[0,1,2,3],target:1,targetLabel:'E[S] = 1',xTitle:'number of shuffles'});
+  $('tags-run').onclick=()=>{const k=n;simulate(ch,()=>shuffled(k).filter((t,i)=>t===i).length,1000,$('tags-run-status'),(i,a)=>`After ${fmtN(i)} shuffles of ${k} tags, the average S is <b>${a.toFixed(3)}</b>.`,Rn);};
+})();
+
+/* ---------- P7.2 babies ---------- */
+(function(){
+  const n=12,c={x:320,y:172},RR=140,r=17,svg=$('bab-svg'),Rn=Runner();
+  const pos=[...Array(n).keys()].map(i=>{const a=(-90+i*360/n)*Math.PI/180;return{x:c.x+RR*Math.cos(a),y:c.y+RR*Math.sin(a)};});
+  const mk=S('marker',{id:'bab-ah',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:4,markerHeight:4,orient:'auto'},S('defs',{},svg));S('path',{d:'M0,0 L10,5 L0,10 z',fill:'#334155'},mk);
+  const gA=S('g',{},svg),gN=S('g',{},svg);
+  const circles=pos.map((p,i)=>{const ci=S('circle',{cx:p.x,cy:p.y,r,fill:'#fff',stroke:'#334155','stroke-width':2.5},gN);
+    T('text',{x:p.x,y:p.y+0.5,style:'font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central'},String(i+1),gN);return ci;});
+  const pokeOnce=()=>[...Array(n).keys()].map(()=>Math.random()<.5?-1:1);
+  const hits=d=>{const h=new Array(n).fill(0);d.forEach((dd,i)=>{h[(i+dd+n)%n]+=1;});return h;};
+  $('bab-poke').onclick=()=>{
+    const d=pokeOnce(),h=hits(d);clear(gA);
+    d.forEach((dd,i)=>{const j=(i+dd+n)%n,a=pos[i],b=pos[j],len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,px=-uy,py=ux,off=6;
+      S('line',{x1:a.x+ux*(r+3)+px*off,y1:a.y+uy*(r+3)+py*off,x2:b.x-ux*(r+5)+px*off,y2:b.y-uy*(r+5)+py*off,stroke:'#334155','stroke-width':2.5,'marker-end':'url(#bab-ah)'},gA);});
+    circles.forEach((ci,i)=>{ci.setAttribute('fill',h[i]?'#ffedd5':'#dcfce7');ci.setAttribute('stroke',h[i]?'#ea580c':'#16a34a');});
+    const list=h.map((x,i)=>x?null:i+1).filter(Boolean);
+    $('bab-status').innerHTML=`Unpoked this round: <b>${list.length}</b>${list.length?` (baby ${list.join(', ')})`:''}. The expected number is 12 × 1/4 = 3, but any single round can land above or below it.`;
+  };
+  const ch=RunChart($('bab-chart'),{N:1000,yMax:6,yTicks:[0,2,4,6],target:3,targetLabel:'expected: 12 × 1/4 = 3',xTitle:'number of rounds'});
+  $('bab-run').onclick=()=>simulate(ch,()=>hits(pokeOnce()).filter(x=>!x).length,1000,$('bab-run-status'),(i,a)=>`After ${fmtN(i)} rounds, the average number of unpoked babies is <b>${a.toFixed(3)}</b>. With 2000 babies, the same math gives 2000 × 1/4 = 500.`,Rn);
+})();
+
+/* ---------- HW7 1(a) clauses ---------- */
+const litHTML=(v,pos)=>pos?`x${sub(v+1)}`:`<span class="ol">x</span>${sub(v+1)}`;
+(function(){
+  const CL=[[[0,1]],[[1,0],[2,1]],[[0,1],[3,0],[4,1]],[[0,0],[1,1],[2,0],[3,1]]];
+  let a=[1,0,1,0,1];const litVal=(v,p)=>a[v]===p;
+  const vb=$('a-vars');vb.appendChild(H('span','small muted','Variables:'));
+  const vbtns=a.map((x,i)=>{const b=H('button','vbtn','');b.onclick=()=>{a[i]=1-a[i];render();};vb.appendChild(b);return b;});
+  function render(){
+    vbtns.forEach((b,i)=>{b.className='vbtn '+(a[i]?'one':'zero');b.textContent=`x${sub(i+1)} = ${a[i]}`;});
+    let sat=0;const box=$('a-clauses');box.innerHTML='';
+    CL.forEach((cl,j)=>{const t=cl.some(([v,p])=>litVal(v,p));if(t)sat+=1;
+      box.appendChild(H('div','clause',`<span class="nm">C${sub(j+1)} (size ${cl.length})</span>`+cl.map(([v,p])=>`<span class="lit ${litVal(v,p)?'t':'f'}">${litHTML(v,p)}</span>`).join(' ∨ ')+
+        `<span class="res">${t?'<span class="yes">true</span>':'<span class="no">false</span>'} · P(true) = ${2**cl.length-1}/${2**cl.length}</span>`));});
+    $('a-status').innerHTML=`This setting makes <b>${sat}</b> of the 4 clauses true. Averaged over all random settings: 1/2 + 3/4 + 7/8 + 15/16 = <b>3.0625</b>.`;
+  }
+  $('a-rand').onclick=()=>{a=a.map(()=>Math.random()<.5?1:0);render();};
+  render();
+  const ch=RunChart($('a-chart'),{N:2000,yMax:4,yTicks:[0,1,2,3,4],target:3.0625,targetLabel:'formula: 3.0625',xTitle:'number of random settings'}),Rn=Runner();
+  $('a-run').onclick=()=>simulate(ch,()=>{const s=[0,0,0,0,0].map(()=>Math.random()<.5?1:0);return CL.filter(cl=>cl.some(([v,p])=>s[v]===p)).length;},2000,$('a-run-status'),(i,avg)=>`After ${fmtN(i)} random settings, the average number of true clauses is <b>${avg.toFixed(3)}</b> (formula: 3.0625).`,Rn);
+})();
+
+/* ---------- HW7 1(b) brute force ---------- */
+(function(){
+  const CL=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[3,1]],[[0,0],[1,0],[2,0],[4,1]],[[0,0],[1,0],[3,1],[4,0]],[[0,0],[1,1],[2,0],[4,1]],[[0,0],[1,1],[3,0],[4,0]],[[0,0],[2,1],[3,0],[4,0]],[[0,0],[2,1],[3,1],[4,1]],
+            [[0,1],[1,0],[2,0],[3,1]],[[0,1],[1,0],[2,0],[4,0]],[[0,1],[1,0],[3,0],[4,0]],[[0,1],[1,1],[3,0],[4,0]],[[0,1],[1,1],[3,0],[4,1]],[[0,1],[2,0],[3,0],[4,0]],[[0,1],[2,1],[3,1],[4,1]],[[1,1],[2,0],[3,0],[4,0]]];
+  $('b-clauses').innerHTML=CL.map((cl,j)=>`C${sub(j+1)} = `+cl.map(([v,p])=>litHTML(v,p)).join(' ∨ ')).join('<br>');
+  const setting=k=>[0,1,2,3,4].map(v=>(k>>(4-v))&1);
+  const satCount=a=>CL.filter(cl=>cl.some(([v,p])=>a[v]===p)).length;
+  const svg=$('b-hist'),L=70,R=600,TP=20,B=200,cats=[12,13,14,15,16],YM=16;svg.setAttribute('viewBox','0 0 640 292');
+  const X=c=>L+(c-12+0.5)/5*(R-L),Y=v=>B-v/YM*(B-TP);
+  let counts,k,best,bestK,sum,last,busy=false;const Rn=Runner();
+  function draw(){
+    clear(svg);
+    [0,4,8,12,16].forEach(v=>{S('line',{x1:L,y1:Y(v),x2:R,y2:Y(v),class:'ch-grid'},svg);T('text',{x:L-8,y:Y(v)+4,class:'ch-tick','text-anchor':'end'},String(v),svg);});
+    cats.forEach(cv=>{const cnt=counts[cv]||0,w=72,x=X(cv)-w/2;
+      if(cnt>0){const pth=S('path',{d:barPath(x,Y(cnt),w,B-Y(cnt),4),fill:cv===last?'#ea580c':'#2563eb'},svg);T('title',{},`${cv} clauses satisfied: ${cnt} setting${cnt>1?'s':''}`,pth);
+        T('text',{x:X(cv),y:Y(cnt)-8,class:'ch-tick','text-anchor':'middle',style:'font-weight:800;fill:#1f2433;font-size:13px'},String(cnt),svg);}
+      T('text',{x:X(cv),y:B+18,class:'ch-tick','text-anchor':'middle',style:'font-size:13px;fill:#1f2433'},String(cv),svg);});
+    S('line',{x1:L,y1:B,x2:R,y2:B,class:'ch-axis'},svg);
+    S('path',{d:`M${X(15)},${B+26} l-9,15 l18,0 z`,fill:'#111'},svg);
+    T('text',{x:X(15),y:B+56,class:'ch-title','text-anchor':'middle'},'average = 15m/16 = 15',svg);
+    T('text',{x:(L+R)/2,y:B+84,class:'ch-title','text-anchor':'middle'},'clauses satisfied (out of 16)',svg);
+    T('text',{x:16,y:(TP+B)/2,class:'ch-title','text-anchor':'middle',transform:`rotate(-90 16 ${(TP+B)/2})`},'number of settings',svg);
+  }
+  function upd(){$('b-step').disabled=busy||k>=32;$('b-run').disabled=busy||k>=32;}
+  function reset(){Rn.stop();busy=false;counts={};k=0;best=-1;bestK=-1;sum=0;last=null;draw();upd();$('b-status').innerHTML='Press Step to try one setting, or Try all.';}
+  function step(){
+    const a=setting(k),s=satCount(a);counts[s]=(counts[s]||0)+1;sum+=s;last=s;if(s>best){best=s;bestK=k;}k+=1;draw();
+    const bits=a.join(' ');
+    if(k<32)$('b-status').innerHTML=`Setting ${k} of 32: x${sub(1)}…x${sub(5)} = <span class="bits">${bits}</span> satisfies <b>${s}</b> of 16 (orange bar). Best so far: <b>${best}</b> (<span class="bits">${setting(bestK).join(' ')}</span>). Average so far: ${(sum/k).toFixed(2)}.`;
+    else $('b-status').innerHTML=`<span class="yes">Done: all 32 settings tried.</span> The average is ${sum}/32 = <b>${sum/32}</b>, exactly 15m/16 like part (a) says. The best setting, <span class="bits">${setting(bestK).join(' ')}</span>, satisfies <b>${best}</b> ≥ 15, so the algorithm returns it. ${(counts[12]||0)+(counts[13]||0)+(counts[14]||0)} settings fall below average, and that's fine: some must be at or above it.`;
+    upd();
+  }
+  $('b-step').onclick=()=>{if(!busy&&k<32)step();};
+  $('b-run').onclick=async()=>{if(busy)return;busy=true;upd();const t=Rn.start();while(k<32){step();busy=true;upd();await sleep(140);if(!Rn.alive(t))return;}busy=false;upd();};
+  $('b-reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>
