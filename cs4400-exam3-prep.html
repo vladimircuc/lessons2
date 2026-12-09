@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 4400 Exam 3 Prep</title>
+<meta name="claude:search" content="A tabbed study guide for a database course exam on SQL views, functions and stored procedures, built from two past exams. Each solution has a clickable line-by-line walkthrough with Python equivalents and a simulator that runs the grader's own tests step by step. Also has concept explanations, a NULL logic playground, a data browser, common mistakes, practice exercises and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study guide: calm, exact, practice-first
+   IDEA a survey map of the exam: one magenta route that your code travels, from init file to score, and through each listing
+   PICTURE the four-station route on the start tab; on each question, the code listing with its live highlighted route
+   COLOUR land #fbfbf2 ground, ink #13242e, sea #bfe3ee bands, contour brown #a8551b labels, route magenta #d6127e
+   TYPE Overpass 800 headings + Overpass text, Overpass Mono for code
+   LAYOUT sea header and sticky tab row; questions put code left and explanation right above 960px, stacked below */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e3edf0);--soft:light-dark(#4a5a63,#a3b6bd);--sea:light-dark(#bfe3ee,#153744);--tint:light-dark(#eaf5f8,#112b35);--line:light-dark(#d6dbcf,#2a4651);--brown:light-dark(#a8551b,#e7a06a);--mag:light-dark(#d6127e,#ff5aa8);--magbg:light-dark(#fde3ef,#3b1429);--ok:light-dark(#17683b,#86dba6);--okbg:light-dark(#e2f3e7,#123222);--bad:light-dark(#b3261e,#ff9389);--badbg:light-dark(#fbe7e5,#3d1916);--card:light-dark(#ffffff,#10232c);--codebg:light-dark(#13242e,#07141a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Overpass,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin:0 0 12px}
+h3{font-size:21px;font-weight:800;margin:28px 0 10px}
+h4{font-size:17px;font-weight:700;margin:18px 0 8px}
+p,li{max-width:72ch}
+code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+a{color:var(--mag)}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header.top{background:var(--sea);padding:30px max(5vw,16px) 14px}
+header.top h1{font-size:clamp(30px,4.4vw,50px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;max-width:24ch}
+header.top p{margin:0;max-width:70ch;font-size:17px}
+#tabbar{background:var(--sea);padding:0 max(5vw,16px);z-index:20}
+@media(min-width:900px){#tabbar{position:sticky;top:0}}
+.tabs{max-width:1240px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{flex:none;display:flex;align-items:center;min-height:46px;padding:10px 12px;border-radius:10px 10px 0 0;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap;border-top:3px solid transparent}
+.tabs a:hover{background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.tabs a[aria-current=page]{background:var(--bg);border-top-color:var(--mag)}
+.tabs a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,tr:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+</style>
+<header class="top">
+  <h1>CS 4400 Exam 3: views, functions and stored procedures</h1>
+  <p>Built from the Fall 2025 and Spring 2026 exam files. Learn the ideas, then step through every solution line by line and run the grader's own tests on the real data.</p>
+</header>
+<div id="tabbar">
+  <nav class="tabs" aria-label="Sections">
+    <a href="#start">Start here</a><a href="#concepts">Concepts</a><a href="#database">Database</a>
+    <a href="#fall-view">Fall view</a><a href="#fall-function">Fall function</a><a href="#fall-procedure">Fall procedure</a>
+    <a href="#spring-procedure">Spring procedure</a><a href="#spring-function">Spring function</a>
+    <a href="#traps">Traps</a><a href="#practice">Practice</a>
+  </nav>
+</div>
+
+<style>
+table.data{border-collapse:collapse;font-size:15px;margin:8px 0;min-width:min(100%,420px)}
+table.data th{background:var(--tint);text-align:left;font-weight:700;padding:7px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.data td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.data td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.data tr.dim td{color:var(--soft)}
+table.data tr.hit td{background:var(--magbg)}
+table.data tr.gone td{text-decoration:line-through;color:var(--soft)}
+table.data tr.bad td{background:var(--badbg)}
+table.wide{width:100%}
+.nul{color:var(--soft);font-style:italic}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}.unk{color:var(--brown);font-weight:700}
+.del{color:var(--bad);display:inline-block}
+.fine{font-size:14px;color:var(--soft)}
+.note{background:var(--tint);border-left:4px solid var(--brown);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;max-width:80ch}
+.note p{margin:.3em 0}
+pre.sql,pre.pyc,pre.ex,pre.py{background:var(--codebg);color:#e4eef1;font:14px/1.6 "Overpass Mono",ui-monospace,monospace;border-radius:12px;padding:12px 16px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .l{display:block;padding-left:4ch;text-indent:-4ch}
+pre .k{color:#8fd3ea}pre .s{color:#ffc08a}pre .d{color:#c6e88f}pre .c{color:#8da4ad;font-style:italic}
+.copybtn{float:right;margin:12px 10px 0 0;position:relative;z-index:1;font:600 13px Overpass,sans-serif;background:#2b4654;color:#e4eef1;border:0;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;color:var(--soft);white-space:normal}.stack td:empty{display:none}}
+</style>
+
+<!-- ================= START ================= -->
+<style>
+.route{list-style:none;margin:26px 0 6px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative}
+.route::before{content:"";position:absolute;left:14px;right:14px;top:12px;height:5px;background:var(--mag);border-radius:3px}
+.route li{position:relative;padding-top:42px;max-width:none}
+.route li::before{content:"";position:absolute;top:0;left:0;width:29px;height:29px;border-radius:50%;background:var(--bg);border:6px solid var(--mag)}
+.route .st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;height:100%}
+.route b{display:block;font-size:19px;font-weight:800;margin-bottom:4px}
+.route code{display:inline-block;color:var(--brown);margin-bottom:6px}
+.route p{margin:0;font-size:15px}
+@media(max-width:760px){.route{grid-template-columns:1fr;gap:16px}.route::before{left:12px;right:auto;top:14px;bottom:14px;width:5px;height:auto}.route li{padding:0 0 0 46px}}
+.plan td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<section data-tab="start">
+ <div class="band"><div class="wrap">
+  <h2>How Exam 3 works</h2>
+  <p>Each exam is a pair of SQL files that you run in MySQL Workbench. One file builds the database and the grader. The other file is the exam itself, where you write a view, functions and stored procedures. The grader scores your code against an answer key as soon as you run it.</p>
+  <ol class="route">
+   <li><div class="st"><b>Run the init file</b><code>..._init.sql</code><p>Builds the <code>global_company</code> database, loads the data, and installs the grader with its answer key. Run it once per exam.</p></div></li>
+   <li><div class="st"><b>Write your code</b><code>..._student.sql</code><p>The exam. Fill in only the spots marked WRITE YOUR SOLUTION HERE, then run the whole file.</p></div></li>
+   <li><div class="st"><b>The grader runs every test</b><code>automatic</code><p>For each test it resets the data, sometimes changes one thing, runs your code, and saves the result.</p></div></li>
+   <li><div class="st"><b>Read the score</b><code>score_summary</code><p>Points per question and a total out of 40, shown as the last result grid.</p></div></li>
+  </ol>
+  <p class="fine">The pink line is the order things happen in. Each circle is one stage. Stages 3 and 4 run on their own when the student file finishes.</p>
+ </div></div>
+
+ <div class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+   <h3>The six files</h3>
+   <table class="data stack wide">
+    <thead><tr><th>File</th><th>What it is</th><th>What to do</th></tr></thead>
+    <tbody>
+     <tr><td><code>fa25_exam3_v1_init.sql</code></td><td>Fall 2025 setup and grader: tables, data, hidden test calls, answer key</td><td>Run once, don't edit</td></tr>
+     <tr><td><code>fa25_exam3_v1_student.sql</code></td><td>Fall 2025 exam: one view, one function, one procedure</td><td>Write in it, run it</td></tr>
+     <tr><td><code>Fall_2025_..._Sample_Output.pdf</code></td><td>The Fall questions, each with one sample result</td><td>Read it</td></tr>
+     <tr><td><code>sp26_exam3_v1_init.sql</code></td><td>Spring 2026 setup and grader, with more data rows</td><td>Run once, don't edit</td></tr>
+     <tr><td><code>sp26_exam3_v1_student.sql</code></td><td>Spring 2026 exam: one procedure, one function</td><td>Write in it, run it</td></tr>
+     <tr><td><code>Spring_2026_..._Expected_Outputs.pdf</code></td><td>Sample calls for the Spring questions, with expected tables</td><td>Read it</td></tr>
+    </tbody>
+   </table>
+   <p class="fine">The "v1" in the names suggests each exam comes in several versions, so classmates get different questions.</p>
+  </div>
+  <div>
+   <h3>The format and the points</h3>
+   <p>It's a hands-on coding exam on a computer. It isn't multiple choice and it isn't on paper. Each exam is worth 40 points.</p>
+   <div class="scroll"><table class="data wide">
+    <thead><tr><th>Exam</th><th>Question</th><th>Type</th><th>Tests</th><th>Points</th></tr></thead>
+    <tbody>
+     <tr><td>Fall 2025</td><td><a href="#fall-view"><code>matching_customer_project_locations</code></a></td><td>View</td><td class="n">3</td><td class="n">10</td></tr>
+     <tr><td>Fall 2025</td><td><a href="#fall-function"><code>use_fund_source</code></a></td><td>Function</td><td class="n">8</td><td class="n">14</td></tr>
+     <tr><td>Fall 2025</td><td><a href="#fall-procedure"><code>prune_bad_interns</code></a></td><td>Procedure</td><td class="n">15</td><td class="n">16</td></tr>
+     <tr><td>Spring 2026</td><td><a href="#spring-procedure"><code>sp_update_budget_fsid</code></a></td><td>Procedure</td><td class="n">13</td><td class="n">20</td></tr>
+     <tr><td>Spring 2026</td><td><a href="#spring-function"><code>fn_employee_work_mode</code></a></td><td>Function</td><td class="n">5</td><td class="n">20</td></tr>
+    </tbody>
+   </table></div>
+   <p class="fine">The files don't say how long the exam is, whether notes are allowed, or whether it's proctored. Ask the student.</p>
+  </div>
+ </div></div>
+
+ <div class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+   <h3>Run it in MySQL Workbench</h3>
+   <ol>
+    <li>Open the init file for the exam you're practicing. Run the whole script with the lightning-bolt button. It drops and rebuilds <code>global_company</code>, so anything else in that database is erased.</li>
+    <li>Open the matching student file. Write SQL only between the DO NOT TOUCH lines.</li>
+    <li>Run the whole student file. The last result grid is the score table.</li>
+    <li>A syntax error in your code shows up in the Output panel at the bottom, and that object never gets created. Fix it and run the student file again. You don't need to rerun the init file.</li>
+   </ol>
+   <div class="note"><p>Each init file loads different data. Pair the Fall init with the Fall student file, and the Spring init with the Spring student file.</p></div>
+   <h3>How the grader decides</h3>
+   <ul>
+    <li>Before every test it resets all tables to the starting data. Some tests then change one thing, like moving a project to Houston, so a hard-coded answer fails.</li>
+    <li>For a view or a function, it saves what your code returns. For a procedure, it calls it and saves the whole table afterward (<code>interns_in</code> or <code>budget</code>). Anything a procedure prints with <code>select</code> is ignored.</li>
+    <li>It matches columns by position, not by name. Row order doesn't matter.</li>
+    <li>It compares values in lowercase with spaces removed. <code>Remote - Window 9-20</code> would still match, but a missing hyphen wouldn't.</li>
+    <li>Fall: a test passes only if every row matches. A question's points are split evenly across its tests.</li>
+    <li>Spring: credit is counted row by row. In the procedure, though, one wrong, missing or extra row zeroes that test, and if Test 20 fails, every procedure test scores 0.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>When something's wrong, look here</h3>
+   <table class="data stack wide">
+    <thead><tr><th>Table</th><th>What it shows</th><th>Exam</th></tr></thead>
+    <tbody>
+     <tr><td><code>magic44_autograding_score_summary</code></td><td>Points per question, with a message when something errored</td><td>Both</td></tr>
+     <tr><td><code>magic44_log_query_errors</code></td><td>Errors raised while running your view or function</td><td>Both. Spring keeps it only when there's an error.</td></tr>
+     <tr><td><code>magic44_log_code_errors</code></td><td>Errors raised while calling your procedure</td><td>Both. Spring keeps it only when there's an error.</td></tr>
+     <tr><td><code>magic44_column_errors</code></td><td>Each missing or extra row, by test</td><td>Fall</td></tr>
+     <tr><td><code>magic44_autograding_score_details</code></td><td>The score for each test, with a reason</td><td>Spring</td></tr>
+     <tr><td><code>magic44_autograding_content_errors</code></td><td>Each missing or extra row, by test</td><td>Spring</td></tr>
+    </tbody>
+   </table>
+   <p>Query one with <code>select * from magic44_column_errors;</code>. Each row is stored as its values joined with <code>#</code>, like <code>123456789#alice#1#7</code>.</p>
+   <h3>Ask the student first</h3>
+   <ul>
+    <li>How long is the exam, and are notes allowed?</li>
+    <li>Does he get the sample output PDF during the exam?</li>
+    <li>Has he run an init file and a student file before? If not, do that first.</li>
+    <li>When is the exam?</li>
+   </ul>
+  </div>
+ </div></div>
+
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <h3>A plan for a two-hour session</h3>
+  <table class="data stack wide plan">
+   <thead><tr><th>Time</th><th>What</th><th>Where</th></tr></thead>
+   <tbody>
+    <tr><td>0:00-0:15</td><td>Ask the questions above. Run the Fall init file and the untouched student file, so he sees a score of 0 and where it comes from.</td><td>This tab</td></tr>
+    <tr><td>0:15-0:35</td><td>View vs function vs procedure, the anatomy walkthrough, and the NULL playground.</td><td><a href="#concepts">Concepts</a></td></tr>
+    <tr><td>0:35-1:15</td><td>He writes the Fall view, function and procedure himself. When a test fails, open that question's tab, pick the test in Run a test, and step through it.</td><td><a href="#fall-view">Fall tabs</a></td></tr>
+    <tr><td>1:15-1:45</td><td>The Spring exam as a timed mock: 25 minutes on his own, then grade it and review together.</td><td><a href="#spring-procedure">Spring tabs</a></td></tr>
+    <tr><td>1:45-2:00</td><td>Quiz, traps review, and the practice exercises as homework.</td><td><a href="#traps">Traps</a>, <a href="#practice">Practice</a></td></tr>
+   </tbody>
+  </table>
+ </div></div>
+</section>
+
+<!-- ================= CONCEPTS ================= -->
+<style>
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+@media(max-width:1000px){.trio{grid-template-columns:1fr}}
+.kind{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column}
+.kind h3{margin:0 0 6px;font-size:22px}
+.kind .use{font-size:15px;margin:8px 0 0}
+.kind .out{font-size:15px;color:var(--soft);margin:4px 0}
+.pill{display:inline-block;align-self:flex-start;font-size:13px;font-weight:700;color:var(--brown);border:1px solid currentColor;border-radius:999px;padding:1px 9px;margin-bottom:8px}
+#nullpick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#nullpick button,#dbpick button,#dbchips button{font:600 15px Overpass,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#nullpick button[aria-pressed=true],#dbpick button[aria-pressed=true],#dbchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section data-tab="concepts" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Three ways to save SQL in the database</h2>
+  <p>A normal query runs once and is gone. These three are stored inside the database under a name, so you, or a grader, can use them again later. If you know Python, think of them as different kinds of <code>def</code>.</p>
+  <div class="trio">
+   <article class="kind">
+    <span class="pill">View</span>
+    <h3>A saved select</h3>
+    <p>No inputs. It stores no rows: it reruns its query every time you read from it, so it always shows current data.</p>
+<pre class="sql">create or replace view houston_projects as
+select pnumber, pname, dnum
+from project
+where plocation = 'Houston';</pre>
+    <p class="use">Use it like a table: <code>select * from houston_projects;</code></p>
+    <p class="out">With the Spring data it returns 5 rows, from (3, ProductZ, 5) to (54, HRRefresh, 1).</p>
+<pre class="pyc">def houston_projects():
+    return [(p.pnumber, p.pname, p.dnum)
+            for p in project if p.plocation == 'Houston']</pre>
+   </article>
+   <article class="kind">
+    <span class="pill">Function</span>
+    <h3>Inputs in, one value out</h3>
+    <p>Takes inputs and returns exactly one value. You use it wherever a value can go, usually inside a <code>select</code>. It shouldn't change data.</p>
+<pre class="sql">delimiter //
+create function full_name(ip_ssn decimal(9,0))
+returns varchar(40) deterministic
+begin
+    return (select concat(fname, ' ', lname)
+            from employee where ssn = ip_ssn);
+end //
+delimiter ;</pre>
+    <p class="use">Use it: <code>select full_name(123456789);</code></p>
+    <p class="out">Returns John Smith.</p>
+<pre class="pyc">def full_name(ip_ssn):
+    for e in employee:
+        if e.ssn == ip_ssn:
+            return e.fname + ' ' + e.lname
+    return None</pre>
+   </article>
+   <article class="kind">
+    <span class="pill">Stored procedure</span>
+    <h3>Inputs in, changes made</h3>
+    <p>Takes inputs and does something: inserts, updates or deletes rows. It returns nothing. You run it with <code>call</code>.</p>
+<pre class="sql">call give_raise(123456789, 1000);</pre>
+    <p class="use">Then check: <code>select salary from employee where ssn = 123456789;</code></p>
+    <p class="out">30000 becomes 31000. The full code is in the anatomy walkthrough under these cards.</p>
+<pre class="pyc">give_raise(123456789, 1000)   # changes data, returns None</pre>
+   </article>
+  </div>
+
+  <h3>Anatomy of a stored procedure</h3>
+  <p>Click any line of <code>give_raise</code>, or use Next, to see what each part does and how you'd write it in Python. Every exam procedure has these same parts.</p>
+  <div class="bench" data-lesson="anatomy" data-prefix="an-"></div>
+
+  <div class="two" style="margin-top:12px">
+   <div>
+    <h3>Function or procedure? Read the verb</h3>
+    <table class="data stack wide">
+     <thead><tr><th>The question says</th><th>You write</th><th>You run it with</th></tr></thead>
+     <tbody>
+      <tr><td>"returns", "calculate", "what is"</td><td>A function</td><td><code>select fn(...);</code></td></tr>
+      <tr><td>"remove", "delete", "add", "insert", "update", "reassign"</td><td>A procedure</td><td><code>call sp(...);</code></td></tr>
+      <tr><td>"retrieve", "show every ..." (rows, no inputs)</td><td>A view</td><td><code>select * from v;</code></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div>
+    <h3>The exam recipe</h3>
+    <p>Every question has the same shape. Turn each "Ensure that" bullet into one <code>if</code> that exits: <code>leave sp_main;</code> in a procedure, <code>return ...;</code> in a function. Only after the last check, do the one real action.</p>
+<pre class="sql">sp_main: begin
+    declare v_x int;
+    if ip_a is null or ip_b is null then
+        leave sp_main;
+    end if;
+    if not exists (select * from t where id = ip_a) then
+        leave sp_main;
+    end if;
+    update t set col = ip_b where id = ip_a;
+end //</pre>
+   </div>
+  </div>
+
+  <h3>The building blocks</h3>
+  <div class="scroll"><table class="data stack wide">
+   <thead><tr><th>SQL</th><th>What it does</th><th>Python twin</th></tr></thead>
+   <tbody>
+    <tr><td><code>delimiter //</code> ... <code>delimiter ;</code></td><td>Changes which symbol ends a statement while you define a body, so the body's <code>;</code> don't end it early.</td><td>None. It's a client setting.</td></tr>
+    <tr><td><code>drop procedure if exists p;</code></td><td>Deletes the old version so you can rerun the file.</td><td>Python replaces a <code>def</code> on its own.</td></tr>
+    <tr><td><code>create procedure p(ip_x int)</code></td><td>Defines a procedure with typed inputs.</td><td><code>def p(ip_x: int):</code></td></tr>
+    <tr><td><code>create function f(ip_x int) returns int deterministic</code></td><td>Defines a function and the type it returns.</td><td><code>def f(ip_x: int) -&gt; int:</code></td></tr>
+    <tr><td><code>begin ... end</code></td><td>Wraps the body.</td><td>The indented block.</td></tr>
+    <tr><td><code>sp_main: begin</code> and <code>leave sp_main;</code></td><td>Labels the body. <code>leave</code> jumps out of it, which ends the procedure.</td><td><code>return</code></td></tr>
+    <tr><td><code>declare v_total int;</code></td><td>Makes a local variable. It starts as NULL. Only at the top of the block.</td><td><code>v_total = None</code></td></tr>
+    <tr><td><code>set v_total = 5;</code></td><td>Assigns a value.</td><td><code>v_total = 5</code></td></tr>
+    <tr><td><code>set v = (select col from t where ...);</code></td><td>Puts one value from a query into a variable. No row gives NULL.</td><td><code>v = next((r.col for r in t if ...), None)</code></td></tr>
+    <tr><td><code>select a, b into v_a, v_b from t where ...;</code></td><td>Copies one row's columns into variables.</td><td><code>v_a, v_b = row.a, row.b</code></td></tr>
+    <tr><td><code>if ... then ... elseif ... then ... else ... end if;</code></td><td>Branches. <code>elseif</code> is one word.</td><td><code>if</code> / <code>elif</code> / <code>else</code></td></tr>
+    <tr><td><code>exists (select * from t where ...)</code></td><td>TRUE when at least one row matches.</td><td><code>any(... for r in t)</code></td></tr>
+    <tr><td><code>x in (select col from t where ...)</code></td><td>TRUE when x is in that list.</td><td><code>x in [r.col for r in t if ...]</code></td></tr>
+    <tr><td><code>return expr;</code></td><td>A function's answer. Ends the function.</td><td><code>return expr</code></td></tr>
+    <tr><td><code>call p(1, 2);</code> and <code>select f(1);</code></td><td>Run a procedure; use a function's value.</td><td><code>p(1, 2)</code> and <code>print(f(1))</code></td></tr>
+    <tr><td><code>ifnull(x, 0)</code></td><td>x, or 0 when x is NULL.</td><td><code>x if x is not None else 0</code></td></tr>
+    <tr><td><code>concat('a', 5, 'b')</code></td><td>Glues text. Numbers turn into text. One NULL piece makes the whole result NULL.</td><td><code>f"a{5}b"</code></td></tr>
+    <tr><td><code>count(*)</code>, <code>count(col)</code>, <code>min</code>, <code>max</code>, <code>sum</code></td><td>Aggregates over rows. <code>count(col)</code> skips NULLs; <code>count(*)</code> counts every row.</td><td><code>len(rows)</code>, <code>min(...)</code>, <code>max(...)</code>, <code>sum(...)</code></td></tr>
+   </tbody>
+  </table></div>
+
+  <div class="two" style="margin-top:8px">
+   <div>
+    <h3>NULL: the thing that breaks most answers</h3>
+    <p>NULL means unknown. Python crashes on <code>None &lt;= 0</code>. SQL doesn't crash: it answers "unknown", and unknown quietly acts like false in <code>if</code> and <code>where</code>. Pick a value for x and watch every expression.</p>
+    <div id="nullpick" role="group" aria-label="Value of x"><button type="button" data-x="5">x = 5</button><button type="button" data-x="0">x = 0</button><button type="button" data-x="-1">x = -1</button><button type="button" data-x="null">x = NULL</button></div>
+    <div id="nullbox"></div>
+   </div>
+   <div>
+    <h3>Two ways to put a query result in a variable</h3>
+    <table class="data stack wide">
+     <thead><tr><th>Situation</th><th><code>set v = (select ...)</code></th><th><code>select ... into v</code></th></tr></thead>
+     <tbody>
+      <tr><td>One row matches</td><td>v gets the value</td><td>v gets the value</td></tr>
+      <tr><td>No row matches</td><td>v becomes NULL</td><td>v keeps its old value, and MySQL raises warning 1329</td></tr>
+      <tr><td>Two or more rows match</td><td>Error 1242</td><td>Error 1172</td></tr>
+      <tr><td>Several columns at once</td><td>No, one column only</td><td>Yes: <code>select a, b into v_a, v_b</code></td></tr>
+     </tbody>
+    </table>
+    <p>Use <code>set v = (select ...)</code> when NULL should mean "not found", like the department lookup in the Fall procedure. Use <code>select ... into</code> to fill several variables from one row that you already know exists, like the Fall function does after its guard.</p>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- ================= DATABASE ================= -->
+<style>
+#dbpick,#dbchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#dbchips button{font-size:14px;min-height:40px;padding:6px 12px}
+.rc{font-weight:400;opacity:.75}
+</style>
+<section data-tab="database" hidden>
+ <div class="band"><div class="wrap">
+  <h2>The global_company database</h2>
+  <p>Both exams use the same tables, but each init file loads its own copy of the data. Spring's copy is bigger: 17 employees instead of 12, a fourth department (Security), and more projects, fund sources and interns. The Fall questions run on the Fall data, and the Spring questions on the Spring data.</p>
+  <div class="two">
+   <div>
+    <h3>How the tables connect</h3>
+    <table class="data stack wide">
+     <thead><tr><th>From</th><th>To</th><th>Meaning</th><th>Used in</th></tr></thead>
+     <tbody>
+      <tr><td><code>customer.location</code></td><td><code>project.plocation</code></td><td>Not a key, just two city names that can match</td><td><a href="#fall-view">Fall view</a></td></tr>
+      <tr><td><code>fund_source.pnumber</code></td><td><code>project.pnumber</code></td><td>The project the money pays for</td><td><a href="#fall-function">Fall function</a></td></tr>
+      <tr><td><code>analysis.pnumber</code></td><td><code>project.pnumber</code></td><td>The project's analysis component, if it has one</td><td><a href="#fall-function">Fall function</a></td></tr>
+      <tr><td><code>project.dnum</code></td><td><code>department.dnumber</code></td><td>The department that controls the project</td><td><a href="#fall-procedure">Fall procedure</a></td></tr>
+      <tr><td><code>works_on (essn, pno)</code></td><td><code>employee</code>, <code>project</code></td><td>Hours an employee puts into a project. Hours can be NULL.</td><td><a href="#fall-procedure">Fall procedure</a></td></tr>
+      <tr><td><code>interns_in (essn, dependent_name)</code></td><td><code>dependent</code></td><td>The intern is an employee's family member</td><td><a href="#fall-procedure">Fall procedure</a></td></tr>
+      <tr><td><code>interns_in.dnumber</code></td><td><code>department.dnumber</code></td><td>The department they intern in</td><td><a href="#fall-procedure">Fall procedure</a></td></tr>
+      <tr><td><code>customer.fsid</code></td><td><code>fund_source.fsid</code></td><td>The fund source this customer uses</td><td><a href="#spring-procedure">Spring procedure</a></td></tr>
+      <tr><td><code>budget.fsid</code></td><td><code>fund_source.fsid</code></td><td>The fund source a budget uses. NULL means none.</td><td><a href="#spring-procedure">Spring procedure</a></td></tr>
+      <tr><td><code>remote_access.ssn</code>, <code>in_office.ssn</code></td><td><code>employee.ssn</code></td><td>Every employee is in exactly one of the two</td><td><a href="#spring-function">Spring function</a></td></tr>
+      <tr><td><code>time_frames.ssn</code></td><td><code>remote_access.ssn</code></td><td>A remote employee's work windows</td><td><a href="#spring-function">Spring function</a></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div>
+    <h3>Who are the interns?</h3>
+    <p>Each <code>interns_in</code> row is an employee's dependent who interns in a department. Take <code>(123456789, 'Michael', 5, 8)</code>:</p>
+    <ul>
+     <li><code>123456789</code> is the employee, John Smith.</li>
+     <li><code>'Michael'</code> is his son, from the <code>dependent</code> table.</li>
+     <li><code>5</code> is the department Michael interns in, Research.</li>
+     <li><code>8</code> is Michael's rating.</li>
+    </ul>
+    <p>When the Fall procedure talks about the intern's "associated employee", it means John Smith, and his hours come from <code>works_on</code>.</p>
+    <h3>A budget's key has two columns</h3>
+    <p><code>budget</code> rows are identified by <code>(dnumber, bcode)</code> together. Department 5 has three budgets: (5, 0), (5, 6) and (5, 7). That's why the Spring procedure takes two inputs to pick one budget.</p>
+   </div>
+  </div>
+  <h3>Browse the data</h3>
+  <div id="dbpick" role="group" aria-label="Which exam's data"><button type="button" data-db="fa25">Fall 2025 data</button><button type="button" data-db="sp26">Spring 2026 data</button></div>
+  <div id="dbchips" role="group" aria-label="Table"></div>
+  <div id="dbtable"></div>
+ </div></div>
+</section>
+
+<!-- ================= QUESTION TABS: shared styles ================= -->
+<style>
+.meta{color:var(--soft);margin:-4px 0 16px}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.qgrid{grid-template-columns:1fr}}
+.qgrid h3{margin-top:4px}
+blockquote{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-size:15px}
+blockquote ul{padding-left:20px;margin:6px 0}
+.plain{background:var(--sea);border-radius:14px;padding:14px 18px}
+.plain p{margin:.3em 0}
+.req td:last-child code{white-space:normal}
+.bench{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start;margin:12px 0}
+.listing{position:sticky;top:60px;background:var(--codebg);color:#e4eef1;border-radius:14px;overflow:hidden}
+.lhead{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 14px;font-size:13px;color:#b8cad0;border-bottom:1px solid #2a4552}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sw.on{background:#ff5aa8}.sw.given{background:#e4eef1;opacity:.45}.sw.changed{background:#f0a050}
+.code{position:relative;font:13.5px/1.6 "Overpass Mono",ui-monospace,monospace;max-height:calc(100vh - 150px);overflow:auto;padding:8px 0}
+.ln{display:grid;grid-template-columns:2.8em minmax(0,1fr);border-left:4px solid transparent;cursor:pointer;padding-right:12px}
+.ln code{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:4ch;text-indent:-4ch}
+.ln:hover{background:rgba(255,255,255,.06)}
+.ln .no{color:#6f8a94;text-align:right;padding-right:12px;user-select:none}
+.ln.given{opacity:.55}
+.ln.on{background:rgba(255,90,168,.24);border-left-color:#ff5aa8;opacity:1}
+.ln.changed code{background:rgba(240,160,80,.35);border-radius:3px}
+.ln.removed code{text-decoration:line-through;opacity:.5}
+pre.ex span.changed{background:rgba(240,160,80,.35)}pre.ex span.removed{text-decoration:line-through;opacity:.5}
+.side{min-width:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;margin-bottom:12px;background:var(--card)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:10px 16px;min-height:44px;font:700 15px Overpass,sans-serif;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stepnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.stepnav .count{font-weight:700;min-width:7.5em;text-align:center}
+.stepnav button,.qbtn{font:600 15px Overpass,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.stepnav button:disabled{opacity:.4;cursor:default}
+.stepnav .next{background:var(--mag);color:#fff;border-color:var(--mag)}
+.stepnav .next:disabled{background:var(--card);color:var(--ink);border-color:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.card h3{margin:0 0 10px;font-size:20px}
+.card table.data{font-size:14px}.card table.data th,.card table.data td{padding:5px 7px}
+.card ul{padding-left:20px}
+.tag{font-size:13px;font-weight:700;color:var(--brown);border:1px solid currentColor;border-radius:999px;padding:1px 8px;vertical-align:middle;white-space:nowrap}
+.pyl{font-size:14px;font-weight:700;color:var(--brown);margin:14px 0 0}
+.vars{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
+.vt{width:100%;font-weight:700;color:var(--brown)}
+.verdict{border-radius:10px;padding:10px 14px;margin-top:12px}
+.verdict p{margin:.4em 0}
+.verdict.ok{background:var(--okbg)}.verdict.ok strong{color:var(--ok)}
+.verdict.bad{background:var(--badbg)}.verdict.bad strong{color:var(--bad)}
+.ret{font-size:17px;margin:12px 0 0}
+.setup{background:var(--tint);border-radius:8px;padding:8px 12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:4px}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;max-width:100%}
+.ctl select{font:16px Overpass,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%}
+.custom{display:flex;flex-wrap:wrap;gap:10px 14px;width:100%;padding:10px;background:var(--tint);border-radius:10px}
+.custom[hidden]{display:none}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px}
+.caught{font-size:15px;margin:6px 0 12px;color:var(--soft)}
+.extra h4{margin-top:22px}
+table.pick tr{cursor:pointer}table.pick tr:hover td{background:var(--tint)}
+details.allparts{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+details.allparts summary{cursor:pointer;font-weight:700;padding:14px 18px;min-height:44px}
+details.allparts .part{padding:4px 18px 14px;border-top:1px solid var(--line)}
+ul.qtraps li{margin:6px 0}
+@media(max-width:960px){.bench{grid-template-columns:1fr}.listing{position:static}.code{max-height:55vh}}
+@media(max-width:600px){.card{padding:12px}.card table.data{font-size:13px}.card table.data th{white-space:normal;overflow-wrap:anywhere}.card table.data th,.card table.data td{padding:4px 5px}.card table.data td.n{white-space:normal}}
+</style>
+
+<!-- ================= FALL VIEW ================= -->
+<section data-tab="fall-view" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Fall 2025 view: matching_customer_project_locations</h2>
+  <p class="meta">10 points, 3 grader tests. Runs on the Fall 2025 data.</p>
+  <div class="qgrid">
+   <div><h3>The question</h3><blockquote>Create a view to retrieve the customer id, company, location, and number of projects in the same location for every customer. Only display a customer if they share a location with at least 1 project. Also show any customers whose location is null (these customers will have no projects sharing the same location as a result).</blockquote></div>
+   <div class="plain"><h3>In plain English</h3><p>For each customer, count the projects located in the customer's city. Show cid, company, location and that count. Keep customers with at least one match, plus any customer with no location at all, whose count is 0.</p><p>With the starting data the answer is 3 rows: bank4 and tech3 (Houston, 3 projects each) and tech2 (no location, 0).</p></div>
+  </div>
+  <h3>Each requirement, and the code that handles it</h3>
+  <table class="data stack wide req">
+   <thead><tr><th>The question says</th><th>The code</th></tr></thead>
+   <tbody>
+    <tr><td>customer id, company, location, and number of projects</td><td><code>select c.cid, c.company, c.location, count(p.pnumber)</code></td></tr>
+    <tr><td>projects in the same location</td><td><code>left join project p on c.location = p.plocation</code></td></tr>
+    <tr><td>for every customer (one row each)</td><td><code>group by c.cid, c.company, c.location</code></td></tr>
+    <tr><td>only display a customer if they share a location with at least 1 project</td><td><code>having count(p.pnumber) &gt; 0</code></td></tr>
+    <tr><td>also show any customers whose location is null</td><td><code>or c.location is null</code></td></tr>
+   </tbody>
+  </table>
+  <h3>Walk through the code</h3>
+  <p>Click any line, or use Next. Then switch to <strong>Run a test</strong> to watch the query build its answer from the real data, one stage at a time. Pick a mistake under Code version to see what breaks.</p>
+  <div class="bench" data-lesson="fall-view" data-prefix="fv-"></div>
+  <details class="allparts" data-lesson="fall-view"><summary>Read the whole walkthrough as one page</summary></details>
+  <h3>Traps in this question</h3>
+  <ul class="qtraps">
+   <li><strong><code>count(*)</code> instead of <code>count(p.pnumber)</code>.</strong> The left join keeps a row of NULLs for each unmatched customer, and <code>count(*)</code> counts that row as 1. Every customer then passes <code>&gt; 0</code>, and all 3 tests fail.</li>
+   <li><strong>A plain <code>join</code>.</strong> It drops tech2, the NULL-location customer, before <code>having</code> can keep it. All 3 tests fail.</li>
+   <li><strong>Forgetting <code>or c.location is null</code>.</strong> tech2 is filtered out. All 3 tests fail.</li>
+   <li><strong>Filtering the count with <code>where</code>.</strong> <code>where</code> runs before grouping, so <code>where count(...) &gt; 0</code> raises "Invalid use of group function". Filters on aggregates go in <code>having</code>.</li>
+   <li><strong>Column order.</strong> The grader matches by position, so the columns must come in the question's order: id, company, location, count.</li>
+  </ul>
+ </div></div>
+</section>
+
+<!-- ================= FALL FUNCTION ================= -->
+<section data-tab="fall-function" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Fall 2025 function: use_fund_source</h2>
+  <p class="meta">14 points, 8 grader tests. Runs on the Fall 2025 data.</p>
+  <div class="qgrid">
+   <div><h3>The question</h3><blockquote>Create a function that returns the remaining funds for a given fund source after one usage period.<ul><li>During a usage period, the fund source's usage rate determines the amount of funds to be deducted from its remaining funds.</li><li>In addition, if the project associated with the fund source has an analysis component, the remaining funds should be further reduced by 10 times the project's analysis workload (frequency * quantity).</li><li>If the fund source ID is null or is not a valid fund source, return 0.</li></ul></blockquote></div>
+   <div class="plain"><h3>In plain English</h3><p>Given a fund source id, return what's left after one period: <code>remaining - usage_rate</code>, and if the fund source's project has a row in <code>analysis</code>, also subtract <code>10 × frequency × quantity</code>. A NULL or unknown id returns 0.</p><p>Fund source 7: 16000 - 1000 - 10 × (45 × 2) = 14100.</p></div>
+  </div>
+  <h3>Each requirement, and the code that handles it</h3>
+  <table class="data stack wide req">
+   <thead><tr><th>The question says</th><th>The code</th></tr></thead>
+   <tbody>
+    <tr><td>If the fund source ID is null or is not a valid fund source, return 0</td><td><code>if ip_fsid is null or not exists (...) then return 0;</code></td></tr>
+    <tr><td>the usage rate determines the amount deducted from its remaining funds</td><td><code>v_remaining - v_rate</code></td></tr>
+    <tr><td>the project associated with the fund source</td><td><code>fund_source.pnumber</code>, copied into <code>v_pnumber</code></td></tr>
+    <tr><td>has an analysis component</td><td>a row in <code>analysis</code> with that <code>pnumber</code></td></tr>
+    <tr><td>further reduced by 10 times the analysis workload (frequency * quantity)</td><td><code>- 10 * v_workload</code>, where the workload is 0 when there's no analysis row</td></tr>
+   </tbody>
+  </table>
+  <h3>Walk through the code</h3>
+  <p>Click any line, or use Next. In <strong>Run a test</strong>, pick a grader test and step through it with the variables shown at every step.</p>
+  <div class="bench" data-lesson="fall-function" data-prefix="ff-"></div>
+  <details class="allparts" data-lesson="fall-function"><summary>Read the whole walkthrough as one page</summary></details>
+  <h3>Traps in this question</h3>
+  <ul class="qtraps">
+   <li><strong>No <code>ifnull</code> around the workload.</strong> Fund sources 1, 12 and 16 have no analysis row, so they return NULL instead of 29500, 50000 and 18000. Tests 205, 206 and 207 fail.</li>
+   <li><strong>No guard clause.</strong> <code>use_fund_source(0)</code> and <code>use_fund_source(null)</code> return NULL instead of 0. Tests 200 and 201 fail.</li>
+   <li><strong>A variable named like a column.</strong> Call a variable <code>remaining</code> or <code>pnumber</code> and, inside the query, that name means the variable, not the column. Keep the <code>v_</code> prefix.</li>
+   <li><strong>Renaming the function.</strong> The grader calls <code>use_fund_source</code> by name. Keep the template's signature exactly.</li>
+  </ul>
+ </div></div>
+</section>
+
+<!-- ================= FALL PROCEDURE ================= -->
+<section data-tab="fall-procedure" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Fall 2025 procedure: prune_bad_interns</h2>
+  <p class="meta">16 points, 15 grader tests. Runs on the Fall 2025 data.</p>
+  <div class="qgrid">
+   <div><h3>The question</h3><blockquote>Create a procedure to remove intern assignments from a specific department and project. Inputs are the department name, the project number, the rating threshold, and the minimum hours.<ul><li>Ensure that: none of the inputs are null; the department exists; the project exists and belongs to the given department; the rating threshold is not negative; the minimum hours is not negative.</li><li>For each department, identify and delete interns who satisfy both the following conditions: have a rating that is less than or equal to the rating threshold; whose associated employee has hours greater than or equal to the minimum hours on the given project.</li></ul></blockquote></div>
+   <div class="plain"><h3>In plain English</h3><p>Check that nothing is NULL or negative, that the department exists, and that the project belongs to it. Then, in that department only, delete each intern whose rating is at or below the threshold and whose employee works at least the minimum hours on that project.</p><p><code>call prune_bad_interns('Research', 2, 8.0, 0.0);</code> deletes (123456789, Michael, 5, 8): rating 8 ≤ 8, and John Smith works 7.5 hours on project 2.</p></div>
+  </div>
+  <h3>Each requirement, and the code that handles it</h3>
+  <table class="data stack wide req">
+   <thead><tr><th>The question says</th><th>The code</th></tr></thead>
+   <tbody>
+    <tr><td>None of the inputs are null</td><td>Guard 1: four <code>is null</code> checks, then <code>leave sp_main;</code></td></tr>
+    <tr><td>rating threshold is not negative; minimum hours is not negative</td><td>Guard 2: <code>if ip_rating_threshold &lt; 0 or ip_min_hours &lt; 0</code></td></tr>
+    <tr><td>The department exists</td><td>Guard 3: look up <code>v_dnumber</code> by name, leave if it's NULL</td></tr>
+    <tr><td>The project exists and belongs to the given department</td><td>Guard 4: <code>not exists (... pnumber = ip_pnumber and dnum = v_dnumber)</code></td></tr>
+    <tr><td>delete interns ... from a specific department</td><td><code>delete from interns_in where dnumber = v_dnumber</code></td></tr>
+    <tr><td>rating less than or equal to the rating threshold</td><td><code>and rating &lt;= ip_rating_threshold</code></td></tr>
+    <tr><td>associated employee has hours ≥ the minimum on the given project</td><td><code>and essn in (select essn from works_on where pno = ip_pnumber and hours &gt;= ip_min_hours)</code></td></tr>
+   </tbody>
+  </table>
+  <h3>Walk through the code</h3>
+  <p>Click any line, or use Next. In <strong>Run a test</strong>, pick any of the grader's 11 different calls, one of the extra cases that trip a guard, or build your own call.</p>
+  <div class="bench" data-lesson="fall-procedure" data-prefix="fp-"></div>
+  <details class="allparts" data-lesson="fall-procedure"><summary>Read the whole walkthrough as one page</summary></details>
+  <h3>Traps in this question</h3>
+  <ul class="qtraps">
+   <li><strong>"For each department" read literally.</strong> Without <code>dnumber = v_dnumber</code>, interns in other departments get deleted too. 7 of the 11 grader calls catch it.</li>
+   <li><strong>Name vs number.</strong> The input is a department name, but <code>interns_in</code> and <code>project</code> store numbers. Look the number up first.</li>
+   <li><strong>Checking only that the project exists.</strong> No grader test catches this, so it would still score 16 out of 16. But <code>('Research', 10, 10.0, 0.0)</code> would then delete Alice from Research because Franklin Wong works 10 hours on project 10, which belongs to Administration. Write the full check anyway.</li>
+   <li><strong>NULL hours.</strong> James Borg's hours on project 20 are NULL. <code>NULL &gt;= 0</code> isn't TRUE, so he's never on the list.</li>
+   <li><strong>No grader test sends NULL or negative inputs.</strong> The guards still matter for the real exam, and they cost one line each.</li>
+  </ul>
+ </div></div>
+</section>
+
+<!-- ================= SPRING PROCEDURE ================= -->
+<section data-tab="spring-procedure" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Spring 2026 procedure: sp_update_budget_fsid</h2>
+  <p class="meta">20 points, 13 grader tests. Test 20 must pass, or every procedure test scores 0. Runs on the Spring 2026 data.</p>
+  <div class="qgrid">
+   <div><h3>The question</h3><blockquote>Given a department number, a budget code, and a new fund source ID, create a procedure to reassign the budget's fund source ID to the new fund source ID. If the new fund source ID doesn't exist in the fund source table, the budget's fund source ID is set to null.<ul><li>Ensure that: the inputted department number and budget code are not NULL; the new fund source id is greater than 0; the new fund source id isn't already assigned to a customer; the new fund source id isn't already assigned to another budget.</li></ul>If any of these conditions are not satisfied, there should be no change to the current database state.</blockquote></div>
+   <div class="plain"><h3>In plain English</h3><p>Point one budget, picked by <code>(dnumber, bcode)</code>, at a new fund source. Do nothing if dnumber or bcode is NULL, if the new id is 0 or negative, or if a customer or a different budget already uses it. If the id isn't a real fund source, store NULL instead.</p><p><code>call sp_update_budget_fsid(5, 7, 38);</code> changes budget (5, 7) from fund source 16 to 38.</p></div>
+  </div>
+  <h3>Each requirement, and the code that handles it</h3>
+  <table class="data stack wide req">
+   <thead><tr><th>The question says</th><th>The code</th></tr></thead>
+   <tbody>
+    <tr><td>department number and budget code are not NULL</td><td>Guard 1: <code>if ip_dnumber is null or ip_bcode is null</code></td></tr>
+    <tr><td>the new fund source id is greater than 0</td><td>Guard 2: <code>if ip_fsid &lt;= 0</code>. A NULL fsid passes, on purpose.</td></tr>
+    <tr><td>isn't already assigned to a customer</td><td>Guard 3: <code>exists (select * from customer where fsid = ip_fsid)</code></td></tr>
+    <tr><td>isn't already assigned to another budget</td><td>Guard 4: same check on <code>budget</code>, skipping this budget's own row</td></tr>
+    <tr><td>reassign the budget's fund source ID</td><td><code>update budget set fsid = ip_fsid where dnumber = ... and bcode = ...</code></td></tr>
+    <tr><td>if the new ID doesn't exist in fund_source, set it to null</td><td>The <code>else</code> branch: <code>update budget set fsid = null ...</code></td></tr>
+    <tr><td>if any condition fails, no change</td><td>Every guard leaves before any update runs</td></tr>
+   </tbody>
+  </table>
+  <h3>Walk through the code</h3>
+  <p>Click any line, or use Next. In <strong>Run a test</strong>, pick any of the 13 grader tests, including the ones that make two calls, or build your own call.</p>
+  <div class="bench" data-lesson="spring-procedure" data-prefix="sp-"></div>
+  <details class="allparts" data-lesson="spring-procedure"><summary>Read the whole walkthrough as one page</summary></details>
+  <h3>Traps in this question</h3>
+  <ul class="qtraps">
+   <li><strong>Rejecting a NULL fsid.</strong> It looks careful, but test 31 expects <code>(1, 3, null)</code> to set budget (1, 3) to NULL. Adding <code>ip_fsid is null or</code> fails it.</li>
+   <li><strong><code>&lt; 0</code> instead of <code>&lt;= 0</code>.</strong> 0 slips through and budget (1, 3) becomes NULL. Test 22 catches it.</li>
+   <li><strong>No <code>else</code> branch.</strong> Unknown and NULL ids leave the budget unchanged instead of NULL. Test 31 catches it.</li>
+   <li><strong>"Another" budget.</strong> Exclude the budget you're updating, or giving a budget its own current fsid gets blocked.</li>
+   <li><strong>Both key columns in the <code>where</code>.</strong> <code>where dnumber = ip_dnumber</code> alone changes all three budgets in department 5.</li>
+   <li><strong>Test 20 first.</strong> If the basic success case fails, the grader gives 0 for every procedure test, even correct ones.</li>
+  </ul>
+ </div></div>
+</section>
+
+<!-- ================= SPRING FUNCTION ================= -->
+<section data-tab="spring-function" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Spring 2026 function: fn_employee_work_mode</h2>
+  <p class="meta">20 points, 5 grader tests of 19 rows each. Runs on the Spring 2026 data.</p>
+  <div class="qgrid">
+   <div><h3>The question</h3><blockquote>Given an employee SSN, create a function that returns a string describing the employee's work mode and window. Return the value NULL if the input SSN is NULL or the employee does not exist.<ul><li>If the employee works remotely, return a string in the format 'remote - window &lt;earliest start hour&gt;-&lt;latest end hour&gt;' where earliest start hour is the lowest start hour across all of that employee's time frames and latest end hour is calculated as their highest (start hour + duration) value.</li><li>If the employee works in the office, return a string in the format 'in_office - window NA'.</li></ul></blockquote></div>
+   <div class="plain"><h3>In plain English</h3><p>NULL or unknown SSN: return NULL. Remote employees: <code>remote - window S-E</code>, where S is their earliest start hour and E is their latest start + duration. Office employees: <code>in_office - window NA</code>.</p><p>555667777 works 9 to 13 and 18 to 20, so the answer is <code>remote - window 9-20</code>.</p></div>
+  </div>
+  <h3>Each requirement, and the code that handles it</h3>
+  <table class="data stack wide req">
+   <thead><tr><th>The question says</th><th>The code</th></tr></thead>
+   <tbody>
+    <tr><td>NULL if the input SSN is NULL or the employee does not exist</td><td><code>if ip_ssn is null or not exists (...) then return null;</code></td></tr>
+    <tr><td>If the employee works remotely</td><td><code>exists (select * from remote_access where ssn = ip_ssn)</code></td></tr>
+    <tr><td>lowest start hour across all of that employee's time frames</td><td><code>min(start_hour)</code></td></tr>
+    <tr><td>highest (start hour + duration) value</td><td><code>max(start_hour + duration)</code></td></tr>
+    <tr><td>the format 'remote - window &lt;start&gt;-&lt;end&gt;'</td><td><code>concat('remote - window ', ..., '-', ...)</code></td></tr>
+    <tr><td>If the employee works in the office</td><td><code>exists (... in_office ...)</code>, then <code>return 'in_office - window NA';</code></td></tr>
+   </tbody>
+  </table>
+  <h3>Walk through the code</h3>
+  <p>Click any line, or use Next. In <strong>Run a test</strong>, pick a grader test and an employee. The table under the trace shows the whole grader query for that test.</p>
+  <div class="bench" data-lesson="spring-function" data-prefix="sf-"></div>
+  <details class="allparts" data-lesson="spring-function"><summary>Read the whole walkthrough as one page</summary></details>
+  <h3>Traps in this question</h3>
+  <ul class="qtraps">
+   <li><strong><code>max(start_hour) + max(duration)</code>.</strong> It adds the latest start to the longest frame, which can come from different rows. 555667777 gets 9-22 instead of 9-20. Tests 40, 41, 42 and 44 catch it.</li>
+   <li><strong>Using the latest start as the end.</strong> 555667777 gets 9-18. The same four tests catch it.</li>
+   <li><strong>The exact string.</strong> The grader ignores spaces and capital letters, but not the hyphen or the underscore in <code>in_office</code>.</li>
+   <li><strong><code>leave</code> in a function.</strong> Functions exit with <code>return</code>. One that reaches <code>end</code> without returning raises error 1321.</li>
+   <li><strong>A NULL piece in <code>concat</code>.</strong> If any piece is NULL, the whole string is NULL.</li>
+  </ul>
+ </div></div>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<style>
+.trapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+@media(max-width:900px){.trapgrid{grid-template-columns:1fr}}
+.trap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.trap h3{margin:0 0 6px;font-size:19px}
+.lbl{font-size:13px;font-weight:700;margin:10px 0 0}
+.lbl.bad{color:var(--bad)}.lbl.good{color:var(--ok)}
+</style>
+<section data-tab="traps" hidden>
+ <div class="band"><div class="wrap">
+  <h2>The mistakes that cost the most points</h2>
+  <p>Each one below breaks a real grader test or crashes the code. Every claim here was tested on the exam data.</p>
+  <div class="trapgrid">
+   <article class="trap"><h3><code>= null</code> never matches</h3><p>Any comparison with NULL is unknown, even <code>NULL = NULL</code>. Test for NULL with <code>is null</code>.</p>
+    <p class="lbl bad">Breaks</p><pre class="sql">if ip_fsid = null then</pre><p class="lbl good">Works</p><pre class="sql">if ip_fsid is null then</pre></article>
+   <article class="trap"><h3>An input or variable named like a column</h3><p>Inside a procedure, a name that matches a column and a parameter means the parameter. Then <code>dnumber = dnumber</code> compares the input with itself, so it's always TRUE. Tested: all 11 budget rows changed.</p>
+    <p class="lbl bad">Breaks</p><pre class="sql">create procedure p(dnumber decimal(1,0), bcode integer)
+...
+update budget set fsid = 38
+where dnumber = dnumber and bcode = bcode;</pre><p class="lbl good">Works</p><pre class="sql">create procedure p(ip_dnumber decimal(1,0), ip_bcode integer)
+...
+update budget set fsid = 38
+where dnumber = ip_dnumber and bcode = ip_bcode;</pre></article>
+   <article class="trap"><h3>NULL spreads through math and text</h3><p>Any arithmetic or <code>concat</code> with a NULL piece gives NULL. Wrap anything that can be missing in <code>ifnull</code>.</p>
+    <p class="lbl bad">Breaks when there's no analysis row</p><pre class="sql">set v_workload = (select frequency * quantity
+                  from analysis where pnumber = v_pnumber);</pre><p class="lbl good">Works</p><pre class="sql">set v_workload = ifnull((select frequency * quantity
+                         from analysis where pnumber = v_pnumber), 0);</pre></article>
+   <article class="trap"><h3>An empty <code>select into</code> keeps the old value</h3><p>When no row matches, <code>select ... into</code> leaves the variable unchanged and raises warning 1329. If the variable had a default, a "not found" check never fires.</p>
+    <p class="lbl bad">Breaks: v stays 0 for an unknown name</p><pre class="sql">declare v int default 0;
+select dnumber into v from department where dname = ip_dname;
+if v is null then leave sp_main; end if;</pre><p class="lbl good">Works: v becomes NULL</p><pre class="sql">declare v int;
+set v = (select dnumber from department where dname = ip_dname);
+if v is null then leave sp_main; end if;</pre></article>
+   <article class="trap"><h3>A subquery that returns two rows</h3><p>A subquery used as one value must return at most one row, or you get error 1242, "Subquery returns more than 1 row". Filter on a key column.</p>
+    <p class="lbl bad">Breaks</p><pre class="sql">set v = (select dnumber from department);</pre><p class="lbl good">Works</p><pre class="sql">set v = (select dnumber from department where dname = ip_dname);</pre></article>
+   <article class="trap"><h3><code>declare</code> after other statements</h3><p>Every <code>declare</code> must come first in its <code>begin ... end</code> block. Anywhere else is a syntax error, and the procedure never gets created.</p>
+    <p class="lbl bad">Breaks</p><pre class="sql">sp_main: begin
+    if ip_a is null then leave sp_main; end if;
+    declare v int;</pre><p class="lbl good">Works</p><pre class="sql">sp_main: begin
+    declare v int;
+    if ip_a is null then leave sp_main; end if;</pre></article>
+   <article class="trap"><h3><code>else if</code> is not <code>elseif</code></h3><p><code>else if</code> opens a second, nested <code>if</code> that needs its own <code>end if;</code>. Use the one-word <code>elseif</code>.</p>
+    <p class="lbl bad">Breaks: one end if is missing</p><pre class="sql">if x = 1 then set y = 1;
+else if x = 2 then set y = 2;
+end if;</pre><p class="lbl good">Works</p><pre class="sql">if x = 1 then set y = 1;
+elseif x = 2 then set y = 2;
+end if;</pre></article>
+   <article class="trap"><h3>A function must always return</h3><p>Functions exit with <code>return</code>, not <code>leave</code>. A function that reaches <code>end</code> without returning raises error 1321. End with a final <code>return</code> as a safety net.</p>
+    <p class="lbl bad">Breaks for office workers</p><pre class="sql">if exists (select * from remote_access where ssn = ip_ssn) then
+    return (...);
+end if;
+end //</pre><p class="lbl good">Works</p><pre class="sql">if exists (select * from remote_access where ssn = ip_ssn) then
+    return (...);
+end if;
+return 'in_office - window NA';
+end //</pre></article>
+   <article class="trap"><h3>Update or delete without the full key</h3><p>The <code>where</code> clause decides how many rows change. Leave out a key column and you change more rows than you meant to.</p>
+    <p class="lbl bad">Breaks: changes all three budgets in department 5</p><pre class="sql">update budget set fsid = 38 where dnumber = 5;</pre><p class="lbl good">Works: changes one budget</p><pre class="sql">update budget set fsid = 38 where dnumber = 5 and bcode = 7;</pre></article>
+   <article class="trap"><h3>Printing instead of changing</h3><p>The grader never sees what a procedure prints. It calls the procedure and then reads the whole table. A procedure that only runs <code>select</code> scores 0.</p>
+    <p class="lbl bad">Breaks</p><pre class="sql">select * from interns_in where rating &lt;= ip_rating_threshold;</pre><p class="lbl good">Works</p><pre class="sql">delete from interns_in where rating &lt;= ip_rating_threshold ...;</pre></article>
+   <article class="trap"><h3>Deleting the template's lines</h3><p>Keep <code>drop ... if exists</code>, both <code>delimiter</code> lines, the signature, and <code>deterministic</code>. Without <code>deterministic</code>, MySQL can refuse to create the function (error 1418). Without the delimiter lines, Workbench cuts the body apart.</p></article>
+   <article class="trap"><h3>Settle vague wording with the tests</h3><p>Prompts can be vague: "for each department", "another budget", a NULL fsid. The sample output PDF and the test calls in the init file show what the grader expects. Search the init file for <code>call prune_bad_interns</code> to see every call it makes.</p></article>
+  </div>
+ </div></div>
+</section>
+
+<!-- ================= PRACTICE ================= -->
+<style>
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+@media(max-width:900px){.exgrid{grid-template-columns:1fr}}
+.exc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.exc h3{margin:0 0 6px;font-size:20px}
+.exc details{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.exc summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+#quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+@media(max-width:900px){#quiz{grid-template-columns:1fr}}
+.q{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:0}
+.q legend{font-weight:700;padding:0 4px;max-width:100%}
+.qn{color:var(--brown)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:500px){.opts{grid-template-columns:1fr}}
+.opts button{font:16px Overpass,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button:disabled{cursor:default}
+.opts button.right{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad)}
+.fb{font-size:15px;margin:10px 0 0}
+.qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+</style>
+<section data-tab="practice" hidden>
+ <div class="band"><div class="wrap">
+  <h2>Practice exercises</h2>
+  <p>Four new problems in the exam's style, on the Spring 2026 data. Run <code>sp26_exam3_v1_init.sql</code> first, write each answer in a new SQL tab, then run the test lines and compare. All four solutions were run on that data to get the expected results.</p>
+  <div class="exgrid">
+   <article class="exc">
+    <span class="pill">View</span><h3>customer_funding</h3>
+    <p>Create a view <code>customer_funding</code> that shows, for every customer: cid, company, the remaining amount in the customer's fund source, and the name of the project that fund source pays for. A customer whose fund source has no project still appears, with NULL as the project name.</p>
+<pre class="sql">select * from customer_funding;</pre>
+    <p>Expected: 11 rows. A few of them:</p>
+    <div class="scroll"><table class="data"><thead><tr><th>cid</th><th>company</th><th>remaining</th><th>pname</th></tr></thead><tbody>
+     <tr><td>bank1</td><td>Second National Bank</td><td class="n">10000</td><td>ProductX</td></tr>
+     <tr><td>insure2</td><td><span class="nul">NULL</span></td><td class="n">12000</td><td>AuditPlatform</td></tr>
+     <tr><td>startup1</td><td>Lone Star AI</td><td class="n">19000</td><td><span class="nul">NULL</span></td></tr>
+     <tr><td>tech3</td><td><span class="nul">NULL</span></td><td class="n">9000</td><td>Computerization</td></tr>
+    </tbody></table></div>
+    <details><summary>Hint</summary><p>Every customer has a fund source, so a plain <code>join</code> works there. A fund source can have no project (fund source 36 doesn't), so that join must be a <code>left join</code>.</p></details>
+    <details><summary>Solution</summary>
+<pre class="sql copy">create or replace view customer_funding as
+select c.cid, c.company, f.remaining, p.pname
+from customer c
+join fund_source f on c.fsid = f.fsid
+left join project p on f.pnumber = p.pnumber;</pre></details>
+   </article>
+   <article class="exc">
+    <span class="pill">Function</span><h3>fn_total_hours</h3>
+    <p>Create <code>fn_total_hours(ip_ssn decimal(9,0))</code> that <code>returns decimal(6,1)</code>: the total hours an employee works across all their projects. Return NULL if the SSN is NULL or no employee has it. If every one of the employee's hours is NULL, return 0.</p>
+<pre class="sql">select fn_total_hours(987654321), fn_total_hours(555778888),
+       fn_total_hours(888665555), fn_total_hours(null),
+       fn_total_hours(111111111);</pre>
+    <p>Expected: 42.0, 20.0, 0.0, NULL, NULL.</p>
+    <details><summary>Hint</summary><p><code>sum()</code> skips NULL hours, so 555778888 gets 20.0 from 20.0 plus a NULL. But when every value is NULL, <code>sum</code> gives NULL, which is why 888665555 needs <code>ifnull(..., 0)</code>.</p></details>
+    <details><summary>Solution</summary>
+<pre class="sql copy">drop function if exists fn_total_hours;
+delimiter //
+create function fn_total_hours(ip_ssn decimal(9,0))
+returns decimal(6,1) deterministic
+begin
+    if ip_ssn is null or not exists (select * from employee where ssn = ip_ssn) then
+        return null;
+    end if;
+    return ifnull((select sum(hours) from works_on where essn = ip_ssn), 0);
+end //
+delimiter ;</pre></details>
+   </article>
+   <article class="exc">
+    <span class="pill">Procedure: insert</span><h3>sp_add_time_frame</h3>
+    <p>Create <code>sp_add_time_frame(ip_ssn decimal(9,0), ip_start integer, ip_duration integer)</code> that adds a row to <code>time_frames</code>. Do nothing unless: no input is NULL; the employee works remotely; the start hour is between 0 and 23; the duration is at least 1; the frame ends by hour 24 (start + duration ≤ 24); and that exact frame doesn't exist yet.</p>
+<pre class="sql">call sp_add_time_frame(555667777, 20, 4);
+call sp_add_time_frame(123456789, 9, 4);
+call sp_add_time_frame(555667777, 22, 4);
+call sp_add_time_frame(555667777, 9, 4);
+select * from time_frames where ssn = 555667777;</pre>
+    <p>Expected: only the first call adds a row. The others do nothing: 123456789 works in the office, 22 + 4 ends after 24, and (9, 4) already exists. 555667777 ends up with (9, 4), (18, 2) and (20, 4). With the Spring function installed, <code>fn_employee_work_mode(555667777)</code> now returns <code>remote - window 9-24</code>.</p>
+    <details><summary>Hint</summary><p>Without the last check, the duplicate insert fails with error 1062, because <code>(ssn, start_hour, duration)</code> is the table's primary key.</p></details>
+    <details><summary>Solution</summary>
+<pre class="sql copy">drop procedure if exists sp_add_time_frame;
+delimiter //
+create procedure sp_add_time_frame(ip_ssn decimal(9,0), ip_start integer, ip_duration integer)
+sp_main: begin
+    if ip_ssn is null or ip_start is null or ip_duration is null then
+        leave sp_main;
+    end if;
+    if not exists (select * from remote_access where ssn = ip_ssn) then
+        leave sp_main;
+    end if;
+    if ip_start &lt; 0 or ip_start &gt; 23 or ip_duration &lt; 1 or ip_start + ip_duration &gt; 24 then
+        leave sp_main;
+    end if;
+    if exists (select * from time_frames
+               where ssn = ip_ssn and start_hour = ip_start and duration = ip_duration) then
+        leave sp_main;
+    end if;
+    insert into time_frames values (ip_ssn, ip_start, ip_duration);
+end //
+delimiter ;</pre></details>
+   </article>
+   <article class="exc">
+    <span class="pill">Procedure: delete</span><h3>sp_drop_assignment</h3>
+    <p>Create <code>sp_drop_assignment(ip_ssn decimal(9,0), ip_pno decimal(2,0))</code> that removes an employee from a project by deleting their <code>works_on</code> row. Do nothing unless: neither input is NULL; that assignment exists; the employee keeps at least one other project; and the project keeps at least one other worker.</p>
+<pre class="sql">call sp_drop_assignment(987654321, 52);
+call sp_drop_assignment(111223333, 21);
+call sp_drop_assignment(555990000, 54);
+call sp_drop_assignment(123456789, 3);
+select count(*) from works_on;</pre>
+    <p>Expected: 31 (it starts at 32). Only the first call deletes: Jennifer Wallace keeps 3 projects, and Olivia Chen still works on project 52. Project 21 is Emily Davis's only project, Liam Miller is project 54's only worker, and John Smith doesn't work on project 3.</p>
+    <details><summary>Hint</summary><p>A count can be the condition: <code>if (select count(*) from works_on where essn = ip_ssn) &lt; 2 then leave sp_main; end if;</code></p></details>
+    <details><summary>Solution</summary>
+<pre class="sql copy">drop procedure if exists sp_drop_assignment;
+delimiter //
+create procedure sp_drop_assignment(ip_ssn decimal(9,0), ip_pno decimal(2,0))
+sp_main: begin
+    if ip_ssn is null or ip_pno is null then
+        leave sp_main;
+    end if;
+    if not exists (select * from works_on where essn = ip_ssn and pno = ip_pno) then
+        leave sp_main;
+    end if;
+    if (select count(*) from works_on where essn = ip_ssn) &lt; 2 then
+        leave sp_main;
+    end if;
+    if (select count(*) from works_on where pno = ip_pno) &lt; 2 then
+        leave sp_main;
+    end if;
+    delete from works_on where essn = ip_ssn and pno = ip_pno;
+end //
+delimiter ;</pre></details>
+   </article>
+  </div>
+
+  <h2 style="margin-top:40px">Quick quiz</h2>
+  <div class="qbar"><p id="qscore" aria-live="polite"></p><button type="button" class="qbtn" id="qreset">Reset the quiz</button></div>
+  <div id="quiz"></div>
+ </div></div>
+</section>
+
+<script>
+const CORE = (() => {
+const DATA = {"fa25":{"employee":{"cols":["fname","lname","ssn","bdate","address","sex","salary","superssn","dno"],"rows":[["Emily","Davis",111223333,"1989-02-14","121 Pine St, Houston TX","F",37000,888665555,1],["John","Smith",123456789,"1965-01-09","731 Fondren, Houston TX","M",30000,333445555,5],["Sophia","Garcia",222334455,"1992-11-03","678 Maple Ave, Pasadena TX","F",28000,987654321,4],["Franklin","Wong",333445555,"1955-12-08","638 Voss, Houston TX","M",40000,888665555,5],["Michael","Brown",444556666,"1975-08-21","455 Elm St, Sugarland TX","M",42000,333445555,5],["Joyce","English",453453453,"1972-07-31","5631 Rice, Houston TX","F",25000,333445555,5],["Ramesh","Narayan",666884444,"1962-09-15","975 Fire Oak, Humble TX","M",38000,333445555,5],["Helene","Vincent",712039854,"1984-09-29","1374 Pike, Missouri City TX","F",32000,333445555,5],["James","Borg",888665555,"1937-11-10","450 Stone, Houston TX","M",55000,null,1],["Jennifer","Wallace",987654321,"1941-06-20","291 Berry, Bellaire TX","F",43000,888665555,4],["Ahmad","Jabbar",987987987,"1969-03-29","980 Dallas, Houston TX","M",25000,987654321,4],["Alicia","Zelaya",999887777,"1968-01-19","3321 Castle, Spring TX","F",25000,987654321,4]]},"dependent":{"cols":["essn","dependent_name","sex","bdate","relationship"],"rows":[[123456789,"Alice","F","1988-12-30","Daughter"],[123456789,"Elizabeth","F","1967-05-05","Spouse"],[123456789,"Michael","M","1988-01-04","Son"],[333445555,"Alice","F","1986-04-04","Daughter"],[333445555,"Joy","F","1958-05-03","Spouse"],[333445555,"Theodore","M","1983-10-25","Son"],[987654321,"Abner","M","1942-02-28","Spouse"]]},"department":{"cols":["dname","dnumber","mgrssn","mgrstartdate"],"rows":[["Headquarters",1,888665555,"1981-06-19"],["Administration",4,987654321,"1995-01-01"],["Research",5,333445555,"1988-05-22"]]},"dept_locations":{"cols":["dnumber","dlocation"],"rows":[[1,"Houston"],[4,"Stafford"],[5,"Bellaire"],[5,"Houston"],[5,"Sugarland"]]},"project":{"cols":["pname","pnumber","plocation","dnum"],"rows":[["ProductX",1,"Bellaire",5],["ProductY",2,"Sugarland",5],["ProductZ",3,"Houston",5],["Computerization",10,"Stafford",4],["Reorganization",20,"Houston",1],["Customer Relations",21,"Houston",1],["Tooling",25,"Missouri City",5],["Product Survey",26,"Sugarland",5],["Newbenefits",30,"Stafford",4],["Business Insight",40,"Pasadena",4]]},"works_on":{"cols":["essn","pno","hours"],"rows":[[111223333,21,40],[123456789,1,32.5],[123456789,2,7.5],[222334455,40,40],[333445555,2,10],[333445555,3,10],[333445555,10,10],[333445555,20,10],[444556666,26,40],[453453453,1,20],[453453453,2,20],[666884444,3,40],[712039854,25,40],[888665555,20,null],[987654321,20,15],[987654321,30,20],[987654321,40,5],[987987987,10,35],[987987987,30,5],[999887777,10,10],[999887777,30,30]]},"fund_source":{"cols":["fsid","remaining","usage_rate","pnumber"],"rows":[[1,30000,500,21],[2,10000,1000,1],[3,27000,1000,2],[5,31000,2000,2],[7,16000,1000,3],[8,3500,1500,40],[11,6000,1000,10],[12,55000,5000,25],[13,9000,2000,10],[16,20000,2000,26],[17,61000,5000,10],[23,24000,3000,20],[29,21000,1000,30]]},"customer":{"cols":["cid","company","location","assets","fsid"],"rows":[["bank1","Second National Bank","Dallas",350000,2],["bank2","Tempest Bank","Atlanta",200000,3],["bank3","Credit Union Universal","New York",417000,23],["bank4","Anytime Anywhere Crypto","Houston",619000,29],["mgmt1","Power, Water & Copper","Dallas",null,7],["tech2","Cumulus Cloud Computing",null,380000,11],["tech3",null,"Houston",850000,13]]},"budget":{"cols":["dnumber","bcode","balance","fsid"],"rows":[[1,8,80000,1],[1,10,170000,5],[1,12,900000,null],[4,0,42000,8],[4,6,64000,null],[5,0,516000,17],[5,6,163000,12],[5,7,100000,16]]},"remote_access":{"cols":["ssn","ip_address","user_account"],"rows":[[666884444,"403e:8f59:336e:d11b:0425:ed18:2f34:48a3","rnarayan3"],[712039854,"a2f3:4b8d:91e0:7c29:034b:ad12:9ef4:56d8","hvincent2"],[888665555,"26c8:4186:2105:cf66:7b3f:4b03:5dd7:3eb4","jborg1"],[987654321,"3208:78e4:578b:034b:c7ff:1b55:6e41:8ece","jwallace3"]]},"time_frames":{"cols":["ssn","start_hour","duration"],"rows":[[666884444,13,9],[712039854,8,10],[888665555,7,4],[888665555,15,4],[987654321,11,4],[987654321,23,5]]},"in_office":{"cols":["ssn","building","room"],"rows":[[111223333,"Main","10-A"],[123456789,"Main","33-C"],[222334455,"Computing","21-A"],[333445555,"Main","100"],[444556666,"Computing","20-A"],[453453453,"Main","33-C"],[987987987,"Computing","Bridge"],[999887777,"Research",null]]},"analysis":{"cols":["pnumber","title","frequency","quantity"],"rows":[[1,"product demand analysis",15,3],[2,"stock market prediction",60,2],[3,"customer satisfaction survey",45,2],[10,"procurement planning",23,1],[20,"technology debt assessment",34,1],[30,"cryptocurrency correlation",30,1]]},"interns_in":{"cols":["essn","dependent_name","dnumber","rating"],"rows":[[123456789,"Alice",1,7],[123456789,"Alice",4,8],[123456789,"Michael",4,6],[123456789,"Michael",5,8],[333445555,"Alice",5,10]]}},"sp26":{"employee":{"cols":["fname","lname","ssn","bdate","address","sex","salary","superssn","dno"],"rows":[["Emily","Davis",111223333,"1989-02-14","121 Pine St, Houston TX","F",37000,888665555,1],["John","Smith",123456789,"1965-01-09","731 Fondren, Houston TX","M",30000,333445555,5],["Sophia","Garcia",222334455,"1992-11-03","678 Maple Ave, Pasadena TX","F",28000,987654321,4],["Franklin","Wong",333445555,"1955-12-08","638 Voss, Houston TX","M",40000,888665555,5],["Michael","Brown",444556666,"1975-08-21","455 Elm St, Sugarland TX","M",42000,333445555,5],["Joyce","English",453453453,"1972-07-31","5631 Rice, Houston TX","F",25000,333445555,5],["Kevin","Nguyen",555667777,"1990-09-12","88 Peachtree, Atlanta GA","M",46000,888665555,6],["Priya","Patel",555778888,"1988-04-03","9 Midtown, Atlanta GA","F",52000,888665555,6],["Noah","Johnson",555889999,"1996-12-22","14 West End, Houston TX","M",29000,333445555,5],["Liam","Miller",555990000,"1983-07-08","77 Allen Pkwy, Houston TX","M",61000,888665555,1],["Olivia","Chen",556001111,"1994-02-27","3 Bellaire Blvd, Houston TX","F",41000,987654321,4],["Ramesh","Narayan",666884444,"1962-09-15","975 Fire Oak, Humble TX","M",38000,333445555,5],["Helene","Vincent",712039854,"1984-09-29","1374 Pike, Missouri City TX","F",32000,333445555,5],["James","Borg",888665555,"1937-11-10","450 Stone, Houston TX","M",55000,null,1],["Jennifer","Wallace",987654321,"1941-06-20","291 Berry, Bellaire TX","F",43000,888665555,4],["Ahmad","Jabbar",987987987,"1969-03-29","980 Dallas, Houston TX","M",25000,987654321,4],["Alicia","Zelaya",999887777,"1968-01-19","3321 Castle, Spring TX","F",25000,987654321,4]]},"dependent":{"cols":["essn","dependent_name","sex","bdate","relationship"],"rows":[[123456789,"Alice","F","1988-12-30","Daughter"],[123456789,"Elizabeth","F","1967-05-05","Spouse"],[123456789,"Michael","M","1988-01-04","Son"],[333445555,"Alice","F","1986-04-04","Daughter"],[333445555,"Austin","M","1983-10-25","Son"],[333445555,"Joy","F","1958-05-03","Spouse"],[555667777,"Ava","F","1992-05-18","Spouse"],[555667777,"Nina","F","2016-01-10","Daughter"],[555778888,"Omar","M","1959-06-21","Father"],[555990000,"Ivy","F","2011-09-01","Daughter"],[556001111,"Chelsea","F","1973-03-03","Mother"],[987654321,"Abner","M","1942-02-28","Spouse"]]},"department":{"cols":["dname","dnumber","mgrssn","mgrstartdate"],"rows":[["Headquarters",1,888665555,"1981-06-19"],["Administration",4,987654321,"1995-01-01"],["Research",5,333445555,"1988-05-22"],["Security",6,555778888,"2005-03-14"]]},"dept_locations":{"cols":["dnumber","dlocation"],"rows":[[1,"Houston"],[4,"Stafford"],[5,"Bellaire"],[5,"Houston"],[5,"Sugarland"],[6,"Houston"],[6,"Pasadena"]]},"project":{"cols":["pname","pnumber","plocation","dnum"],"rows":[["ProductX",1,"Bellaire",5],["ProductY",2,"Sugarland",5],["ProductZ",3,"Houston",5],["Computerization",10,"Stafford",4],["Reorganization",20,"Houston",1],["Customer Relations",21,"Houston",1],["Tooling",25,"Missouri City",5],["Product Survey",26,"Sugarland",5],["Newbenefits",30,"Stafford",4],["Business Insight",40,"Pasadena",4],["AuditPlatform",50,"Houston",6],["AccessRevamp",51,"Pasadena",6],["MobilePortal",52,"Stafford",4],["DataLake",53,"Bellaire",5],["HRRefresh",54,"Houston",1]]},"works_on":{"cols":["essn","pno","hours"],"rows":[[111223333,21,40],[123456789,1,32.5],[123456789,2,7.5],[222334455,40,40],[333445555,2,10],[333445555,3,10],[333445555,10,10],[333445555,20,10],[444556666,26,40],[453453453,1,20],[453453453,2,20],[555667777,50,40],[555667777,51,5],[555778888,50,20],[555778888,51,null],[555889999,2,2.5],[555889999,53,37.5],[555990000,20,25],[555990000,54,10],[556001111,30,7.5],[556001111,52,30],[666884444,3,40],[712039854,25,40],[888665555,20,null],[987654321,20,15],[987654321,30,20],[987654321,40,5],[987654321,52,2],[987987987,10,35],[987987987,30,5],[999887777,10,10],[999887777,30,30]]},"fund_source":{"cols":["fsid","remaining","usage_rate","pnumber"],"rows":[[1,30000,500,21],[2,10000,1000,1],[3,27000,1000,2],[5,31000,2000,2],[7,16000,1000,3],[8,3500,1500,40],[11,6000,1000,10],[12,55000,5000,25],[13,9000,2000,10],[16,20000,2000,26],[17,61000,5000,10],[23,24000,3000,20],[29,21000,1000,30],[31,12000,800,50],[32,4000,200,51],[33,90000,3000,52],[34,15000,500,53],[35,22000,1200,54],[36,19000,1420,null],[38,20000,980,null]]},"customer":{"cols":["cid","company","location","assets","fsid"],"rows":[["bank1","Second National Bank","Dallas",350000,2],["bank2","Tempest Bank","Atlanta",200000,3],["bank3","Credit Union Universal","New York",417000,23],["bank4","Anytime Anywhere Crypto","Houston",619000,29],["gov1","City of Pasadena","Pasadena",500000,32],["insure2",null,"Houston",91000,31],["mgmt1","Power, Water & Copper","Dallas",null,7],["retail1","Bayou Retail Group",null,null,34],["startup1","Lone Star AI","Houston",45000,36],["tech2","Cumulus Cloud Computing",null,380000,11],["tech3",null,"Houston",850000,13]]},"budget":{"cols":["dnumber","bcode","balance","fsid"],"rows":[[1,3,15000,35],[1,8,80000,1],[1,10,170000,5],[1,12,900000,null],[4,0,42000,8],[4,6,64000,null],[4,9,88000,33],[5,0,516000,17],[5,6,163000,12],[5,7,100000,16],[6,2,12000,null]]},"remote_access":{"cols":["ssn","ip_address","user_account"],"rows":[[555667777,"2001:0db8:85a3:0000:0000:8a2e:0370:1111","knguyen1"],[555778888,"2001:0db8:85a3:0000:0000:8a2e:0370:2222","ppatel5"],[556001111,"3208:78e4:578b:9237:c7ff:1b55:6e41:8ece","ochen10"],[666884444,"403e:8f59:336e:d11b:0425:ed18:2f34:48a3","rnarayan3"],[712039854,"a2f3:4b8d:91e0:7c29:034b:ad12:9ef4:56d8","hvincent2"],[888665555,"26c8:4186:2105:cf66:7b3f:4b03:5dd7:3eb4","jborg1"],[987654321,"3208:78e4:578b:034b:c7ff:1b55:6e41:8ece","jwallace3"]]},"time_frames":{"cols":["ssn","start_hour","duration"],"rows":[[555667777,9,4],[555667777,18,2],[555778888,6,3],[555778888,22,2],[556001111,11,5],[666884444,13,9],[712039854,8,10],[888665555,7,4],[888665555,15,4],[987654321,11,4],[987654321,23,5]]},"in_office":{"cols":["ssn","building","room"],"rows":[[111223333,"Main","10-A"],[123456789,"Main","33-C"],[222334455,"Security","21-A"],[333445555,"Main","100"],[444556666,"Computing","20-A"],[453453453,"Main","33-C"],[555889999,"Research","1901"],[555990000,"Main","2-B"],[987987987,"Computing","Bridge"],[999887777,"Research",null]]},"analysis":{"cols":["pnumber","title","frequency","quantity"],"rows":[[1,"product demand analysis",15,3],[2,"stock market prediction",60,2],[3,"customer satisfaction survey",45,2],[10,"procurement planning",23,1],[20,"technology debt assessment",34,1],[30,"cryptocurrency correlation",30,1],[50,"access anomaly detection",14,2],[53,"warehouse utilization",90,1]]},"interns_in":{"cols":["essn","dependent_name","dnumber","rating"],"rows":[[123456789,"Alice",1,7],[123456789,"Alice",4,8],[123456789,"Alice",6,8],[123456789,"Michael",4,6],[123456789,"Michael",5,8],[333445555,"Alice",5,10],[333445555,"Austin",6,10],[555667777,"Nina",5,7],[555667777,"Nina",6,9]]}}};
+const KEYS = {"fa25View":{"100":["bank4#anytimeanywherecrypto#houston#3###########","tech2#cumuluscloudcomputing##0###########","tech3##houston#3###########"],"101":["bank4#anytimeanywherecrypto#houston#4###########","tech2#cumuluscloudcomputing##0###########","tech3##houston#4###########"],"102":["bank4#anytimeanywherecrypto#houston#3###########","tech2#cumuluscloudcomputing##0###########"]},"fa25Fn":{"200":["0##############"],"201":["0##############"],"202":["14100##############"],"203":["8550##############"],"204":["24800##############"],"205":["29500##############"],"206":["50000##############"],"207":["18000##############"]},"fa25Proc":{"300":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","333445555#alice#5#10###########"],"301":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########","333445555#alice#5#10###########"],"302":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########"],"303":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########"],"304":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########"],"305":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########"],"306":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########","333445555#alice#5#10###########"],"307":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","333445555#alice#5#10###########"],"308":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","333445555#alice#5#10###########"],"309":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","333445555#alice#5#10###########"],"310":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","333445555#alice#5#10###########"],"311":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########","333445555#alice#5#10###########"],"312":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########","333445555#alice#5#10###########"],"313":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########","123456789#michael#5#8###########","333445555#alice#5#10###########"],"314":["123456789#alice#1#7###########","123456789#alice#4#8###########","123456789#michael#4#6###########"]},"sp26Proc":{"20":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#38###########","6#2#12000############"],"21":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"22":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"23":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"24":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"25":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"26":["1#3#15000#37###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"27":["1#3#15000#35###########","1#8#80000#37###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"28":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#37###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"29":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000#37###########","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"30":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"31":["1#3#15000############","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"],"32":["1#3#15000#35###########","1#8#80000#1###########","1#10#170000#5###########","1#12#900000############","4#0#42000#8###########","4#6#64000############","4#9#88000#33###########","5#0#516000#17###########","5#6#163000#12###########","5#7#100000#16###########","6#2#12000############"]},"sp26Fn":{"40":["111223333#in_office-windowna#############","123456789#in_office-windowna#############","222334455#in_office-windowna#############","333445555#in_office-windowna#############","444556666#in_office-windowna#############","453453453#in_office-windowna#############","555667777#remote-window9-20#############","555778888#remote-window6-24#############","555889999#in_office-windowna#############","555990000#in_office-windowna#############","556001111#remote-window11-16#############","666884444#remote-window13-22#############","712039854#remote-window8-18#############","888665555#remote-window7-19#############","987654321#remote-window11-28#############","987987987#in_office-windowna#############","999887777#in_office-windowna#############","##############","111111111##############"],"41":["111223333#in_office-windowna#############","123456789#in_office-windowna#############","222334455#in_office-windowna#############","333445555#in_office-windowna#############","444556666#in_office-windowna#############","453453453#in_office-windowna#############","555667777#remote-window9-21#############","555778888#remote-window6-25#############","555889999#in_office-windowna#############","555990000#in_office-windowna#############","556001111#remote-window11-17#############","666884444#remote-window13-23#############","712039854#remote-window8-19#############","888665555#remote-window7-20#############","987654321#remote-window11-29#############","987987987#in_office-windowna#############","999887777#in_office-windowna#############","##############","111111111##############"],"42":["111223333#in_office-windowna#############","123456789#in_office-windowna#############","222334455#in_office-windowna#############","333445555#in_office-windowna#############","444556666#in_office-windowna#############","453453453#in_office-windowna#############","555667777#remote-window9-21#############","555778888#remote-window6-24#############","555889999#in_office-windowna#############","555990000#in_office-windowna#############","556001111#remote-window11-16#############","666884444#remote-window13-22#############","712039854#remote-window8-18#############","888665555#remote-window7-19#############","987654321#remote-window11-28#############","987987987#in_office-windowna#############","999887777#in_office-windowna#############","##############","111111111##############"],"43":["111223333#in_office-windowna#############","123456789#in_office-windowna#############","222334455#in_office-windowna#############","333445555#in_office-windowna#############","444556666#in_office-windowna#############","453453453#in_office-windowna#############","555667777#in_office-windowna#############","555778888#in_office-windowna#############","555889999#in_office-windowna#############","555990000#in_office-windowna#############","556001111#in_office-windowna#############","666884444#in_office-windowna#############","712039854#in_office-windowna#############","888665555#in_office-windowna#############","987654321#in_office-windowna#############","987987987#in_office-windowna#############","999887777#in_office-windowna#############","##############","111111111##############"],"44":["111223333#remote-window14-18#############","123456789#remote-window9-17#############","222334455#remote-window8-16#############","333445555#remote-window10-16#############","444556666#remote-window12-18#############","453453453#remote-window8-15#############","555667777#remote-window9-20#############","555778888#remote-window6-24#############","555889999#remote-window9-16#############","555990000#remote-window10-15#############","556001111#remote-window11-16#############","666884444#remote-window13-22#############","712039854#remote-window8-18#############","888665555#remote-window7-19#############","987654321#remote-window11-28#############","987987987#remote-window7-16#############","999887777#remote-window11-16#############","##############","111111111##############"]}};
+/* Lesson content: code split into chunks, each with a plain-English explanation and a Python twin.
+   The same lines generate the SQL that the tests run, so what's shown is exactly what was graded. */
+const C = (id, lines, title, body, py, given) => ({ id, lines, title, body, py: py || '', given: !!given });
+
+const LESSONS = {
+  'fall-view': {
+    name: 'matching_customer_project_locations', kind: 'view', db: 'fa25',
+    chunks: [
+      C('c1', ['create or replace view matching_customer_project_locations as'],
+        'Save the query under a name',
+        `<p><code>create or replace view NAME as</code> stores the <code>select</code> that follows under a name. It doesn't store any rows. Every time someone runs <code>select * from matching_customer_project_locations</code>, MySQL reruns the query on the current data.</p>
+         <p><code>or replace</code> lets you rerun your file without a <em>view already exists</em> error. The template gives you this line.</p>`,
+        `def matching_customer_project_locations():
+    # rebuilt from the current tables on every call
+    return [...]`, true),
+      C('c2', ['select c.cid, c.company, c.location, count(p.pnumber) as num_projects'],
+        'Pick the four output columns',
+        `<p>These are the four columns the question asks for, in the order it lists them. Order matters: the grader matches columns by position. The name <code>num_projects</code> is only a label, and the grader ignores it.</p>
+         <p><code>c.</code> and <code>p.</code> are short nicknames (aliases) for the two tables, set on the next lines. <code>count(p.pnumber)</code> counts the non-NULL project numbers in each customer's group, which is the number of matching projects.</p>`,
+        `row = (c.cid, c.company, c.location, num_projects)`),
+      C('c3', ['from customer c'],
+        'Start from the customer table',
+        `<p>Read from <code>customer</code> and call it <code>c</code>. Every customer starts in the running, because the question says <em>for every customer</em>.</p>`,
+        `for c in customer:`),
+      C('c4', ['left join project p on c.location = p.plocation'],
+        'Attach the projects in the same city',
+        `<p>For each customer, find every project whose <code>plocation</code> equals the customer's <code>location</code>, and make one row per match. A Houston customer with 3 Houston projects becomes 3 rows.</p>
+         <p><strong>LEFT</strong> is the important word. A plain <code>join</code> drops customers with no match. A <code>left join</code> keeps each of them as one row where every project column is NULL. A customer whose location is NULL never matches anything, because <code>NULL = 'Houston'</code> isn't true. LEFT keeps that customer too.</p>`,
+        `rows = []
+for c in customer:
+    matches = [p for p in project
+               if c.location is not None and c.location == p.plocation]
+    if matches:
+        rows += [(c, p) for p in matches]
+    else:
+        rows.append((c, None))   # LEFT JOIN keeps the customer`),
+      C('c5', ['group by c.cid, c.company, c.location'],
+        'Squash back to one row per customer',
+        `<p><code>group by</code> collects the joined rows into one group per customer, so <code>count()</code> counts inside each group. A customer with 3 matching projects has a group of 3 rows. A customer with no match has a group of 1 row whose project columns are NULL.</p>
+         <p>Why list all three columns? When the ONLY_FULL_GROUP_BY setting is on, every selected column that isn't inside an aggregate like <code>count()</code> must appear in <code>group by</code>. The Spring grader turns that setting on, so build the habit.</p>`,
+        `from collections import defaultdict
+groups = defaultdict(list)
+for c, p in rows:
+    groups[(c.cid, c.company, c.location)].append(p)
+
+# count(p.pnumber) skips the None placeholders
+num = {k: sum(p is not None for p in ps) for k, ps in groups.items()}`),
+      C('c6', ['having count(p.pnumber) > 0 or c.location is null;'],
+        'Filter the groups',
+        `<p><code>having</code> filters groups after they're counted. You can't use <code>where</code> for this, because <code>where</code> runs before grouping, when there's no count yet.</p>
+         <p>Keep a customer if it shares a city with at least one project, <em>or</em> if its location is NULL. The second part is the question's special case for customers like tech2. Use <code>is null</code>, never <code>= null</code>. The <code>;</code> ends the view.</p>`,
+        `result = [(*k, n) for k, n in num.items()
+          if n > 0 or k[2] is None]`),
+    ],
+    mistakes: [
+      { id: 'none', label: 'Correct code' },
+      { id: 'countstar', label: 'Mistake: count(*) instead of count(p.pnumber)',
+        edits: { 'c2:0': 'select c.cid, c.company, c.location, count(*) as num_projects', 'c6:0': 'having count(*) > 0 or c.location is null;' } },
+      { id: 'inner', label: 'Mistake: join instead of left join', edits: { 'c4:0': 'join project p on c.location = p.plocation' } },
+      { id: 'nonull', label: 'Mistake: forgot "or c.location is null"', edits: { 'c6:0': 'having count(p.pnumber) > 0;' } },
+    ],
+  },
+
+  'fall-function': {
+    name: 'use_fund_source', kind: 'function', db: 'fa25',
+    chunks: [
+      C('f1', ['drop function if exists use_fund_source;', 'delimiter //'],
+        'Drop the old version, change the delimiter',
+        `<p><code>drop function if exists</code> deletes your previous version, so rerunning the file doesn't fail with <em>function already exists</em>.</p>
+         <p><code>delimiter //</code> tells Workbench that a statement now ends at <code>//</code>. The body below is full of <code>;</code>, and without this line Workbench would cut the function off at the first one. Both lines come with the template.</p>`,
+        `# No Python equivalent: this is about how the
+# SQL client splits your file into statements.`, true),
+      C('f2', ['create function use_fund_source(ip_fsid int)', 'returns int deterministic', 'begin'],
+        'The signature: one input, one output',
+        `<p>The function takes one input, <code>ip_fsid</code>, of type <code>int</code>, and <code>returns</code> one <code>int</code>. The <code>ip_</code> prefix stands for input parameter. It keeps the name different from the <code>fsid</code> column.</p>
+         <p><code>deterministic</code> promises that the same input on the same data gives the same answer. MySQL can refuse to create a function without a promise like this (error 1418), so leave it in. <code>begin</code> opens the body.</p>`,
+        `def use_fund_source(ip_fsid: int) -> int:`, true),
+      C('f3', ['    declare v_remaining int;', '    declare v_rate int;', '    declare v_pnumber decimal(2,0);', '    declare v_workload int;'],
+        'Make room for the values you need',
+        `<p><code>declare</code> creates local variables, and each starts as NULL. You'll fill <code>v_remaining</code>, <code>v_rate</code> and <code>v_pnumber</code> from the fund source's row, and <code>v_workload</code> from the analysis table.</p>
+         <p>Match each type to the column it holds: <code>fund_source.pnumber</code> is <code>decimal(2,0)</code>. Every <code>declare</code> must come first in the block, before any other statement.</p>`,
+        `v_remaining = None
+v_rate = None
+v_pnumber = None
+v_workload = None`),
+      C('f4', ['    if ip_fsid is null', '       or not exists (select * from fund_source where fsid = ip_fsid) then', '        return 0;', '    end if;'],
+        'Guard clause: bad input returns 0',
+        `<p>This is the question's last bullet, handled first. The input can be bad in two ways: it's NULL, or no fund source has that id.</p>
+         <ul><li><code>ip_fsid is null</code> checks for NULL. <code>ip_fsid = null</code> would never be true.</li>
+         <li><code>not exists (select * ...)</code> is true when the subquery finds no rows.</li></ul>
+         <p><code>return 0;</code> ends the function right away with 0. Nothing below it runs.</p>`,
+        `if ip_fsid is None or not any(f.fsid == ip_fsid for f in fund_source):
+    return 0`),
+      C('f5', ['    select remaining, usage_rate, pnumber', '    into v_remaining, v_rate, v_pnumber', '    from fund_source where fsid = ip_fsid;'],
+        'Copy the fund source row into the variables',
+        `<p><code>select ... into ...</code> copies the columns of one row into variables, in order: <code>remaining</code> goes into <code>v_remaining</code>, and so on. <code>fsid</code> is the primary key, so exactly one row matches. The guard already made sure it exists.</p>`,
+        `row = next(f for f in fund_source if f.fsid == ip_fsid)
+v_remaining, v_rate, v_pnumber = row.remaining, row.usage_rate, row.pnumber`),
+      C('f6', ['    set v_workload = ifnull(', '        (select frequency * quantity from analysis where pnumber = v_pnumber),', '        0);'],
+        'Workload: frequency times quantity, or 0',
+        `<p>The inner <code>select</code> finds the project's row in <code>analysis</code> and multiplies its frequency by its quantity. Wrapped in parentheses, it gives back one value.</p>
+         <p>Not every project has an analysis row. Then the subquery gives NULL, and <code>ifnull(..., 0)</code> swaps that NULL for 0. Skip the <code>ifnull</code> and the final subtraction becomes NULL, because any math with NULL is NULL. Tests 205, 206 and 207 check exactly this.</p>`,
+        `a = next((a for a in analysis if a.pnumber == v_pnumber), None)
+v_workload = a.frequency * a.quantity if a else 0`),
+      C('f7', ['    return v_remaining - v_rate - 10 * v_workload;'],
+        'Do the math and return it',
+        `<p>One usage period takes away the usage rate, then 10 times the workload. <code>return</code> sends the number back to whoever called the function. For fund source 7: 16000 - 1000 - 10 × 90 = 14100.</p>`,
+        `return v_remaining - v_rate - 10 * v_workload`),
+      C('f8', ['end //', 'delimiter ;'],
+        'Close the body, restore the delimiter',
+        `<p><code>end</code> closes the body, and <code>//</code> ends the whole <code>create function</code> statement. <code>delimiter ;</code> switches back to normal semicolons.</p>
+         <p>To use it: <code>select use_fund_source(7);</code></p>`,
+        `print(use_fund_source(7))   # 14100`, true),
+    ],
+    mistakes: [
+      { id: 'none', label: 'Correct code' },
+      { id: 'noifnull', label: 'Mistake: no ifnull around the workload',
+        edits: { 'f6:0': '    set v_workload =', 'f6:1': '        (select frequency * quantity from analysis where pnumber = v_pnumber);', 'f6:2': null } },
+      { id: 'noguard', label: 'Mistake: no guard clause', edits: { 'f4:0': null, 'f4:1': null, 'f4:2': null, 'f4:3': null } },
+    ],
+  },
+
+  'fall-procedure': {
+    name: 'prune_bad_interns', kind: 'procedure', db: 'fa25',
+    chunks: [
+      C('p1', ['drop procedure if exists prune_bad_interns;', 'delimiter //'],
+        'Drop the old version, change the delimiter',
+        `<p>The same two template lines as every procedure: delete the previous version so you can rerun the file, and let the body's semicolons through. The Concepts tab explains both.</p>`, '', true),
+      C('p2', ['create procedure prune_bad_interns(ip_dname varchar(100), ip_pnumber decimal(2,0),', '        ip_rating_threshold decimal(5,1), ip_min_hours decimal(5,1))', 'sp_main: begin'],
+        'Four inputs and a label',
+        `<p>The procedure takes a department <em>name</em> (text), a project number, a rating threshold and a minimum number of hours. A procedure returns nothing. Its job is to change the <code>interns_in</code> table.</p>
+         <p><code>sp_main:</code> labels the body, so <code>leave sp_main;</code> can exit it. In the template the signature is one long line. It's split here so it fits.</p>`,
+        `def prune_bad_interns(ip_dname, ip_pnumber,
+                      ip_rating_threshold, ip_min_hours) -> None:`, true),
+      C('p3', ['    declare v_dnumber decimal(1,0);'],
+        'A variable for the department number',
+        `<p>You get a department <em>name</em>, but <code>interns_in</code> and <code>project</code> store department <em>numbers</em>. This variable holds the number once you look it up. Its type matches <code>department.dnumber</code>.</p>`,
+        `v_dnumber = None`),
+      C('p4', ['    if ip_dname is null or ip_pnumber is null', '       or ip_rating_threshold is null or ip_min_hours is null then', '        leave sp_main;', '    end if;'],
+        'Guard 1: no input may be NULL',
+        `<p>The first <em>Ensure that</em> bullet, word for word. If any input is NULL, <code>leave sp_main;</code> exits the procedure without changing anything. It works like an early <code>return</code> in Python.</p>`,
+        `if None in (ip_dname, ip_pnumber, ip_rating_threshold, ip_min_hours):
+    return`),
+      C('p5', ['    if ip_rating_threshold < 0 or ip_min_hours < 0 then', '        leave sp_main;', '    end if;'],
+        'Guard 2: no negative thresholds',
+        `<p>The last two bullets. Zero is allowed. Only values below zero are rejected.</p>`,
+        `if ip_rating_threshold < 0 or ip_min_hours < 0:
+    return`),
+      C('p6', ['    set v_dnumber = (select dnumber from department where dname = ip_dname);', '    if v_dnumber is null then', '        leave sp_main;', '    end if;'],
+        'Guard 3: the department must exist',
+        `<p>The subquery finds the department's number from its name. A subquery in parentheses that returns one column works as a single value:</p>
+         <ul><li>one row found: you get its value</li><li>no row found: you get NULL</li><li>more than one row: error 1242. <code>dname</code> is unique, so that can't happen here.</li></ul>
+         <p>So <code>v_dnumber is null</code> means no department has that name, and the procedure leaves.</p>`,
+        `v_dnumber = next((d.dnumber for d in department if d.dname == ip_dname), None)
+if v_dnumber is None:
+    return`),
+      C('p7', ['    if not exists (select * from project', '                   where pnumber = ip_pnumber and dnum = v_dnumber) then', '        leave sp_main;', '    end if;'],
+        'Guard 4: the project exists and belongs to the department',
+        `<p>One check covers both halves of the bullet. <code>project.dnum</code> is the department that controls the project. If no project has this number <em>and</em> this department, then either the project doesn't exist or it belongs to another department. Either way, the procedure leaves.</p>`,
+        `if not any(p.pnumber == ip_pnumber and p.dnum == v_dnumber for p in project):
+    return`),
+      C('p8', ['    delete from interns_in', '    where dnumber = v_dnumber'],
+        'Delete interns, in this department only',
+        `<p>Now the real work. <code>delete from interns_in where ...</code> removes every row that passes all the conditions, which continue on the next lines.</p>
+         <p>The prompt says <em>for each department</em>, which sounds like every department. The answer key only ever deletes interns in the department you passed in, so filter on <code>dnumber = v_dnumber</code>. In <strong>Run a test</strong>, pick the "every department" mistake to see what happens without it.</p>`,
+        `interns_in[:] = [i for i in interns_in
+                 if not (i.dnumber == v_dnumber
+                         and ...)]   # conditions continue`),
+      C('p9', ['      and rating <= ip_rating_threshold'],
+        'Condition: rating at or below the threshold',
+        `<p><em>Less than or equal to</em> means <code>&lt;=</code>. An intern with rating 8 is deleted when the threshold is 8.0, if the other conditions also hold.</p>`,
+        `        and i.rating <= ip_rating_threshold`),
+      C('p10', ['      and essn in (select essn from works_on', '                   where pno = ip_pnumber and hours >= ip_min_hours);'],
+        'Condition: their employee works enough hours on the project',
+        `<p>Interns are dependents of employees (a child or a spouse), so each <code>interns_in</code> row carries the employee's SSN in <code>essn</code>. That employee is the <em>associated employee</em>.</p>
+         <p>The subquery lists every employee with at least <code>ip_min_hours</code> on this project. <code>essn in (...)</code> is true when the intern's employee is on that list. An employee with no <code>works_on</code> row for the project isn't on the list. Neither is one whose hours are NULL, because <code>NULL &gt;= 0</code> isn't true.</p>`,
+        `busy = {w.essn for w in works_on
+        if w.pno == ip_pnumber
+        and w.hours is not None and w.hours >= ip_min_hours}
+# ... and i.essn in busy`),
+      C('p11', ['end //', 'delimiter ;'],
+        'Close the body, restore the delimiter',
+        `<p>Same as always. To run it: <code>call prune_bad_interns('Research', 2, 8.0, 0.0);</code> and then <code>select * from interns_in;</code> to see what's left.</p>`,
+        `prune_bad_interns('Research', 2, 8.0, 0.0)`, true),
+    ],
+    mistakes: [
+      { id: 'none', label: 'Correct code' },
+      { id: 'alldepts', label: 'Mistake: deletes from every department', edits: { 'p8:1': null, 'p9:0': '    where rating <= ip_rating_threshold' } },
+      { id: 'nobelong', label: 'Mistake: only checks that the project exists', edits: { 'p7:1': '                   where pnumber = ip_pnumber) then' } },
+    ],
+  },
+
+  'spring-procedure': {
+    name: 'sp_update_budget_fsid', kind: 'procedure', db: 'sp26',
+    chunks: [
+      C('s1', ['drop procedure if exists sp_update_budget_fsid;', 'delimiter //'],
+        'Drop the old version, change the delimiter',
+        `<p>The same two template lines as every procedure: delete the previous version so you can rerun the file, and let the body's semicolons through.</p>`, '', true),
+      C('s2', ['create procedure sp_update_budget_fsid(', '    in ip_dnumber decimal(1,0),', '    in ip_bcode integer,', '    in ip_fsid integer', ')', 'sp_main: begin'],
+        'Three inputs: which budget, and the new fund source',
+        `<p>Two columns together identify a budget row: <code>dnumber</code> and <code>bcode</code>. The table's primary key is <code>(dnumber, bcode)</code>. So you need two inputs to point at one budget, plus the new fund source id.</p>
+         <p><code>in</code> marks an input. It's the default, so leaving it out means the same thing.</p>`,
+        `def sp_update_budget_fsid(ip_dnumber, ip_bcode, ip_fsid) -> None:`, true),
+      C('s3', ['    if ip_dnumber is null or ip_bcode is null then', '        leave sp_main;', '    end if;'],
+        'Guard 1: dnumber and bcode are required',
+        `<p>Without both, you can't tell which budget to change. Notice that the bullet names only these two. It says nothing about a NULL fsid, and that matters in the next part.</p>`,
+        `if ip_dnumber is None or ip_bcode is None:
+    return`),
+      C('s4', ['    if ip_fsid <= 0 then', '        leave sp_main;', '    end if;'],
+        'Guard 2: the new fsid must be greater than 0',
+        `<p><em>Greater than 0</em> means you reject 0 and anything below it, so the test is <code>&lt;= 0</code>.</p>
+         <p><strong>The trap:</strong> when <code>ip_fsid</code> is NULL, <code>NULL &lt;= 0</code> is neither true nor false. It's <em>unknown</em>, and <code>if</code> only runs its body when the condition is true. So a NULL fsid passes through. That's what the answer key wants: test 31 calls <code>sp_update_budget_fsid(1, 3, null)</code> and expects budget (1, 3) to end up with a NULL fsid. Adding <code>ip_fsid is null or</code> here fails that test.</p>`,
+        `# SQL: NULL <= 0 is "unknown", so this does not leave.
+if ip_fsid is not None and ip_fsid <= 0:
+    return`),
+      C('s5', ['    if exists (select * from customer where fsid = ip_fsid) then', '        leave sp_main;', '    end if;'],
+        'Guard 3: no customer may already use it',
+        `<p>If any customer row already points at this fund source, leave. Customer bank1 uses fund source 2, so <code>sp_update_budget_fsid(1, 3, 2)</code> does nothing (test 25).</p>`,
+        `if any(c.fsid == ip_fsid for c in customer):
+    return`),
+      C('s6', ['    if exists (select * from budget where fsid = ip_fsid', '               and not (dnumber = ip_dnumber and bcode = ip_bcode)) then', '        leave sp_main;', '    end if;'],
+        'Guard 4: no other budget may already use it',
+        `<p>The same idea for budgets, with one twist: the bullet says <em>another</em> budget. The <code>not (...)</code> part skips the budget you're updating, so giving a budget the fsid it already has isn't blocked.</p>
+         <p>Budget (1, 8) uses fund source 1, so <code>sp_update_budget_fsid(1, 3, 1)</code> does nothing (test 24).</p>`,
+        `if any(b.fsid == ip_fsid and (b.dnumber, b.bcode) != (ip_dnumber, ip_bcode)
+       for b in budget):
+    return`),
+      C('s7', ['    if exists (select * from fund_source where fsid = ip_fsid) then', '        update budget set fsid = ip_fsid', '        where dnumber = ip_dnumber and bcode = ip_bcode;'],
+        'The fund source exists: point the budget at it',
+        `<p>Every check passed. If the new id is a real fund source, store it. The <code>where</code> clause names both key columns, so at most one row changes.</p>
+         <p>If no budget matches, like <code>(1, 4)</code>, the update changes 0 rows. That isn't an error, and the table stays the same (test 23).</p>`,
+        `if any(f.fsid == ip_fsid for f in fund_source):
+    for b in budget:
+        if b.dnumber == ip_dnumber and b.bcode == ip_bcode:
+            b.fsid = ip_fsid`),
+      C('s8', ['    else', '        update budget set fsid = null', '        where dnumber = ip_dnumber and bcode = ip_bcode;', '    end if;'],
+        "It doesn't exist: store NULL instead",
+        `<p>The prompt's rule: if the new id isn't in <code>fund_source</code>, set the budget's fsid to NULL. This branch also handles a NULL input, because <code>fsid = NULL</code> never matches a fund source.</p>
+         <p>In an <code>update</code>, <code>set fsid = null</code> is correct. The "use <code>is null</code>" rule is only for comparisons.</p>`,
+        `else:
+    for b in budget:
+        if b.dnumber == ip_dnumber and b.bcode == ip_bcode:
+            b.fsid = None`),
+      C('s9', ['end //', 'delimiter ;'],
+        'Close the body, restore the delimiter',
+        `<p>To run it: <code>call sp_update_budget_fsid(5, 7, 38);</code> and then <code>select * from budget;</code></p>`,
+        `sp_update_budget_fsid(5, 7, 38)`, true),
+    ],
+    mistakes: [
+      { id: 'none', label: 'Correct code' },
+      { id: 'rejectnull', label: 'Mistake: rejects a NULL fsid', edits: { 's4:0': '    if ip_fsid is null or ip_fsid <= 0 then' } },
+      { id: 'lt', label: 'Mistake: < 0 instead of <= 0', edits: { 's4:0': '    if ip_fsid < 0 then' } },
+      { id: 'noelse', label: 'Mistake: no else branch', edits: { 's8:0': null, 's8:1': null, 's8:2': null } },
+    ],
+  },
+
+  'spring-function': {
+    name: 'fn_employee_work_mode', kind: 'function', db: 'sp26',
+    chunks: [
+      C('w1', ['drop function if exists fn_employee_work_mode;', 'delimiter //'],
+        'Drop the old version, change the delimiter',
+        `<p>The same two template lines as every function: delete the previous version so you can rerun the file, and let the body's semicolons through.</p>`, '', true),
+      C('w2', ['create function fn_employee_work_mode(ip_ssn decimal(9,0))', 'returns varchar(60) deterministic', 'fn_main: begin'],
+        'One SSN in, one string out',
+        `<p>The input is an SSN, typed like <code>employee.ssn</code>. The output is text of up to 60 characters (<code>varchar(60)</code>).</p>
+         <p>The template labels the body <code>fn_main:</code>, but in a function you exit with <code>return</code>, not <code>leave</code>. A function that reaches its <code>end</code> without returning raises an error.</p>`,
+        `def fn_employee_work_mode(ip_ssn: int) -> str | None:`, true),
+      C('w3', ['    if ip_ssn is null', '       or not exists (select * from employee where ssn = ip_ssn) then', '        return null;', '    end if;'],
+        'Guard: NULL input or unknown employee returns NULL',
+        `<p>Both bullets under <em>Return the value NULL if</em>, in one check. The grader tests this with <code>fn_employee_work_mode(null)</code> and with 111111111, an SSN nobody has.</p>`,
+        `if ip_ssn is None or not any(e.ssn == ip_ssn for e in employee):
+    return None`),
+      C('w4', ['    if exists (select * from remote_access where ssn = ip_ssn) then'],
+        'Does the employee work remotely?',
+        `<p>Every employee is in exactly one of two tables: <code>remote_access</code> or <code>in_office</code>. A row in <code>remote_access</code> means remote.</p>`,
+        `if any(r.ssn == ip_ssn for r in remote_access):`),
+      C('w5', ["        return (select concat('remote - window ', min(start_hour), '-',", '                              max(start_hour + duration))', '                from time_frames where ssn = ip_ssn);', '    end if;'],
+        'Build the remote window from the time frames',
+        `<p>A remote employee has one or more rows in <code>time_frames</code>. The <code>where</code> keeps only this employee's rows. Then:</p>
+         <ul><li><code>min(start_hour)</code> is the earliest start.</li><li><code>start_hour + duration</code> is when each frame ends, worked out row by row, and <code>max(...)</code> of that is the latest end.</li></ul>
+         <p><code>concat</code> glues the pieces into one string, and numbers become text on their own. Employee 555667777 has frames from 9 to 13 and from 18 to 20, so the result is <code>remote - window 9-20</code>.</p>
+         <p>Careful: <code>max(start_hour) + max(duration)</code> isn't the same thing. It adds the latest start to the longest frame, and those can come from different rows.</p>`,
+        `    frames = [t for t in time_frames if t.ssn == ip_ssn]
+    start = min(t.start_hour for t in frames)
+    end = max(t.start_hour + t.duration for t in frames)
+    return f'remote - window {start}-{end}'`),
+      C('w6', ['    if exists (select * from in_office where ssn = ip_ssn) then', "        return 'in_office - window NA';", '    end if;'],
+        'Office workers get a fixed string',
+        `<p>If the employee has a row in <code>in_office</code>, return the fixed text. Type it exactly. The grader ignores spaces and capital letters, but not the underscore or the hyphen.</p>`,
+        `if any(o.ssn == ip_ssn for o in in_office):
+    return 'in_office - window NA'`),
+      C('w7', ['    return null;'],
+        'Safety net',
+        `<p>A function must return on every path. An employee in neither table would fall through to here. The database's rules say that can't happen, but this line makes sure the function never ends without returning.</p>`,
+        `return None`),
+      C('w8', ['end //', 'delimiter ;'],
+        'Close the body, restore the delimiter',
+        `<p>To see every employee at once, the way the grader does: <code>select ssn, fn_employee_work_mode(ssn) from employee;</code></p>`,
+        `for e in employee:
+    print(e.ssn, fn_employee_work_mode(e.ssn))`, true),
+    ],
+    mistakes: [
+      { id: 'none', label: 'Correct code' },
+      { id: 'maxmax', label: 'Mistake: max(start_hour) + max(duration)', edits: { 'w5:1': '                              max(start_hour) + max(duration))' } },
+      { id: 'maxstart', label: 'Mistake: end hour = max(start_hour)', edits: { 'w5:1': '                              max(start_hour))' } },
+    ],
+  },
+};
+
+/* Concepts tab: anatomy of one small procedure (explain mode only). */
+const ANATOMY = {
+  name: 'give_raise', kind: 'procedure', db: 'sp26',
+  chunks: [
+    C('a1', ['drop procedure if exists give_raise;'],
+      'Delete the old version first',
+      `<p>You rerun your file many times while you work. Without this line, the second run fails with <em>procedure already exists</em>. <code>if exists</code> means: don't complain on the first run, when there's nothing to drop yet.</p>`,
+      `# Python quietly replaces a def when you run it again.
+# SQL refuses, so you drop the old one first.`),
+    C('a2', ['delimiter //'],
+      'Change the end-of-statement marker',
+      `<p>Workbench cuts your file into statements at every <code>;</code>. A procedure body is full of semicolons, so Workbench would chop it into broken pieces. <code>delimiter //</code> says: until I say otherwise, a statement ends at <code>//</code>. Now the whole <code>create procedure ... end //</code> reaches the server as one statement.</p>`,
+      `# No Python equivalent: this is about how the
+# SQL client splits your file into statements.`),
+    C('a3', ['create procedure give_raise(ip_ssn decimal(9,0), ip_amount decimal(5,0))'],
+      'Name and typed inputs',
+      `<p>Each input has a name and a type, like typed Python parameters. The types match the columns they're compared with: <code>employee.ssn</code> is <code>decimal(9,0)</code> and <code>salary</code> is <code>decimal(5,0)</code>.</p>
+       <p>The <code>ip_</code> prefix means input parameter. It keeps input names different from column names, which matters more than it looks. The Traps tab shows why.</p>`,
+      `def give_raise(ip_ssn: int, ip_amount: int) -> None:`),
+    C('a4', ['sp_main: begin'],
+      'Open the body and give it a label',
+      `<p><code>begin ... end</code> is the procedure's body, like the indented block under a <code>def</code>. <code>sp_main:</code> is a label, a name for this block. You need it so that <code>leave sp_main;</code> can jump out of the block, which ends the procedure.</p>`,
+      `def give_raise(ip_ssn, ip_amount):
+    ...   # the body`),
+    C('a5', ['    if ip_ssn is null or ip_amount is null or ip_amount <= 0 then', '        leave sp_main;', '    end if;'],
+      'Guard clause: reject bad input',
+      `<p>Check the input, and exit early if it's bad. <code>leave sp_main;</code> works like <code>return</code> in a Python function that returns nothing. Note <code>is null</code>: in SQL, <code>= null</code> is never true.</p>
+       <p>SQL's <code>if</code> needs <code>then</code> after the condition and <code>end if;</code> at the end, where Python uses a colon and indentation.</p>`,
+      `if ip_ssn is None or ip_amount is None or ip_amount <= 0:
+    return`),
+    C('a6', ['    if not exists (select * from employee where ssn = ip_ssn) then', '        leave sp_main;', '    end if;'],
+      'Guard clause: the employee must exist',
+      `<p><code>exists (select ...)</code> is true when the subquery finds at least one row. If no employee has this SSN, there's nothing to update, so the procedure leaves.</p>`,
+      `if not any(e.ssn == ip_ssn for e in employee):
+    return`),
+    C('a7', ['    update employee set salary = salary + ip_amount where ssn = ip_ssn;'],
+      'The actual work',
+      `<p>Only now does the procedure change data. The <code>where</code> clause picks exactly one row by its primary key. Forget the <code>where</code> and every employee gets the raise.</p>`,
+      `for e in employee:
+    if e.ssn == ip_ssn:
+        e.salary += ip_amount`),
+    C('a8', ['end //', 'delimiter ;'],
+      'Close the body, restore the marker',
+      `<p><code>end //</code> closes the body, and the <code>//</code> ends the whole create statement. <code>delimiter ;</code> switches back to normal semicolons for the rest of the file.</p>`, ''),
+    C('a9', ['call give_raise(123456789, 1000);'],
+      'Run it',
+      `<p>You run a procedure with <code>call</code>. It returns nothing; it changes the table. Run <code>select salary from employee where ssn = 123456789;</code> before and after: 30000 becomes 31000.</p>`,
+      `give_raise(123456789, 1000)`),
+  ],
+  mistakes: [{ id: 'none', label: 'Correct code' }],
+};
+
+/* Apply a mistake's edits and return display lines: {text, chunk, changed, removed, given}. */
+function codeLines(lesson, mistakeId) {
+  const mk = lesson.mistakes.find(m => m.id === mistakeId) || lesson.mistakes[0];
+  const out = [];
+  lesson.chunks.forEach(ch => ch.lines.forEach((t, i) => {
+    const key = ch.id + ':' + i;
+    const has = mk.edits && Object.prototype.hasOwnProperty.call(mk.edits, key);
+    const nt = has ? mk.edits[key] : t;
+    out.push({ text: nt === null ? t : nt, chunk: ch.id, changed: has && nt !== null, removed: has && nt === null, given: ch.given });
+  }));
+  return out;
+}
+/* The SQL that actually runs (removed lines dropped). Optional rename for testing variants side by side. */
+function codeSQL(lesson, mistakeId, rename) {
+  return codeLines(lesson, mistakeId).filter(l => !l.removed)
+    .map(l => rename ? l.text.split(lesson.name).join(rename) : l.text).join('\n');
+}
+
+/* Pure simulation: no DOM. Each sim returns {steps:[{chunks,title,html,vars}], ...}.
+   Three-valued logic mirrors SQL: comparisons with NULL give null (unknown). */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isN = v => v === null || v === undefined;
+const cmp = (a, op, b) => {
+  if (isN(a) || isN(b)) return null;
+  if (typeof a === 'string' && typeof b === 'string') { a = a.toLowerCase().trimEnd(); b = b.toLowerCase().trimEnd(); }
+  switch (op) {
+    case '=': return a == b;
+    case '<': return a < b;
+    case '<=': return a <= b;
+    case '>': return a > b;
+    case '>=': return a >= b;
+  }
+};
+const and3 = (...x) => x.includes(false) ? false : x.includes(null) ? null : true;
+const or3 = (...x) => x.includes(true) ? true : x.includes(null) ? null : false;
+const not3 = x => x === null ? null : !x;
+const tv = x => x === null ? '<b class="unk">NULL (unknown)</b>' : x ? '<b class="yes">TRUE</b>' : '<b class="no">FALSE</b>';
+const mark = x => x === null ? '<span class="unk">NULL</span>' : x ? '<span class="yes">TRUE</span>' : '<span class="no">FALSE</span>';
+
+const load = w => {
+  const d = DATA[w], o = {};
+  for (const t in d) o[t] = d[t].rows.map(r => Object.fromEntries(d[t].cols.map((c, i) => [c, r[i]])));
+  return o;
+};
+const DEC1 = new Set(['hours']);
+const fv = (v, col) => isN(v) ? 'NULL' : (col && DEC1.has(col)) ? Number(v).toFixed(1) : String(v);
+const lit = (v, kind) => isN(v) ? 'null' : typeof v === 'string' ? `'${v}'` : kind === 'd1' ? Number(v).toFixed(1) : String(v);
+const cell = (v, col) => isN(v) ? '<span class="nul">NULL</span>' : esc(fv(v, col));
+
+/* rows: arrays of values. o.cls: row classes. o.raw: column indexes holding ready-made HTML. o.head: display headers */
+function tbl(cols, rows, o = {}) {
+  const raw = new Set(o.raw || []);
+  const head = (o.head || cols).map(h => `<th>${esc(h)}</th>`).join('');
+  const body = rows.map((r, i) => `<tr${o.cls && o.cls[i] ? ` class="${o.cls[i]}"` : ''}>` + r.map((v, j) => {
+    if (raw.has(j)) return `<td>${v}</td>`;
+    return `<td${typeof v === 'number' ? ' class="n"' : ''}>${cell(v, cols[j])}</td>`;
+  }).join('') + '</tr>').join('');
+  return `<div class="scroll"><table class="data"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+/* How the graders store a row: values joined with #, padded to 15 columns, lowercase, no spaces. */
+const hashRow = vals => {
+  const a = vals.map(v => isN(v) ? '' : fv(v));
+  while (a.length < 15) a.push('');
+  return a.join('#').toLowerCase().replace(/ /g, '');
+};
+function keyCheck(got, want) {
+  const m = new Map();
+  want.forEach(h => m.set(h, (m.get(h) || 0) + 1));
+  const extra = [];
+  got.forEach(h => { if (m.get(h)) m.set(h, m.get(h) - 1); else extra.push(h); });
+  const missing = [];
+  m.forEach((n, h) => { for (let i = 0; i < n; i++) missing.push(h); });
+  return { ok: !extra.length && !missing.length, extra, missing };
+}
+const short = h => h.replace(/#+$/, '');
+function verdict(chk, testLabel) {
+  if (!chk) return '';
+  if (chk.ok) return `<div class="verdict ok"><strong>Matches the grader's answer key for ${esc(testLabel)}.</strong></div>`;
+  const list = (a, w) => a.length ? `<p>${w}: ${a.map(h => `<code>${esc(short(h))}</code>`).join(' ')}</p>` : '';
+  return `<div class="verdict bad"><strong>Doesn't match the answer key for ${esc(testLabel)}.</strong>` +
+    list(chk.missing, 'Rows the key expects but this code doesn\'t produce') + list(chk.extra, 'Rows this code produces that the key doesn\'t have') +
+    `<p class="fine">The grader stores each row as its values joined with #, in lowercase, with spaces removed.</p></div>`;
+}
+
+/* ---------- Fall 2025: view ---------- */
+const FA25V_TESTS = [
+  { id: '100', label: 'Test 100: starting data', setup: '' },
+  { id: '101', label: 'Test 101: ProductX moved to Houston', setup: "update project set plocation = 'Houston' where pnumber = 1;" },
+  { id: '102', label: 'Test 102: customer tech3 deleted', setup: "delete from customer where cid = 'tech3';" },
+];
+function simFallView(testId, mk) {
+  const db = load('fa25'), t = FA25V_TESTS.find(x => x.id === testId);
+  if (testId === '101') db.project.find(p => p.pnumber === 1).plocation = 'Houston';
+  if (testId === '102') db.customer = db.customer.filter(c => c.cid !== 'tech3');
+  const inner = mk === 'inner', star = mk === 'countstar', nonull = mk === 'nonull';
+  const steps = [];
+  const setup = t.setup ? `<p class="setup">Before the view runs, this test changes the data: <code>${esc(t.setup)}</code></p>` : `<p class="setup">This test uses the starting data, unchanged.</p>`;
+  steps.push({ chunks: ['c3'], title: 'Start from every customer', html: setup + `<p>${db.customer.length} customers go in.</p>` + tbl(['cid', 'company', 'location'], db.customer.map(c => [c.cid, c.company, c.location])) });
+
+  const joined = [];
+  db.customer.forEach(c => {
+    const ms = db.project.filter(p => cmp(c.location, '=', p.plocation) === true);
+    if (ms.length) ms.forEach(p => joined.push({ c, p }));
+    else if (!inner) joined.push({ c, p: null });
+  });
+  const dropped = db.customer.filter(c => !joined.some(r => r.c === c)).map(c => c.cid);
+  const jh = inner
+    ? `<p>A plain <code>join</code> keeps only customers with at least one matching project. ${dropped.length ? `These customers disappear here: ${dropped.map(esc).join(', ')}.` : ''}${dropped.includes('tech2') ? ' That includes tech2, whose location is NULL, so the question\'s special case is already lost.' : ''}</p>`
+    : `<p>Each customer is paired with every project in its city. Customers with no match stay as one row with NULL project columns (shaded).</p>`;
+  steps.push({ chunks: ['c4'], title: inner ? 'JOIN keeps only customers with a match' : 'LEFT JOIN attaches the projects in each city', html: jh +
+    tbl(['c.cid', 'c.location', 'p.pnumber', 'p.pname', 'p.plocation'], joined.map(r => [r.c.cid, r.c.location, r.p ? r.p.pnumber : null, r.p ? r.p.pname : null, r.p ? r.p.plocation : null]), { cls: joined.map(r => r.p ? '' : 'dim') }) +
+    `<p>${joined.length} rows after the join.</p>` });
+
+  const groups = [];
+  joined.forEach(r => { let g = groups.find(x => x.c === r.c); if (!g) groups.push(g = { c: r.c, rows: [] }); g.rows.push(r); });
+  groups.forEach(g => { g.n = star ? g.rows.length : g.rows.filter(r => r.p && !isN(r.p.pnumber)).length; });
+  const fn = star ? 'count(*)' : 'count(p.pnumber)';
+  steps.push({ chunks: ['c5', 'c2'], title: 'Group by customer, then count', html:
+    `<p>One group per customer. ${star ? '<code>count(*)</code> counts rows, so a customer with no match still counts 1: its single row of NULLs.' : '<code>count(p.pnumber)</code> skips NULLs, so a customer with no match counts 0.'}</p>` +
+    tbl(['cid', 'location', 'rows', fn], groups.map(g => [g.c.cid, g.c.location, g.rows.length, g.n])) });
+
+  groups.forEach(g => { const a = g.n > 0, b = g.c.location === null; g.a = a; g.b = b; g.keep = nonull ? a : (a || b); });
+  const hcond = nonull ? `<code>${fn} &gt; 0</code>` : `<code>${fn} &gt; 0</code> or <code>location is null</code>`;
+  steps.push({ chunks: ['c6'], title: 'HAVING keeps only some groups', html: `<p>A group stays when ${hcond} is TRUE.</p>` +
+    tbl(['cid', fn, '> 0', ...(nonull ? [] : ['location is null']), 'result'],
+      groups.map(g => [g.c.cid, g.n, mark(g.a), ...(nonull ? [] : [mark(g.b)]), g.keep ? '<b>kept</b>' : 'dropped']),
+      { raw: nonull ? [2, 3] : [2, 3, 4], cls: groups.map(g => g.keep ? 'hit' : 'dim') }) });
+
+  const result = groups.filter(g => g.keep).map(g => [g.c.cid, g.c.company, g.c.location, g.n]);
+  const chk = keyCheck(result.map(hashRow), KEYS.fa25View[testId]);
+  steps.push({ chunks: ['c1'], title: 'What the view returns', html: tbl(['cid', 'company', 'location', 'num_projects'], result) + verdict(chk, 'test ' + testId) });
+  return { steps, result, chk };
+}
+
+/* ---------- Fall 2025: function ---------- */
+const FA25F_TESTS = [['200', null], ['201', 0], ['202', 7], ['203', 2], ['204', 3], ['205', 1], ['206', 12], ['207', 16]];
+function simFallFunction(x, mk) {
+  const db = load('fa25'), steps = [];
+  const v = { ip_fsid: x, v_remaining: null, v_rate: null, v_pnumber: null, v_workload: null };
+  const V = () => ({ ...v });
+  steps.push({ chunks: ['f2'], title: 'Call the function', html: `<p><code>select use_fund_source(${esc(lit(x))});</code> runs the body with <code>ip_fsid</code> = ${esc(fv(x))}.</p>`, vars: V() });
+  steps.push({ chunks: ['f3'], title: 'Declare four empty variables', html: '<p>Every declared variable starts as NULL.</p>', vars: V() });
+  let ret = null, out = false;
+  const row = db.fund_source.find(f => cmp(f.fsid, '=', x) === true) || null;
+  if (mk !== 'noguard') {
+    const a = x === null, b = !row;
+    out = a || b;
+    if (out) ret = 0;
+    steps.push({ chunks: ['f4'], title: out ? 'Guard clause: return 0' : 'Guard clause passes', vars: V(), html:
+      `<p><code>ip_fsid is null</code> is ${tv(a)}.</p><p><code>not exists (select * from fund_source where fsid = ${esc(lit(x))})</code> is ${tv(b)}: ${row ? `fund source ${x} exists.` : 'no row matches.'}</p>` +
+      (out ? '<p>At least one side is TRUE, so the function returns 0 right here.</p>' : '<p>Both sides are FALSE, so the function keeps going.</p>') });
+  }
+  if (!out) {
+    if (row) { v.v_remaining = row.remaining; v.v_rate = row.usage_rate; v.v_pnumber = row.pnumber; }
+    steps.push({ chunks: ['f5'], title: 'Copy the row into the variables', vars: V(), html: row
+      ? '<p>The matching row:</p>' + tbl(['fsid', 'remaining', 'usage_rate', 'pnumber'], [[row.fsid, row.remaining, row.usage_rate, row.pnumber]])
+      : `<p>No row has <code>fsid = ${esc(lit(x))}</code>. The <code>select ... into</code> finds nothing, so the variables keep their NULLs, and MySQL raises warning 1329, <em>No data</em>.</p>` });
+    const an = db.analysis.find(a => cmp(a.pnumber, '=', v.v_pnumber) === true) || null;
+    const raw = an && !isN(an.frequency) && !isN(an.quantity) ? an.frequency * an.quantity : null;
+    v.v_workload = mk === 'noifnull' ? raw : (raw === null ? 0 : raw);
+    const h = an
+      ? `<p>Project ${esc(v.v_pnumber)} has an analysis row:</p>` + tbl(['pnumber', 'title', 'frequency', 'quantity'], [[an.pnumber, an.title, an.frequency, an.quantity]]) + `<p>${an.frequency} × ${an.quantity} = ${raw}, so <code>v_workload</code> = ${raw}.</p>`
+      : `<p>${isN(v.v_pnumber) ? '<code>v_pnumber</code> is NULL, so the lookup matches nothing.' : `Project ${esc(v.v_pnumber)} has no row in <code>analysis</code>.`} The subquery gives NULL.</p>` +
+        (mk === 'noifnull' ? '<p>With no <code>ifnull</code>, <code>v_workload</code> stays NULL.</p>' : '<p><code>ifnull(NULL, 0)</code> turns it into 0.</p>');
+    steps.push({ chunks: ['f6'], title: 'Work out the analysis workload', html: h, vars: V() });
+    ret = [v.v_remaining, v.v_rate, v.v_workload].some(isN) ? null : v.v_remaining - v.v_rate - 10 * v.v_workload;
+    steps.push({ chunks: ['f7'], title: 'Return the result', vars: V(), html:
+      `<p><code>${esc(fv(v.v_remaining))} - ${esc(fv(v.v_rate))} - 10 × ${esc(fv(v.v_workload))}</code> = <b>${esc(fv(ret))}</b></p>` +
+      (ret === null ? '<p>Any arithmetic with NULL gives NULL.</p>' : '') });
+  }
+  const test = FA25F_TESTS.find(t => t[1] === x);
+  const chk = test ? keyCheck([hashRow([ret])], KEYS.fa25Fn[test[0]]) : null;
+  const last = steps[steps.length - 1];
+  last.html += `<p class="ret">The function returns <b>${esc(fv(ret))}</b>.</p>` + (test ? verdict(chk, 'test ' + test[0]) : '');
+  return { steps, ret, chk };
+}
+
+/* ---------- Fall 2025: procedure ---------- */
+const FA25P_TESTS = [
+  { steps: ['300'], args: ['Research', 2, 8, 0], note: 'the grader runs it twice' },
+  { steps: ['301'], args: ['Research', 2, 8, 10] },
+  { steps: ['302', '303'], args: ['Research', 2, 10, 0] },
+  { steps: ['304', '305'], args: ['Research', 3, 10, 5] },
+  { steps: ['306'], args: ['Administration', 10, 10, 0] },
+  { steps: ['307', '308'], args: ['Research', 1, 8, 0] },
+  { steps: ['309', '310'], args: ['Research', 1, 8, 30] },
+  { steps: ['311'], args: ['Research', 2, 5, 0] },
+  { steps: ['312'], args: ['Headquarters', 20, 10, 0] },
+  { steps: ['313'], args: ['Research', 25, 10, 0] },
+  { steps: ['314'], args: ['Research', 2, 10, 5] },
+];
+const FA25P_EXTRA = [
+  { label: 'Extra: NULL department name', args: [null, 2, 8, 0] },
+  { label: "Extra: a department that doesn't exist", args: ['Marketing', 2, 8, 0] },
+  { label: "Extra: another department's project", args: ['Research', 10, 10, 0] },
+  { label: 'Extra: negative rating threshold', args: ['Research', 2, -1, 0] },
+];
+const FA25P_OPTS = {
+  dname: [null, 'Headquarters', 'Administration', 'Research', 'Marketing'],
+  pnumber: [null, 1, 2, 3, 10, 20, 21, 25, 26, 30, 40, 99],
+  rating: [null, -1, 0, 5, 6, 7, 8, 9, 10],
+  hours: [null, -1, 0, 5, 7.5, 10, 20, 30, 40],
+};
+const fa25Call = a => `call prune_bad_interns(${lit(a[0])}, ${lit(a[1])}, ${lit(a[2], 'd1')}, ${lit(a[3], 'd1')});`;
+function simFallProcedure(args, mk) {
+  const [dn, pn, rt, mh] = args, db = load('fa25'), steps = [];
+  let vd = null;
+  const V = () => ({ ip_dname: dn, ip_pnumber: pn, ip_rating_threshold: rt, ip_min_hours: mh, v_dnumber: vd });
+  steps.push({ chunks: ['p2'], title: 'Call the procedure', html: `<p><code>${esc(fa25Call(args))}</code></p><p>The four values land in the four parameters.</p>`, vars: V() });
+  steps.push({ chunks: ['p3'], title: 'Declare v_dnumber', html: '<p>It starts as NULL.</p>', vars: V() });
+  let left = false;
+  const nulls = [['ip_dname', dn], ['ip_pnumber', pn], ['ip_rating_threshold', rt], ['ip_min_hours', mh]].filter(([, x]) => x === null).map(([n]) => n);
+  left = nulls.length > 0;
+  steps.push({ chunks: ['p4'], title: left ? 'Guard 1 fails: leave' : 'Guard 1 passes', vars: V(), html: left
+    ? `<p><code>${nulls.join(', ')}</code> ${nulls.length > 1 ? 'are' : 'is'} NULL, so <code>leave sp_main;</code> ends the procedure. Nothing is deleted.</p>`
+    : '<p>No input is NULL. Continue.</p>' });
+  if (!left) {
+    left = rt < 0 || mh < 0;
+    steps.push({ chunks: ['p5'], title: left ? 'Guard 2 fails: leave' : 'Guard 2 passes', vars: V(), html:
+      `<p><code>${lit(rt, 'd1')} &lt; 0</code> is ${tv(rt < 0)}, and <code>${lit(mh, 'd1')} &lt; 0</code> is ${tv(mh < 0)}.</p>` +
+      (left ? '<p>One of them is negative, so the procedure leaves. Nothing is deleted.</p>' : '<p>Neither is negative. Continue.</p>') });
+  }
+  if (!left) {
+    const d = db.department.find(x => cmp(x.dname, '=', dn) === true) || null;
+    vd = d ? d.dnumber : null;
+    left = !d;
+    steps.push({ chunks: ['p6'], title: d ? 'Guard 3 passes: department found' : 'Guard 3 fails: no such department', vars: V(), html:
+      (d ? `<p>${esc(dn)} is department <b>${d.dnumber}</b>, so <code>v_dnumber</code> = ${d.dnumber}.</p>`
+         : `<p>No department is named ${esc(lit(dn))}. The subquery finds no row, so <code>v_dnumber</code> is NULL and the procedure leaves.</p>`) +
+      tbl(['dname', 'dnumber'], db.department.map(x => [x.dname, x.dnumber]), { cls: db.department.map(x => x === d ? 'hit' : '') }) });
+  }
+  if (!left) {
+    const p = db.project.find(x => cmp(x.pnumber, '=', pn) === true) || null;
+    const ok = mk === 'nobelong' ? !!p : !!(p && cmp(p.dnum, '=', vd) === true);
+    left = !ok;
+    let h = p ? `<p>Project ${pn} is ${esc(p.pname)}, controlled by department ${p.dnum}.</p>` + tbl(['pname', 'pnumber', 'plocation', 'dnum'], [[p.pname, p.pnumber, p.plocation, p.dnum]])
+              : `<p>No project has number ${esc(lit(pn))}.</p>`;
+    if (mk === 'nobelong') h += p ? `<p>This version only checks that the project exists, so it keeps going${p.dnum !== vd ? `, even though department ${p.dnum} isn't department ${vd}` : ''}.</p>` : "<p>The project doesn't exist, so the procedure leaves.</p>";
+    else h += ok ? `<p>${p.dnum} = ${vd}, so the project belongs to ${esc(dn)}. Continue.</p>`
+                 : p ? `<p>${p.dnum} isn't ${vd}. The project belongs to another department, so the procedure leaves. Nothing is deleted.</p>` : '<p>So the procedure leaves. Nothing is deleted.</p>';
+    steps.push({ chunks: ['p7'], title: ok ? 'Guard 4 passes' : 'Guard 4 fails: leave', html: h, vars: V() });
+  }
+  const before = db.interns_in.slice();
+  let deleted = [];
+  if (!left) {
+    const wo = db.works_on.filter(w => cmp(w.pno, '=', pn) === true);
+    const pass = wo.map(w => cmp(w.hours, '>=', mh));
+    const list = wo.filter((w, i) => pass[i] === true).map(w => w.essn);
+    steps.push({ chunks: ['p10'], title: 'Subquery: who works enough hours on this project?', vars: V(), html:
+      `<p>Every <code>works_on</code> row for project ${pn}, checked against <code>hours &gt;= ${lit(mh, 'd1')}</code>:</p>` +
+      tbl(['essn', 'pno', 'hours', `hours >= ${lit(mh, 'd1')}`], wo.map((w, i) => [w.essn, w.pno, w.hours, mark(pass[i])]), { raw: [3], cls: pass.map(x => x === true ? '' : 'dim') }) +
+      `<p>The list: ${list.length ? `<code>(${list.join(', ')})</code>` : 'empty, so no intern can match'}.</p>` });
+    const ev = db.interns_in.map(i => {
+      const a = cmp(i.dnumber, '=', vd), b = cmp(i.rating, '<=', rt), c = list.some(e => e == i.essn);
+      const del = (mk === 'alldepts' ? and3(b, c) : and3(a, b, c)) === true;
+      return { i, a, b, c, del };
+    });
+    deleted = ev.filter(e => e.del).map(e => e.i);
+    const ad = mk === 'alldepts';
+    const cols = ['intern', ad ? 'dnumber' : `dnumber = ${vd}`, `rating <= ${lit(rt, 'd1')}`, 'essn in list'];
+    steps.push({ chunks: ['p8', 'p9', 'p10'], title: 'Check every intern row', vars: V(), html:
+      `<p>A row is deleted only when every condition is TRUE. Each cell shows the comparison with this row's value filled in.${ad ? ' This version has no department condition.' : ''}</p>` +
+      tbl(cols, ev.map(e => [
+        `${esc(e.i.essn)} ${esc(e.i.dependent_name)}${e.del ? ' <b class="del">deleted</b>' : ''}`,
+        ad ? e.i.dnumber : `${esc(fv(e.i.dnumber))} = ${vd} ${mark(e.a)}`,
+        `${esc(fv(e.i.rating))} &lt;= ${lit(rt, 'd1')} ${mark(e.b)}`,
+        mark(e.c)]), { raw: ad ? [0, 2, 3] : [0, 1, 2, 3], cls: ev.map(e => e.del ? 'gone' : '') }) +
+      `<p>${deleted.length ? `${deleted.length} row${deleted.length > 1 ? 's' : ''} deleted.` : 'No row passes every condition, so nothing is deleted.'}</p>` });
+    db.interns_in = db.interns_in.filter(i => !deleted.includes(i));
+  }
+  const final = db.interns_in.map(i => [i.essn, i.dependent_name, i.dnumber, i.rating]);
+  const test = FA25P_TESTS.find(t => t.args.every((a, i) => a === args[i]));
+  const chk = test ? keyCheck(final.map(hashRow), KEYS.fa25Proc[test.steps[0]]) : null;
+  steps.push({ chunks: ['p11'], title: 'interns_in after the call', html:
+    `<p>This is what the grader captures: the whole table after the call. ${deleted.length ? 'Struck-through rows were deleted.' : 'Nothing changed.'}</p>` +
+    tbl(['essn', 'dependent_name', 'dnumber', 'rating'], before.map(i => [i.essn, i.dependent_name, i.dnumber, i.rating]), { cls: before.map(i => deleted.includes(i) ? 'gone' : '') }) +
+    (test ? verdict(chk, 'test ' + test.steps.join(' and ')) : '') });
+  return { steps, final, chk };
+}
+
+/* ---------- Spring 2026: procedure ---------- */
+const SP26P_TESTS = [
+  { step: '20', calls: [[5, 7, 38]], must: true },
+  { step: '21', calls: [[null, 3, 37]] },
+  { step: '22', calls: [[1, 3, 0], [1, 3, -1]] },
+  { step: '23', calls: [[1, 4, 37], [9, 3, 37]] },
+  { step: '24', calls: [[1, 3, 1]] },
+  { step: '25', calls: [[1, 3, 2]] },
+  { step: '26', setup: true, calls: [[1, 3, 37]] },
+  { step: '27', setup: true, calls: [[1, 8, 37]] },
+  { step: '28', setup: true, calls: [[4, 0, 37]] },
+  { step: '29', setup: true, calls: [[1, 12, 37]] },
+  { step: '30', calls: [[1, 12, 37]] },
+  { step: '31', calls: [[1, 3, null]] },
+  { step: '32', calls: [[1, null, 37]] },
+];
+const SP26P_OPTS = {
+  dnumber: [null, 1, 4, 5, 6, 9],
+  bcode: [null, 0, 3, 4, 6, 7, 8, 9, 10, 12],
+  fsid: [null, -1, 0, 1, 2, 5, 12, 16, 33, 35, 36, 37, 38, 99],
+};
+const spCall = c => `call sp_update_budget_fsid(${lit(c[0])}, ${lit(c[1])}, ${lit(c[2])});`;
+function simSpringProcedure(calls, setup, mk, step) {
+  const db = load('sp26'), steps = [];
+  if (setup) db.fund_source.push({ fsid: 37, remaining: 0, usage_rate: 0, pnumber: null });
+  const start = db.budget.map(b => ({ ...b }));
+  calls.forEach(([dn, bc, fs], k) => {
+    const pre = calls.length > 1 ? `Call ${k + 1} of ${calls.length}: ` : '';
+    const V = () => ({ ip_dnumber: dn, ip_bcode: bc, ip_fsid: fs });
+    const leaveTxt = '<p>The procedure leaves. The budget table is unchanged.</p>';
+    steps.push({ chunks: ['s2'], title: pre + 'Call the procedure', vars: V(), html:
+      (k === 0 && setup ? '<p class="setup">Before the call, this test runs <code>insert into fund_source values (37, 0, 0, null);</code> so fund source 37 exists.</p>' : '') +
+      `<p><code>${esc(spCall([dn, bc, fs]))}</code></p>` });
+    const g1 = dn === null || bc === null;
+    steps.push({ chunks: ['s3'], title: pre + (g1 ? 'Guard 1 fails: leave' : 'Guard 1 passes'), vars: V(), html:
+      `<p><code>ip_dnumber is null</code> is ${tv(dn === null)}, and <code>ip_bcode is null</code> is ${tv(bc === null)}.</p>` + (g1 ? leaveTxt : '<p>Continue.</p>') });
+    if (g1) return;
+    const c2 = mk === 'rejectnull' ? or3(fs === null, cmp(fs, '<=', 0)) : mk === 'lt' ? cmp(fs, '<', 0) : cmp(fs, '<=', 0);
+    const c2t = mk === 'rejectnull' ? 'ip_fsid is null or ip_fsid <= 0' : mk === 'lt' ? 'ip_fsid < 0' : 'ip_fsid <= 0';
+    steps.push({ chunks: ['s4'], title: pre + (c2 === true ? 'Guard 2 fails: leave' : 'Guard 2 passes'), vars: V(), html:
+      `<p><code>${esc(c2t)}</code> is ${tv(c2)}.</p>` +
+      (c2 === null ? '<p>Comparing NULL with 0 gives unknown, and <code>if</code> only runs its body when the condition is TRUE. So the procedure does <em>not</em> leave.</p>' : '') +
+      (c2 === true ? leaveTxt : '<p>Continue.</p>') });
+    if (c2 === true) return;
+    const cu = db.customer.find(c => cmp(c.fsid, '=', fs) === true);
+    steps.push({ chunks: ['s5'], title: pre + (cu ? 'Guard 3 fails: a customer uses it' : 'Guard 3 passes'), vars: V(), html: cu
+      ? `<p>Customer ${esc(cu.cid)} already uses fund source ${fs}:</p>` + tbl(['cid', 'company', 'fsid'], [[cu.cid, cu.company, cu.fsid]]) + leaveTxt
+      : `<p>No customer has <code>fsid = ${esc(lit(fs))}</code>${fs === null ? ', because a comparison with NULL never matches' : ''}. Continue.</p>` });
+    if (cu) return;
+    const ob = db.budget.find(b => cmp(b.fsid, '=', fs) === true && not3(and3(cmp(b.dnumber, '=', dn), cmp(b.bcode, '=', bc))) === true);
+    steps.push({ chunks: ['s6'], title: pre + (ob ? 'Guard 4 fails: another budget uses it' : 'Guard 4 passes'), vars: V(), html: ob
+      ? `<p>Budget (${ob.dnumber}, ${ob.bcode}) already uses fund source ${fs}:</p>` + tbl(['dnumber', 'bcode', 'balance', 'fsid'], [[ob.dnumber, ob.bcode, ob.balance, ob.fsid]]) + leaveTxt
+      : `<p>No other budget has <code>fsid = ${esc(lit(fs))}</code>. Continue.</p>` });
+    if (ob) return;
+    const fsr = db.fund_source.find(f => cmp(f.fsid, '=', fs) === true);
+    const target = db.budget.find(b => cmp(b.dnumber, '=', dn) === true && cmp(b.bcode, '=', bc) === true);
+    const tgt = target ? `budget (${dn}, ${bc})` : null;
+    const noRow = `<p>No budget has dnumber ${esc(lit(dn))} and bcode ${esc(lit(bc))}, so the update changes 0 rows. No error, no change.</p>`;
+    if (fsr) {
+      const old = target ? target.fsid : null;
+      if (target) target.fsid = fs;
+      steps.push({ chunks: ['s7'], title: pre + 'Fund source exists: update', vars: V(), html:
+        `<p>Fund source ${fs} exists, so the first branch runs.</p>` + (target ? `<p>${tgt}: fsid ${esc(fv(old))} becomes <b>${fs}</b>.</p>` : noRow) });
+    } else if (mk === 'noelse') {
+      steps.push({ chunks: ['s7', 's8'], title: pre + 'Fund source not found, and there is no else', vars: V(), html:
+        `<p>No fund source matches <code>fsid = ${esc(lit(fs))}</code>, and this version has no <code>else</code> branch, so nothing happens.</p>` });
+    } else {
+      const old = target ? target.fsid : null;
+      if (target) target.fsid = null;
+      steps.push({ chunks: ['s8'], title: pre + 'Fund source not found: store NULL', vars: V(), html:
+        `<p>No fund source matches <code>fsid = ${esc(lit(fs))}</code>${fs === null ? ' (NULL never matches)' : ''}, so the <code>else</code> branch runs.</p>` +
+        (target ? `<p>${tgt}: fsid ${esc(fv(old))} becomes <b>NULL</b>${old === null ? ', which is what it already was' : ''}.</p>` : noRow) });
+    }
+  });
+  const final = db.budget.map(b => [b.dnumber, b.bcode, b.balance, b.fsid]);
+  const changed = db.budget.map((b, i) => b.fsid !== start[i].fsid);
+  const t = step ? SP26P_TESTS.find(x => x.step === step) : null;
+  const chk = t ? keyCheck(final.map(hashRow), KEYS.sp26Proc[step]) : null;
+  steps.push({ chunks: ['s9'], title: 'budget after the call' + (calls.length > 1 ? 's' : ''), html:
+    `<p>This is what the grader captures: the whole table. ${changed.some(x => x) ? 'The changed row is highlighted.' : 'Nothing changed.'}</p>` +
+    tbl(['dnumber', 'bcode', 'balance', 'fsid'], final, { cls: changed.map(c => c ? 'hit' : '') }) +
+    (t ? verdict(chk, 'test ' + step) + (t.must ? '<p class="fine">Test 20 is the must-pass test: if it fails, every other procedure test scores 0.</p>' : '') : '') });
+  return { steps, final, chk };
+}
+
+/* ---------- Spring 2026: function ---------- */
+const SP26F_TESTS = [
+  { step: '40', label: 'Test 40: starting data', setup: '' },
+  { step: '41', label: 'Test 41: every time frame 1 hour longer', setup: 'update time_frames set duration = duration + 1;' },
+  { step: '42', label: "Test 42: one of 555667777's frames lasts 12 hours", setup: 'update time_frames set duration = 12 where ssn = 555667777 and start_hour = 9;' },
+  { step: '43', label: 'Test 43: everyone works in the office', setup: 'delete from time_frames; delete from remote_access; then 7 rows are inserted into in_office.' },
+  { step: '44', label: 'Test 44: everyone works remotely', setup: 'delete from in_office; then 10 rows are inserted into remote_access and 10 into time_frames.' },
+];
+function springDb(step) {
+  const db = load('sp26');
+  if (step === '41') db.time_frames.forEach(t => { t.duration += 1; });
+  if (step === '42') db.time_frames.forEach(t => { if (t.ssn === 555667777 && t.start_hour === 9) t.duration = 12; });
+  if (step === '43') {
+    db.time_frames = []; db.remote_access = [];
+    [[666884444, 'Main', '15-A'], [888665555, 'Computing', '22-B'], [987654321, 'Research', '5-C'], [712039854, 'Main', '33-D'],
+     [555667777, 'Security', '12-A'], [555778888, 'Computing', '18-B'], [556001111, 'Research', '7-A']]
+      .forEach(([ssn, building, room]) => db.in_office.push({ ssn, building, room }));
+  }
+  if (step === '44') {
+    db.in_office = [];
+    [[123456789, 9, 8], [333445555, 10, 6], [453453453, 8, 7], [987987987, 7, 9], [999887777, 11, 5], [111223333, 14, 4],
+     [444556666, 12, 6], [222334455, 8, 8], [555990000, 10, 5], [555889999, 9, 7]]
+      .forEach(([ssn, start_hour, duration]) => {
+        db.remote_access.push({ ssn, ip_address: null, user_account: null });
+        db.time_frames.push({ ssn, start_hour, duration });
+      });
+  }
+  return db;
+}
+function workMode(db, ssn, mk, steps) {
+  const say = s => { if (steps) steps.push(s); };
+  const V = () => ({ ip_ssn: ssn });
+  say({ chunks: ['w2'], title: 'Call the function', html: `<p><code>select fn_employee_work_mode(${esc(lit(ssn))});</code></p>`, vars: V() });
+  const emp = db.employee.find(e => cmp(e.ssn, '=', ssn) === true);
+  const g = ssn === null || !emp;
+  say({ chunks: ['w3'], title: g ? 'Guard: return NULL' : 'Guard passes', vars: V(), html:
+    `<p><code>ip_ssn is null</code> is ${tv(ssn === null)}, and <code>not exists (... employee ...)</code> is ${tv(!emp)}${emp ? `: ${esc(emp.fname)} ${esc(emp.lname)} exists` : ''}.</p>` +
+    (g ? '<p>So the function returns NULL.</p>' : '<p>Continue.</p>') });
+  if (g) return null;
+  const remote = db.remote_access.some(r => r.ssn === ssn);
+  say({ chunks: ['w4'], title: remote ? 'Works remotely' : 'Not in remote_access', html: `<p><code>exists (select * from remote_access where ssn = ${ssn})</code> is ${tv(remote)}.</p>`, vars: V() });
+  if (remote) {
+    const fr = db.time_frames.filter(t => t.ssn === ssn);
+    const ends = fr.map(t => t.start_hour + t.duration);
+    const s = Math.min(...fr.map(t => t.start_hour));
+    const e = mk === 'maxmax' ? Math.max(...fr.map(t => t.start_hour)) + Math.max(...fr.map(t => t.duration))
+            : mk === 'maxstart' ? Math.max(...fr.map(t => t.start_hour)) : Math.max(...ends);
+    const out = `remote - window ${s}-${e}`;
+    const how = mk === 'maxmax' ? `<p>This version adds the largest start (${Math.max(...fr.map(t => t.start_hour))}) to the longest duration (${Math.max(...fr.map(t => t.duration))}), which gives ${e}.</p>`
+              : mk === 'maxstart' ? `<p>This version uses the latest <em>start</em> as the end: ${e}.</p>`
+              : `<p>Earliest start: <b>${s}</b>. Latest end: <b>${e}</b>.</p>`;
+    say({ chunks: ['w5'], title: 'Build the window string', vars: V(), html:
+      `<p>This employee's time frames, with each frame's end worked out:</p>` +
+      tbl(['start_hour', 'duration', 'start_hour + duration'], fr.map((t, i) => [t.start_hour, t.duration, ends[i]])) + how +
+      `<p><code>concat('remote - window ', ${s}, '-', ${e})</code> gives <b>${esc(out)}</b>.</p>` });
+    return out;
+  }
+  const off = db.in_office.some(o => o.ssn === ssn);
+  say({ chunks: ['w6'], title: off ? 'Works in the office' : 'In neither table', vars: V(), html:
+    `<p><code>exists (select * from in_office where ssn = ${ssn})</code> is ${tv(off)}.</p>` + (off ? "<p>Return <b>in_office - window NA</b>.</p>" : '') });
+  if (off) return 'in_office - window NA';
+  say({ chunks: ['w7'], title: 'Fall through: return NULL', html: '<p>Neither table has this employee.</p>', vars: V() });
+  return null;
+}
+const SP26F_INPUTS = db => [...db.employee.map(e => e.ssn).sort((a, b) => a - b), null, 111111111];
+function simSpringFunction(step, ssn, mk) {
+  const db = springDb(step), steps = [];
+  const ret = workMode(db, ssn, mk, steps);
+  const key = KEYS.sp26Fn[step];
+  const h = hashRow([ssn, ret]);
+  const ok = key.includes(h);
+  steps[steps.length - 1].html += `<p class="ret">The function returns <b>${esc(fv(ret))}</b>.</p>` +
+    (ok ? `<div class="verdict ok"><strong>Matches the grader's answer key for test ${step}.</strong></div>`
+        : `<div class="verdict bad"><strong>Doesn't match the answer key for test ${step}.</strong><p>The key expects <code>${esc(short(key.find(k => k.split('#')[0] === (ssn === null ? '' : String(ssn))) || ''))}</code>.</p></div>`);
+  return { steps, ret };
+}
+function springFunctionAll(step, mk) {
+  const db = springDb(step);
+  const rows = SP26F_INPUTS(db).map(ssn => [ssn, workMode(db, ssn, mk, null)]);
+  const chk = keyCheck(rows.map(hashRow), KEYS.sp26Fn[step]);
+  const keyset = KEYS.sp26Fn[step];
+  return { rows, chk, okRow: rows.map(r => keyset.includes(hashRow(r))) };
+}
+
+/* ---------- Concepts: NULL playground ---------- */
+function nullTable(x) {
+  const r = [];
+  const lt0 = cmp(x, '<=', 0);
+  r.push(['x <= 0', mark(lt0), x === null ? 'Any comparison with NULL is unknown.' : '']);
+  r.push(['x > 0', mark(cmp(x, '>', 0)), '']);
+  r.push(['not (x > 0)', mark(not3(cmp(x, '>', 0))), x === null ? 'NOT of unknown is still unknown.' : '']);
+  r.push(['x = null', mark(null), 'Always unknown, even when x is NULL. Never write this.']);
+  r.push(['x is null', mark(x === null), 'The right way to test for NULL.']);
+  r.push(['x + 1', isN(x) ? '<span class="nul">NULL</span>' : String(x + 1), x === null ? 'Math with NULL gives NULL.' : '']);
+  r.push(['ifnull(x, 0)', isN(x) ? '0' : String(x), 'Swaps a NULL for a default.']);
+  r.push(["concat('x is ', x)", isN(x) ? '<span class="nul">NULL</span>' : esc(`x is ${x}`), x === null ? 'One NULL piece makes the whole string NULL.' : '']);
+  r.push(['if x <= 0 then leave ...', lt0 === true ? '<b class="no">leaves</b>' : '<b class="yes">keeps going</b>', lt0 === null ? 'IF runs its body only on TRUE. Unknown counts as not TRUE.' : '']);
+  r.push(['where x <= 0 (in a select)', lt0 === true ? 'row kept' : 'row filtered out', lt0 === null ? 'WHERE also keeps only TRUE rows.' : '']);
+  return r;
+}
+
+return { DATA, KEYS, LESSONS, ANATOMY, codeLines, codeSQL, esc, tbl, fv, lit, isN, load, hashRow, keyCheck, mark, FA25V_TESTS, FA25F_TESTS, FA25P_TESTS, FA25P_EXTRA, FA25P_OPTS, SP26P_TESTS, SP26P_OPTS, SP26F_TESTS, SP26F_INPUTS, simFallView, simFallFunction, simFallProcedure, simSpringProcedure, simSpringFunction, springFunctionAll, springDb, nullTable, fa25Call, spCall };
+})();
+
+</script>
+<script>
+{
+const C = CORE;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = C.esc;
+
+/* ---------- syntax colouring ---------- */
+const SQLKW = new Set(('select from where and or not in is null exists create replace view function procedure returns return deterministic ' +
+  'begin end declare set if then else elseif leave call drop delimiter as left join on group by having count min max sum ifnull concat ' +
+  'update delete insert into values int integer decimal varchar char default distinct order union all').split(' '));
+const PYKW = new Set('def return if else elif for in not and or is None True False import from print any next sum min max len'.split(' '));
+function hl(line, py) {
+  const kw = py ? PYKW : SQLKW;
+  const re = py ? /(#.*$)|(f?'[^']*'|"[^"]*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z_0-9]*)|([^'"#A-Za-z_\d]+|.)/g
+               : /()('[^']*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z_0-9]*)|([^'A-Za-z_\d]+|.)/g;
+  return line.replace(re, (m, com, s, n, w, o) => {
+    if (com) return `<span class="c">${esc(com)}</span>`;
+    if (s) return `<span class="s">${esc(s)}</span>`;
+    if (n) return `<span class="d">${n}</span>`;
+    if (w) return kw.has(py ? w : w.toLowerCase()) ? `<span class="k">${w}</span>` : esc(w);
+    return esc(o);
+  });
+}
+const lineSpans = (src, py) => src.split('\n').map(l => `<span class="l">${hl(l, py) || ' '}</span>`).join('');
+const pyBlock = src => src ? `<p class="pyl">The same idea in Python</p><pre class="py">${lineSpans(src, true)}</pre>` : '';
+const excerpt = lines => `<pre class="ex">${lines.map(l => `<span class="l${l.removed ? ' removed' : l.changed ? ' changed' : ''}">${hl(l.text) || ' '}</span>`).join('')}</pre>`;
+const showVal = v => v === null || v === undefined ? '<span class="nul">NULL</span>' : typeof v === 'string' ? esc(`'${v}'`) : esc(String(v));
+const varsBox = v => `<div class="vars"><span class="vt">Values right now</span>${Object.entries(v).map(([k, x]) => `<span class="var"><code>${esc(k)}</code> = ${showVal(x)}</span>`).join('')}</div>`;
+
+/* ---------- tabs on the URL hash ---------- */
+const TABS = ['start', 'concepts', 'database', 'fall-view', 'fall-function', 'fall-procedure', 'spring-procedure', 'spring-function', 'traps', 'practice'];
+function showTab() {
+  const h = location.hash.slice(1), id = TABS.includes(h) ? h : 'start';
+  $$('section[data-tab]').forEach(s => { s.hidden = s.dataset.tab !== id; });
+  $$('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + id ? 'page' : 'false'));
+  const cur = $('.tabs a[aria-current="page"]');
+  if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+addEventListener('hashchange', () => {
+  showTab();
+  const top = $('#tabbar').offsetTop;
+  if (scrollY > top) scrollTo({ top });
+});
+showTab();
+
+/* ---------- select helpers ---------- */
+const enc = v => v === null ? 'null' : String(v);
+const dec = s => s === 'null' ? null : (/^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s);
+function sel(id, label, groups) {
+  const opt = ([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  const inner = groups.map(g => Array.isArray(g[1]) ? `<optgroup label="${esc(g[0])}">${g[1].map(opt).join('')}</optgroup>` : opt(g)).join('');
+  return `<label class="ctl"><span>${esc(label)}</span><select id="${id}">${inner}</select></label>`;
+}
+const valsOpts = (arr, fmt) => arr.map(v => [enc(v), v === null ? 'NULL' : fmt ? fmt(v) : String(v)]);
+
+/* ---------- run configs: controls, simulator call, official tests ---------- */
+const RUN = {
+  'fall-view': {
+    controls: p => sel(p + 'test', 'Grader test', C.FA25V_TESTS.map(t => [t.id, t.label])),
+    exec: (p, mk) => C.simFallView($('#' + p + 'test').value, mk),
+    official: mk => C.FA25V_TESTS.filter(t => !C.simFallView(t.id, mk).chk.ok).map(t => t.id),
+  },
+  'fall-function': {
+    controls: p => sel(p + 'x', 'Input', [
+      ['Grader tests', C.FA25F_TESTS.map(([s, x]) => [enc(x), `Test ${s}: use_fund_source(${C.lit(x)})`])],
+      ['Other fund sources', [5, 8, 11, 13, 17, 23, 29, 99].map(x => [enc(x), `use_fund_source(${x})${x === 99 ? ', no such fund source' : ''}`])]]),
+    exec: (p, mk) => C.simFallFunction(dec($('#' + p + 'x').value), mk),
+    compare: (p, mk) => C.simFallFunction(dec($('#' + p + 'x').value), 'none'),
+    isOfficial: p => C.FA25F_TESTS.some(t => enc(t[1]) === $('#' + p + 'x').value),
+    official: mk => C.FA25F_TESTS.filter(([s, x]) => !C.simFallFunction(x, mk).chk.ok).map(t => t[0]),
+  },
+  'fall-procedure': {
+    controls: p => sel(p + 'call', 'Call', [
+      ['Grader tests', C.FA25P_TESTS.map((t, i) => ['T' + i, `Test ${t.steps.join(' and ')}: ${C.fa25Call(t.args).replace('call prune_bad_interns', '').replace(';', '')}`])],
+      ['Extra cases, not in the grader', C.FA25P_EXTRA.map((e, i) => ['E' + i, e.label])],
+      ['Your own', [['custom', 'Build your own call']]]]) +
+      `<div class="custom" hidden>${sel(p + 'dn', 'ip_dname', valsOpts(C.FA25P_OPTS.dname, v => `'${v}'`))}${sel(p + 'pn', 'ip_pnumber', valsOpts(C.FA25P_OPTS.pnumber))}` +
+      `${sel(p + 'rt', 'ip_rating_threshold', valsOpts(C.FA25P_OPTS.rating, v => v.toFixed(1)))}${sel(p + 'mh', 'ip_min_hours', valsOpts(C.FA25P_OPTS.hours, v => v.toFixed(1)))}</div>`,
+    args: p => {
+      const v = $('#' + p + 'call').value;
+      if (v[0] === 'T') return C.FA25P_TESTS[+v.slice(1)].args;
+      if (v[0] === 'E') return C.FA25P_EXTRA[+v.slice(1)].args;
+      return ['dn', 'pn', 'rt', 'mh'].map(k => dec($('#' + p + k).value));
+    },
+    exec: (p, mk) => C.simFallProcedure(RUN['fall-procedure'].args(p), mk),
+    compare: (p) => C.simFallProcedure(RUN['fall-procedure'].args(p), 'none'),
+    isOfficial: p => $('#' + p + 'call').value[0] === 'T',
+    official: mk => C.FA25P_TESTS.filter(t => !C.simFallProcedure(t.args, mk).chk.ok).map(t => t.steps.join(' and ')),
+  },
+  'spring-procedure': {
+    controls: p => sel(p + 'test', 'Grader test', [
+      ['Grader tests', C.SP26P_TESTS.map((t, i) => ['T' + i, `Test ${t.step}: ${t.calls.map(c => `(${c.map(C.lit).join(', ')})`).join(' then ')}${t.setup ? ', fund source 37 added' : ''}${t.must ? ', must pass' : ''}`])],
+      ['Your own', [['custom', 'Build your own call']]]]) +
+      `<div class="custom" hidden>${sel(p + 'dn', 'ip_dnumber', valsOpts(C.SP26P_OPTS.dnumber))}${sel(p + 'bc', 'ip_bcode', valsOpts(C.SP26P_OPTS.bcode))}${sel(p + 'fs', 'ip_fsid', valsOpts(C.SP26P_OPTS.fsid))}` +
+      `<label class="chk"><input type="checkbox" id="${p}s37"> Insert fund source 37 first, as tests 26 to 29 do</label></div>`,
+    pick: p => {
+      const v = $('#' + p + 'test').value;
+      if (v[0] === 'T') { const t = C.SP26P_TESTS[+v.slice(1)]; return { calls: t.calls, setup: !!t.setup, step: t.step }; }
+      return { calls: [['dn', 'bc', 'fs'].map(k => dec($('#' + p + k).value))], setup: $('#' + p + 's37').checked, step: null };
+    },
+    exec: (p, mk) => { const q = RUN['spring-procedure'].pick(p); return C.simSpringProcedure(q.calls, q.setup, mk, q.step); },
+    compare: (p) => { const q = RUN['spring-procedure'].pick(p); return C.simSpringProcedure(q.calls, q.setup, 'none', null); },
+    isOfficial: p => $('#' + p + 'test').value[0] === 'T',
+    official: mk => C.SP26P_TESTS.filter(t => !C.simSpringProcedure(t.calls, !!t.setup, mk, t.step).chk.ok).map(t => t.step),
+  },
+  'spring-function': {
+    controls: p => sel(p + 'scn', 'Grader test', C.SP26F_TESTS.map(t => [t.step, t.label])) +
+      sel(p + 'ssn', 'Employee', C.SP26F_INPUTS(C.springDb('40')).map(s => {
+        const e = s && C.DATA.sp26.employee.rows.find(r => r[2] === s);
+        return [enc(s), s === null ? 'NULL' : e ? `${s} (${e[0]} ${e[1]})` : `${s} (nobody)`];
+      })),
+    exec: (p, mk) => C.simSpringFunction($('#' + p + 'scn').value, dec($('#' + p + 'ssn').value), mk),
+    official: mk => C.SP26F_TESTS.filter(t => !C.springFunctionAll(t.step, mk).chk.ok).map(t => t.step),
+    extra: (p, mk) => {
+      const step = $('#' + p + 'scn').value, all = C.springFunctionAll(step, mk), t = C.SP26F_TESTS.find(x => x.step === step);
+      const good = all.okRow.filter(Boolean).length;
+      return `<h4>The whole grader query for this test</h4>` +
+        (t.setup ? `<p class="setup">Before it runs: <code>${esc(t.setup)}</code></p>` : '') +
+        `<p>The grader runs the function for every employee, plus NULL and 111111111. <strong>${good} of ${all.rows.length}</strong> rows match the answer key. Select a row to trace it.</p>` +
+        `<div class="scroll"><table class="data pick"><thead><tr><th>ssn</th><th>fn_employee_work_mode(ssn)</th><th>key</th></tr></thead><tbody>` +
+        all.rows.map((r, i) => `<tr data-ssn="${enc(r[0])}" tabindex="0" class="${all.okRow[i] ? '' : 'bad'}"><td class="n">${r[0] === null ? '<span class="nul">NULL</span>' : r[0]}</td><td>${r[1] === null ? '<span class="nul">NULL</span>' : esc(r[1])}</td><td>${all.okRow[i] ? '<span class="yes">match</span>' : '<span class="no">wrong</span>'}</td></tr>`).join('') +
+        `</tbody></table></div>`;
+    },
+  },
+};
+
+/* ---------- the code workbench ---------- */
+function bench(root, lesson, run) {
+  const p = root.dataset.prefix;
+  root.innerHTML = `
+    <div class="listing">
+      <div class="lhead"><span><i class="sw on"></i>pink: the part being explained or run</span><span><i class="sw given"></i>faded: comes with the template</span>${run ? '<span><i class="sw changed"></i>orange: changed by the mistake you picked</span>' : ''}</div>
+      <div class="code" id="${p}code"></div>
+    </div>
+    <div class="side">
+      ${run ? `<div class="seg"><button type="button" data-mode="explain" aria-pressed="true">Explain each part</button><button type="button" data-mode="run" aria-pressed="false">Run a test</button></div>` : ''}
+      <div class="pane explain">
+        <div class="stepnav"><button type="button" class="prev">Previous</button><span class="count"></span><button type="button" class="next">Next</button></div>
+        <div class="card"></div>
+      </div>
+      ${run ? `<div class="pane run" hidden>
+        <div class="controls">${run.controls(p)}${sel(p + 'mk', 'Code version', lesson.mistakes.map(m => [m.id, m.label]))}</div>
+        <p class="caught"></p>
+        <div class="stepnav"><button type="button" class="prev">Previous</button><span class="count"></span><button type="button" class="next">Next</button><button type="button" class="end">Jump to result</button></div>
+        <div class="card"></div>
+        <div class="extra"></div>
+      </div>` : ''}
+    </div>`;
+  const code = $('.code', root), st = { mode: 'explain', i: 0, mk: 'none', res: null, s: 0 };
+  const drawCode = (mk, active) => {
+    code.innerHTML = '<div class="inner">' + C.codeLines(lesson, mk).map((l, n) => `<div class="ln${l.given ? ' given' : ''}${l.changed ? ' changed' : ''}${l.removed ? ' removed' : ''}${active.includes(l.chunk) ? ' on' : ''}" data-chunk="${l.chunk}"><span class="no">${n + 1}</span><code>${hl(l.text) || ' '}</code></div>`).join('') + '</div>';
+    const on = $('.ln.on', code);
+    if (on && code.scrollHeight > code.clientHeight) code.scrollTop = Math.max(0, on.offsetTop - code.clientHeight / 3);
+  };
+  const ex = $('.pane.explain', root);
+  function drawExplain() {
+    const ch = lesson.chunks[st.i];
+    drawCode('none', [ch.id]);
+    $('.count', ex).textContent = `Part ${st.i + 1} of ${lesson.chunks.length}`;
+    $('.prev', ex).disabled = st.i === 0;
+    $('.next', ex).disabled = st.i === lesson.chunks.length - 1;
+    $('.card', ex).innerHTML = `<h3>${esc(ch.title)}${ch.given ? ' <span class="tag">from the template</span>' : ''}</h3>` +
+      excerpt(C.codeLines(lesson, 'none').filter(l => l.chunk === ch.id)) + ch.body + pyBlock(ch.py);
+  }
+  $('.prev', ex).onclick = () => { st.i--; drawExplain(); };
+  $('.next', ex).onclick = () => { st.i++; drawExplain(); };
+  code.addEventListener('click', e => {
+    const ln = e.target.closest('.ln'); if (!ln || st.mode !== 'explain') return;
+    st.i = lesson.chunks.findIndex(c => c.id === ln.dataset.chunk); drawExplain();
+  });
+  drawExplain();
+  if (!run) return;
+  const rp = $('.pane.run', root);
+  function drawStep() {
+    const step = st.res.steps[st.s];
+    drawCode(st.mk, step.chunks);
+    $('.count', rp).textContent = `Step ${st.s + 1} of ${st.res.steps.length}`;
+    $('.prev', rp).disabled = st.s === 0;
+    $('.next', rp).disabled = $('.end', rp).disabled = st.s === st.res.steps.length - 1;
+    $('.card', rp).innerHTML = `<h3>${esc(step.title)}</h3>` + excerpt(C.codeLines(lesson, st.mk).filter(l => step.chunks.includes(l.chunk))) +
+      step.html + (step.vars ? varsBox(step.vars) : '') + (st.s === st.res.steps.length - 1 ? st.note : '');
+  }
+  function rerun() {
+    st.mk = $('#' + p + 'mk').value;
+    const cust = $('.custom', rp), pickEl = $('#' + p + 'call') || $('#' + p + 'test');
+    if (cust) cust.hidden = !pickEl || pickEl.value !== 'custom';
+    st.res = run.exec(p, st.mk); st.s = 0; st.note = '';
+    if (run.compare && st.mk !== 'none' && !run.isOfficial(p)) {
+      const good = run.compare(p, st.mk);
+      const same = JSON.stringify(good.final || good.ret) === JSON.stringify(st.res.final || st.res.ret);
+      st.note = same ? `<div class="verdict ok"><strong>Same result as the correct code for this input.</strong> This mistake only shows up on other inputs.</div>`
+                     : `<div class="verdict bad"><strong>The correct code gives a different result here.</strong>${good.final ? `<p>Correct code leaves:</p>` + C.tbl(lesson.name === 'prune_bad_interns' ? ['essn', 'dependent_name', 'dnumber', 'rating'] : ['dnumber', 'bcode', 'balance', 'fsid'], good.final) : `<p>Correct code returns <b>${showVal(good.ret)}</b>.</p>`}</div>`;
+    }
+    const caught = st.mk === 'none' ? [] : run.official(st.mk);
+    $('.caught', rp).innerHTML = st.mk === 'none' ? 'This is the solution as written. It passes every grader test.'
+      : caught.length ? `The grader catches this mistake in test${caught.length > 1 ? 's' : ''} <strong>${caught.join(', ')}</strong>.`
+      : `<strong>No grader test catches this mistake</strong>, so it would still score full points. Try the extra case about another department's project to see the damage.`;
+    if (run.extra) $('.extra', rp).innerHTML = run.extra(p, st.mk);
+    if (st.mode === 'run') drawStep();
+  }
+  $('.prev', rp).onclick = () => { st.s--; drawStep(); };
+  $('.next', rp).onclick = () => { st.s++; drawStep(); };
+  $('.end', rp).onclick = () => { st.s = st.res.steps.length - 1; drawStep(); };
+  $$('select, input', $('.controls', rp)).forEach(el => el.addEventListener('change', rerun));
+  $('.extra', rp).addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-ssn]'); if (!tr) return;
+    $('#' + p + 'ssn').value = tr.dataset.ssn; rerun(); $('.card', rp).scrollIntoView({ block: 'nearest' });
+  });
+  $('.extra', rp).addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-ssn]')) e.target.click(); });
+  $$('.seg button', root).forEach(b => b.onclick = () => {
+    st.mode = b.dataset.mode;
+    $$('.seg button', root).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    ex.hidden = st.mode !== 'explain'; rp.hidden = st.mode !== 'run';
+    if (st.mode === 'run') drawStep(); else drawExplain();
+  });
+  rerun();
+}
+$$('.bench[data-lesson]').forEach(el => {
+  const id = el.dataset.lesson;
+  const lesson = id === 'anatomy' ? C.ANATOMY : C.LESSONS[id];
+  bench(el, lesson, RUN[id]);
+  const all = $(`.allparts[data-lesson="${id}"]`);
+  if (all) all.insertAdjacentHTML('beforeend', lesson.chunks.map(ch =>
+    `<article class="part"><h4>${esc(ch.title)}${ch.given ? ' <span class="tag">from the template</span>' : ''}</h4>${excerpt(C.codeLines(lesson, 'none').filter(l => l.chunk === ch.id))}${ch.body}${pyBlock(ch.py)}</article>`).join(''));
+});
+
+/* ---------- static code blocks get the same colouring ---------- */
+$$('pre.sql, pre.pyc').forEach(pre => { const src = pre.textContent; pre.dataset.src = src; pre.innerHTML = lineSpans(src, pre.classList.contains('pyc')); });
+
+/* ---------- copy buttons ---------- */
+$$('pre.sql.copy').forEach(pre => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'copybtn'; b.textContent = 'Copy';
+  b.onclick = async () => { try { await navigator.clipboard.writeText(pre.dataset.src); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Copy failed'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); };
+  pre.before(b);
+});
+
+/* ---------- NULL playground ---------- */
+const nb = $('#nullbox');
+function drawNull(x) {
+  $$('#nullpick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === enc(x) ? 'true' : 'false'));
+  nb.innerHTML = `<div class="scroll"><table class="data"><thead><tr><th>Expression</th><th>Result when x = ${x === null ? 'NULL' : x}</th><th>Why</th></tr></thead><tbody>` +
+    C.nullTable(x).map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('') + '</tbody></table></div>';
+}
+$$('#nullpick button').forEach(b => b.onclick = () => drawNull(dec(b.dataset.x)));
+drawNull(null);
+
+/* ---------- database viewer ---------- */
+const DBT = ['customer', 'project', 'fund_source', 'analysis', 'department', 'employee', 'dependent', 'works_on', 'interns_in', 'budget', 'remote_access', 'in_office', 'time_frames', 'dept_locations'];
+const dbs = { which: 'fa25', table: 'customer' };
+function drawDb() {
+  const d = C.DATA[dbs.which];
+  $$('#dbpick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.db === dbs.which ? 'true' : 'false'));
+  $('#dbchips').innerHTML = DBT.map(t => `<button type="button" data-t="${t}" aria-pressed="${t === dbs.table}">${t} <span class="rc">${d[t].rows.length}</span></button>`).join('');
+  $('#dbtable').innerHTML = `<p class="fine">${dbs.which === 'fa25' ? 'Fall 2025' : 'Spring 2026'} data, table <code>${dbs.table}</code>: ${d[dbs.table].rows.length} rows.</p>` + C.tbl(d[dbs.table].cols, d[dbs.table].rows);
+}
+$('#dbpick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dbs.which = b.dataset.db; drawDb(); } });
+$('#dbchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dbs.table = b.dataset.t; drawDb(); } });
+drawDb();
+
+/* ---------- quiz ---------- */
+const QUIZ = [
+  ['Which one can change the rows in a table?', ['A view', 'A function', 'A stored procedure', 'None of them'], 2,
+    'Procedures run insert, update and delete. A view is a saved select, and a function returns one value.'],
+  ['How do you run a procedure named sp_demo?', ['select sp_demo(1);', 'call sp_demo(1);', 'run sp_demo(1);', 'exec sp_demo(1);'], 1,
+    'Procedures run with call. Functions go wherever a value can go, usually inside a select.'],
+  ['What does leave sp_main; do?', ['Ends the procedure', 'Skips the next line', 'Restarts the block', 'Ends the whole file'], 0,
+    "It jumps out of the block labeled sp_main. That block is the whole body, so the procedure ends, like Python's return."],
+  ['ip_fsid is NULL. What does if ip_fsid <= 0 then leave sp_main; end if; do?', ['Leaves the procedure', 'Keeps going', 'Raises an error', 'Sets ip_fsid to 0'], 1,
+    'NULL <= 0 is unknown, and if runs its body only when the condition is TRUE. That is exactly why Spring test 31 works.'],
+  ["No department is named Marketing. After set v = (select dnumber from department where dname = 'Marketing');, what is v?", ['0', 'NULL', 'An empty string', 'An error'], 1,
+    'A subquery that finds no row gives NULL. That is why the Fall procedure checks v_dnumber is null.'],
+  ['After a left join, a customer has no matching project. What does count(p.pnumber) give for that customer?', ['0', '1', 'NULL', 'An error'], 0,
+    "count(column) skips NULLs, and the unmatched row's p.pnumber is NULL. count(*) would give 1."],
+  ['Why does the file switch to delimiter // before create procedure?', ['To keep the body in one piece', 'To make the procedure faster', 'To allow comments in the body', 'To let the grader find it'], 0,
+    "Workbench splits your file at the delimiter. With //, the body's semicolons stay inside one create statement."],
+  ['v_workload is NULL. What does return 30000 - 500 - 10 * v_workload; give?', ['29500', 'NULL', '0', 'An error'], 1,
+    'Any arithmetic with NULL is NULL. That is why the Fall function wraps the workload in ifnull(..., 0).'],
+  ["A procedure's parameter is named dnumber. What does update budget set balance = 0 where dnumber = dnumber; change?", ['Every row', 'No rows', 'One row', 'It errors'], 0,
+    'Inside the procedure, dnumber means the parameter on both sides, so the condition is always TRUE. That is why inputs get the ip_ prefix.'],
+  ['In the Spring grader, the first procedure test fails. What happens to the other procedure tests?', ['They score 0', 'They score normally', 'They get half credit', 'They run again'], 0,
+    'Test 20 is marked must-pass. If it fails, every other procedure test gets 0, even when it is correct.'],
+  ["How does the grader line up your view's columns with the answer key?", ['By position', 'By column name', 'By data type', 'By row order'], 0,
+    'Column 1 goes to slot 1, column 2 to slot 2, and so on. Names are ignored, and so is row order.'],
+];
+const qz = $('#quiz');
+function drawQuiz() {
+  qz.innerHTML = QUIZ.map((q, i) => `<fieldset class="q" data-i="${i}"><legend><span class="qn">${i + 1}.</span> ${esc(q[0])}</legend><div class="opts">${q[1].map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="fb" hidden></p></fieldset>`).join('');
+  $('#qscore').textContent = `0 of ${QUIZ.length} answered`;
+}
+qz.addEventListener('click', e => {
+  const b = e.target.closest('.opts button'); if (!b) return;
+  const fs = b.closest('.q'), q = QUIZ[+fs.dataset.i]; if (fs.dataset.done) return;
+  fs.dataset.done = 1;
+  const j = +b.dataset.j, right = j === q[2];
+  $$('.opts button', fs).forEach((x, k) => { x.disabled = true; if (k === q[2]) x.classList.add('right'); if (k === j && !right) x.classList.add('wrong'); });
+  const fb = $('.fb', fs); fb.hidden = false;
+  fb.innerHTML = (right ? '<strong class="yes">Correct.</strong> ' : `<strong class="no">Not quite.</strong> The answer is <em>${esc(q[1][q[2]])}</em>. `) + esc(q[3]);
+  const done = $$('.q[data-done]', qz), ok = done.filter(f => $('.right', f) && !$('.wrong', f)).length;
+  $('#qscore').textContent = `${done.length} of ${QUIZ.length} answered, ${ok} correct`;
+});
+$('#qreset').onclick = drawQuiz;
+drawQuiz();
+}
+
+</script>
+</body>
+</html>
