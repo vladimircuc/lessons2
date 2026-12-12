@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap! Practice Final 2</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b6470; --line:#e3e6ea; --bg:#f4f5f7; --ok:#1a7f37; --bad:#cf222e; --accent:#673ab7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+  .head-inner { max-width:900px; margin:0 auto; padding:14px 20px 0; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:10px; }
+  .scorebar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:14px; }
+  .scorebar b { font-size:16px; }
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--line); background:#fff; padding:6px 12px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tabs { display:flex; gap:4px; flex-wrap:wrap; }
+  .tab { border:none; border-bottom:3px solid transparent; border-radius:0; background:none; padding:8px 14px; color:var(--muted); font-weight:600; }
+  .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  main { max-width:900px; margin:0 auto; padding:20px; }
+  .section { display:none; }
+  .section.active { display:block; }
+  .section-intro { background:#fff; border:1px solid var(--line); border-top:8px solid var(--accent); border-radius:8px; padding:14px 18px; margin-bottom:16px; font-size:14px; color:var(--muted); }
+  .q { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+  .q.correct { border-left:6px solid var(--ok); }
+  .q.wrong { border-left:6px solid var(--bad); }
+  .q-title { font-size:16px; margin:0 0 12px; line-height:1.45; }
+  .q-title .num { font-weight:700; margin-right:4px; }
+  .note { font-size:13px; color:var(--muted); margin:-6px 0 12px; }
+  .script-wrap { margin:6px 0 14px; overflow-x:auto; padding-bottom:4px; }
+  .choices-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px; margin:6px 0 14px; }
+  .choice-card { border:1px solid var(--line); border-radius:8px; padding:10px; overflow-x:auto; }
+  .choice-card .cap { font-weight:700; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .opts label { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:6px; cursor:pointer; font-size:15px; }
+  .opts label:hover { background:#f6f2fc; }
+  .opts label.is-right { background:#e6f4ea; }
+  .opts label.is-wrong { background:#fde7e9; }
+  .short input { font:inherit; padding:8px 10px; border:1px solid #c9ced4; border-radius:6px; width:280px; max-width:100%; }
+  .actions { margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .verdict { font-weight:700; font-size:14px; }
+  .verdict.ok { color:var(--ok); } .verdict.bad { color:var(--bad); }
+  details.sol { margin-top:12px; border:1px solid var(--line); border-radius:8px; background:#fafbfc; }
+  details.sol summary { cursor:pointer; padding:9px 12px; font-weight:600; color:var(--accent); }
+  .sol-body { padding:2px 16px 12px; font-size:14.5px; line-height:1.55; }
+  .sol-body .ans { font-weight:700; margin:6px 0 8px; }
+  .sol-body ol { margin:0; padding-left:20px; }
+  .sol-body li { margin-bottom:5px; }
+  .sol-body table { border-collapse:collapse; margin:6px 0 8px; font-size:13.5px; }
+  .sol-body th, .sol-body td { border:1px solid var(--line); padding:4px 9px; text-align:left; }
+  .sol-body th { background:#eef0f3; }
+  code { background:#eef0f3; padding:1px 5px; border-radius:4px; font-size:13px; }
+
+  /* ---------- Snap block rendering ---------- */
+  .script { display:inline-flex; flex-direction:column; align-items:flex-start; font: bold 13px "Helvetica Neue", Arial, sans-serif; color:#fff; }
+  .stk { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:4px; margin-bottom:2px; white-space:nowrap; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+  .hat { border-radius:22px 22px 4px 4px; padding-top:12px; }
+  .cblk { display:inline-flex; flex-direction:column; align-items:flex-start; margin-bottom:2px; }
+  .cblk > .chead, .cblk > .cmid { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:4px 4px 0 0; white-space:nowrap; }
+  .cblk > .cmid { border-radius:0; }
+  .cbody { display:flex; flex-direction:column; align-items:flex-start; padding:3px 0 3px 14px; min-height:18px; min-width:120px; border-left:12px solid; }
+  .cblk .cfoot { height:12px; width:100%; min-width:120px; border-radius:0 0 4px 4px; }
+  .rep { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:13px; white-space:nowrap; box-shadow: inset 0 -1px 0 rgba(0,0,0,.2); }
+  .pred { display:inline-flex; align-items:center; gap:4px; padding:3px 13px; white-space:nowrap; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%); }
+  .var { padding:3px 9px; }
+  .slot-n { background:#fff; color:#222; border-radius:10px; padding:1px 7px; min-width:20px; text-align:center; font-weight:600; }
+  .slot-t { background:#fff; color:#222; border-radius:2px; padding:1px 4px; min-width:14px; font-weight:600; }
+  .slot-e { background:#fff; border-radius:2px; width:14px; height:16px; display:inline-block; }
+  .slot-eo { background:#fff; border-radius:9px; width:20px; height:16px; display:inline-block; }
+  .slot-d { background:rgba(255,255,255,.95); color:#222; border-radius:10px; padding:1px 7px; font-style:italic; font-weight:600; }
+  .slot-d::after { content:" \25BE"; font-style:normal; }
+  .slot-v { background:rgba(0,0,0,.18); color:#fff; border-radius:2px; padding:1px 5px; }
+  .slot-v::after { content:" \25BE"; }
+  .bool { display:inline-flex; align-items:center; gap:4px; padding:2px 10px; color:#fff; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%); font-size:12px; }
+  .bool.t { background:#3a9d23; } .bool.f { background:#c62828; }
+  .bool .knob { width:11px; height:11px; border-radius:50%; background:#eee; display:inline-block; }
+  .arrows { font-size:10px; opacity:.9; letter-spacing:-1px; }
+  .ring { display:inline-flex; align-items:center; padding:3px 5px; border-radius:14px; background:rgba(255,255,255,.35); border:2px solid #9a9a9a; }
+  .legend { font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <h1>Snap! Practice Final 2</h1>
+    <div class="sub">60 questions. Answer everything first, then use <b>Check</b> or open <b>Show solution</b> for a step-by-step explanation.</div>
+    <div class="scorebar">
+      <span>Answered: <b id="answered">0</b> / 60</span>
+      <span>Correct: <b id="correct">0</b></span>
+      <button class="primary" id="gradeAll">Grade whole exam</button>
+      <button id="resetAll">Reset</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main id="main"></main>
+
+<script>
+/* ================= Block helpers ================= */
+const COL = { motion:'#4a6cd4', looks:'#8f56e3', pen:'#00a178', control:'#e6a822', sensing:'#0494dc', op:'#62c213', vars:'#f3761d', lists:'#d94d11', other:'#8c8c8c' };
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const P = p => (typeof p === 'string') ? `<span>${esc(p)}</span>` : p.html;
+const parts = ps => ps.map(P).join('');
+const H = html => ({ html });
+
+// slots
+const n  = x => H(`<span class="slot-n">${esc(x)}</span>`);
+const t  = x => H(`<span class="slot-t">${esc(String(x)).replace(/ /g,'&middot;')}</span>`);
+const e  = () => H(`<span class="slot-e"></span>`);
+const eo = () => H(`<span class="slot-eo"></span>`);
+const dd = x => H(`<span class="slot-d">${esc(x)}</span>`);
+const vd = x => H(`<span class="slot-v">${esc(x)}</span>`);
+const T  = () => H(`<span class="bool t">true <span class="knob"></span></span>`);
+const F  = () => H(`<span class="bool f"><span class="knob"></span> false</span>`);
+const AR = H(`<span class="arrows">&#9664;&#9654;</span>`);
+const ARR = H(`<span class="arrows">&#9654;</span>`);
+
+// reporters
+const rep  = (c, ...p) => H(`<span class="rep" style="background:${c}">${parts(p)}</span>`);
+const pred = (c, ...p) => H(`<span class="pred" style="background:${c}">${parts(p)}</span>`);
+const v    = name => H(`<span class="rep var" style="background:${COL.vars}">${esc(name)}</span>`);
+const op   = (...p) => rep(COL.op, ...p);
+const opP  = (...p) => pred(COL.op, ...p);
+const L    = (...items) => rep(COL.lists, 'list', ...items, AR);
+const lr   = (...p) => rep(COL.lists, ...p);
+const lp   = (...p) => pred(COL.lists, ...p);
+const ring = inner => H(`<span class="ring">${P(inner)}</span>`);
+const ans  = () => rep(COL.sensing, 'answer');
+const xpos = () => rep(COL.motion, 'x position');
+
+// stack + C blocks
+const st   = (c, ...p) => H(`<div class="stk" style="background:${c}">${parts(p)}</div>`);
+const hat  = (c, ...p) => H(`<div class="stk hat" style="background:${c}">${parts(p)}</div>`);
+const body = (c, blocks) => `<div class="cbody" style="border-color:${c}">${blocks.map(P).join('')}</div>`;
+const cb   = (c, head, blocks) => H(`<div class="cblk"><div class="chead" style="background:${c}">${parts(head)}</div>${body(c, blocks)}<div class="cfoot" style="background:${c}"></div></div>`);
+const cbe  = (c, head, b1, b2) => H(`<div class="cblk"><div class="chead" style="background:${c}">${parts(head)}</div>${body(c, b1)}<div class="cmid" style="background:${c}">else</div>${body(c, b2)}<div class="cfoot" style="background:${c}"></div></div>`);
+
+// common blocks
+const sv     = (...names) => st(COL.other, 'script variables', ...names.map(v), AR);
+const set    = (name, val) => st(COL.vars, 'set', vd(name), 'to', val);
+const change = (name, val) => st(COL.vars, 'change', vd(name), 'by', val);
+const say    = val => st(COL.looks, 'say', val);
+const sayFor = (val, s) => st(COL.looks, 'say', val, 'for', n(s), 'secs');
+const report = val => st(COL.control, 'report', val);
+const repeat = (cnt, b) => cb(COL.control, ['repeat', cnt], b);
+const until  = (cond, b) => cb(COL.control, ['repeat until', cond], b);
+const forI   = (i, a, z, b) => cb(COL.control, ['for', v(i), '=', a, 'to', z], b);
+const forEach= (it, list, b) => cb(COL.lists, ['for each', v(it), 'of', list], b);
+const iff    = (cond, b) => cb(COL.control, ['if', cond], b);
+const ife    = (cond, b1, b2) => cbe(COL.control, ['if', cond], b1, b2);
+const add    = (val, list) => st(COL.lists, 'add', val, 'to', list);
+const insert = (val, pos, list) => st(COL.lists, 'insert', val, 'at', pos, 'of', list);
+const replace= (pos, list, val) => st(COL.lists, 'replace item', pos, 'of', list, 'with', val);
+const item   = (i, list) => lr('item', i, 'of', list);
+const letter = (i, txt) => op('letter', i, 'of', txt);
+const lenT   = x => op('length of text', x);
+const lenL   = x => lr(dd('length'), 'of', x);
+const join   = (...p) => op('join', ...p, AR);
+const custom = (label, ...p) => hat(COL.other, ...p);
+const S      = (...blocks) => `<div class="script">${blocks.map(P).join('')}</div>`;
+
+/* ================= Questions ================= */
+// type: mc (single), multi (select all), short (typed)
+// mc/multi: opts[], ans (index or array of indexes). short: accept[] (normalized compare)
+const Q = [];
+const LETTERS = ['Choice A','Choice B','Choice C','Choice D'];
+const MANY = 'None or More than one';
+
+/* ---------- Part 1 ---------- */
+Q.push({ type:'mc', prompt:'What are the possible numbers that the Sprite will say when the script below is run?',
+  script: S(sv('a'), set('a', n(10)), repeat(item(dd('random'), L(t(2),t(3),t(4))), [change('a', n(-2))]), say(v('a'))),
+  opts:['4, 6, or 8','2, 4, or 6','8, 7, or 6','6, 8, or 10','Error, Infinite Loop, or Something different'], ans:1,
+  sol:{ answer:'2, 4, or 6', steps:[
+    '<code>item random of list 2 3 4</code> picks one number, so the loop runs 2, 3, or 4 times.',
+    'Each time through the loop, <code>a</code> goes down by 2.',
+    '<table><tr><th>Repeats</th><th>Change</th><th>a</th></tr><tr><td>2</td><td>-4</td><td>6</td></tr><tr><td>3</td><td>-6</td><td>4</td></tr><tr><td>4</td><td>-8</td><td>2</td></tr></table>',
+    'The Sprite says 2, 4, or 6. The trap answers use the list values (2, 3, 4) instead of the number of repeats.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('x','count'), set('x', L(t(5),t(10),t(15),t(20))), set('count', n(0)),
+    until(opP(v('count'), '>', lenL(v('x'))), [change('count', n(3))]), say(v('count'))),
+  opts:['3','4','5','6','7'], ans:3,
+  sol:{ answer:'6', steps:[
+    '<code>length of x</code> is 4 because the list has four items. The values inside the list don\'t matter.',
+    '<code>repeat until</code> checks the condition <b>before</b> each pass.',
+    '<table><tr><th>Check</th><th>count &gt; 4?</th><th>Then</th></tr><tr><td>count = 0</td><td>false</td><td>count = 3</td></tr><tr><td>count = 3</td><td>false</td><td>count = 6</td></tr><tr><td>count = 6</td><td>true</td><td>stop</td></tr></table>',
+    'The loop stops with count = 6, so the Sprite says 6.' ]}});
+
+Q.push({ type:'mc', prompt:'What number needs to be inserted in the blank (turn ___ degrees) so the Sprite draws an equilateral triangle?',
+  script: S(st(COL.motion,'go to x:', n(0), 'y:', n(0)), st(COL.pen,'clear'), st(COL.pen,'pen down'),
+    repeat(n(3), [st(COL.motion,'move', n(60), 'steps'), st(COL.motion,'turn &#8635;'.replace('&#8635;','↻'), e(), 'degrees')])),
+  opts:['60','90','120','180'], ans:2,
+  sol:{ answer:'120', steps:[
+    'To draw any closed shape, the Sprite has to turn a full circle, 360 degrees, by the time it gets back to the start.',
+    'The loop runs 3 times, so each turn is 360 / 3 = 120 degrees.',
+    '60 is the angle <b>inside</b> the triangle, which is the common trap. The Sprite turns by the outside angle, not the inside angle.',
+    'This is the same rule as the square question: turn = 360 / number of sides.' ]}});
+
+Q.push({ type:'mc', prompt:'How many steps will the Sprite move when the script below is run?',
+  script: S(until(opP('not', opP(t(3), '=', t(3))), [st(COL.motion,'move', n(10), 'steps')])),
+  opts:['0','10','30','Infinity (the Sprite keeps moving forever)','Error'], ans:3,
+  sol:{ answer:'Infinity (the Sprite keeps moving forever)', steps:[
+    'Start inside: <code>3 = 3</code> is true.',
+    '<code>not true</code> is false.',
+    '<code>repeat until</code> stops only when its condition is true. The condition is always false, so the loop never stops.',
+    'Compare with the original exam question: <code>repeat until 3 = 3</code> moves 0 steps, because the condition is already true. Adding <code>not</code> flips it to a forever loop.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('nums'), set('nums', L()), forI('i', n(5), n(1), [add(v('i'), v('nums'))]), say(v('nums'))),
+  opts:['{1, 2, 3, 4, 5}','{5, 4, 3, 2, 1}','{ } (an empty list)','{5}','Error'], ans:1,
+  sol:{ answer:'{5, 4, 3, 2, 1}', steps:[
+    'In Snap, the <code>for</code> loop counts <b>down</b> when the start number is bigger than the end number. It doesn\'t skip the loop.',
+    'So <code>i</code> takes the values 5, 4, 3, 2, 1, in that order.',
+    '<code>add</code> puts each value at the end of the list: {5}, {5, 4}, {5, 4, 3}, {5, 4, 3, 2}, {5, 4, 3, 2, 1}.',
+    'Students who know other languages often pick the empty list, because a Java or Python loop from 5 up to 1 would run 0 times.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  note:'Orange round blocks are variables. White slots are typed numbers.',
+  script: S(sv('5','2','10'), set('10', n(0)), set('5', n(2)), set('2', n(5)),
+    repeat(op(v('2'), '−', v('5')), [change('10', n(5))]), set('5', n(1)), say(op(v('10'), '+', v('2')))),
+  opts:['5','12','15','20','Error'], ans:3,
+  sol:{ answer:'20', steps:[
+    'The variables are <b>named</b> 5, 2, and 10. Track what each one holds, not its name.',
+    '<table><tr><th>Block</th><th>var 5</th><th>var 2</th><th>var 10</th></tr><tr><td>set 10 to 0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>set 5 to 2</td><td>2</td><td>0</td><td>0</td></tr><tr><td>set 2 to 5</td><td>2</td><td>5</td><td>0</td></tr></table>',
+    '<code>repeat (2) − (5)</code> uses the variables: 5 − 2 = 3 repeats.',
+    'var 10 goes up by 5 three times: 0 → 5 → 10 → 15.',
+    '<code>set 5 to 1</code> changes var 5, but var 5 isn\'t used in the <code>say</code> block.',
+    '<code>say (10) + (2)</code> = 15 + 5 = 20.' ]}});
+
+Q.push({ type:'mc', prompt:'Which script lets the Sprite move right normally, but stops it from going off the stage to the right when the right arrow key is pressed?',
+  choices:[
+    S(hat(COL.control,'when', dd('right arrow'), 'key pressed'), st(COL.motion,'change x by', n(10)), iff(opP(xpos(), '<', t(240)), [st(COL.motion,'change x by', n(-10))])),
+    S(hat(COL.control,'when', dd('right arrow'), 'key pressed'), st(COL.motion,'change x by', n(10)), iff(opP(xpos(), '>', t(240)), [st(COL.motion,'change x by', n(10))])),
+    S(hat(COL.control,'when', dd('right arrow'), 'key pressed'), st(COL.motion,'change x by', n(10)), iff(opP(xpos(), '>', t(240)), [st(COL.motion,'change x by', n(-10))])),
+    S(hat(COL.control,'when', dd('right arrow'), 'key pressed'), st(COL.motion,'change x by', n(-10)), iff(opP(xpos(), '>', t(240)), [st(COL.motion,'change x by', n(10))])) ],
+  opts:[...LETTERS, MANY], ans:2,
+  sol:{ answer:'Choice C', steps:[
+    'The right edge of the stage is x = 240. A correct script moves right, then undoes the move only if the Sprite went past 240.',
+    '<table><tr><th>Choice</th><th>From x = 0</th><th>From x = 238</th></tr><tr><td>A</td><td>10, then &lt; 240 so back to 0. Never moves.</td><td>248, no fix. Goes off.</td></tr><tr><td>B</td><td>10</td><td>248, then 258. Goes off.</td></tr><tr><td>C</td><td>10, normal move</td><td>248, then back to 238. Stops.</td></tr><tr><td>D</td><td>-10, moves left</td><td>228, moves left</td></tr></table>',
+    'Only C moves normally and stops at the edge. A is the trap: it keeps the Sprite on stage, but only by cancelling every move.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('score','lives'), set('lives', n(3)),
+    ife(opP(opP(v('score'), '=', t(0)), 'or', opP(v('lives'), '<', t(0))), [set('score', T())], [set('score', F())]), say(v('score'))),
+  opts:['Error, Infinite Loop, or Something different','sometimes True, sometimes False','always False','always True'], ans:3,
+  sol:{ answer:'always True', steps:[
+    '<code>score</code> is declared but never set, and every script variable starts at <b>0</b>.',
+    '<code>score = 0</code> is true. <code>lives &lt; 0</code> is false (lives is 3).',
+    '<code>true or false</code> is true, so the <code>if</code> branch runs and sets score to true.',
+    'Nothing random happens, so the Sprite says true every time.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('nums'), set('nums', L(t(1),t(2),t(3))), forEach('item', v('nums'), [set('item', op(v('item'), '×', n(10)))]), say(v('nums'))),
+  opts:['{10, 20, 30}','{1, 2, 3}','60','6','Error'], ans:1,
+  sol:{ answer:'{1, 2, 3}', steps:[
+    '<code>item</code> is the loop variable. Each time through the loop, it holds a <b>copy</b> of one value from the list.',
+    '<code>set item to item × 10</code> changes only that copy. The list itself is never touched.',
+    'To change the list, you\'d need <code>replace item</code> or <code>map</code>.',
+    'The list is unchanged, so the Sprite says {1, 2, 3}.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('word','count'), set('word', t('banana')),
+    forI('i', n(1), lenT(v('word')), [iff(opP(letter(v('i'), v('word')), '=', t('a')), [change('count', n(1))])]), say(v('count'))),
+  opts:['1','2','3','6','Error'], ans:2,
+  sol:{ answer:'3', steps:[
+    '<code>count</code> starts at 0 (script variable default).',
+    '<code>length of text "banana"</code> is 6, so i goes from 1 to 6.',
+    '<table><tr><th>i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>letter</th><td>b</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td></tr><tr><th>count</th><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td></tr></table>',
+    'The word has three a\'s, so the Sprite says 3.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('i','fruits'), set('i', n(1)), set('fruits', L(t('apple'),t('kiwi'),t('mango'),t('melon'),t('lime'),t('plum'))),
+    until(opP(opP(letter(n(1), item(v('i'), v('fruits'))), '=', t('m')), 'and',
+      opP(letter(lenT(item(v('i'), v('fruits'))), item(v('i'), v('fruits'))), '=', t('n'))), [change('i', n(1))]),
+    say(item(v('i'), v('fruits')))),
+  opts:['mango','melon','lime','plum','Error'], ans:1,
+  sol:{ answer:'melon', steps:[
+    'The loop stops at the first fruit that <b>starts with m</b> AND <b>ends with n</b>.',
+    '<code>letter (length of text word) of word</code> is the last letter of the word.',
+    '<table><tr><th>i</th><th>fruit</th><th>first</th><th>last</th><th>stop?</th></tr><tr><td>1</td><td>apple</td><td>a</td><td>e</td><td>no</td></tr><tr><td>2</td><td>kiwi</td><td>k</td><td>i</td><td>no</td></tr><tr><td>3</td><td>mango</td><td>m</td><td>o</td><td>no (last letter is o)</td></tr><tr><td>4</td><td>melon</td><td>m</td><td>n</td><td>yes</td></tr></table>',
+    'mango is the trap: it passes the first check but fails the second, and <code>and</code> needs both checks to pass.' ]}});
+
+Q.push({ type:'mc', prompt:'Snap! used to NOT have a less than or equal (&le;) block. All of the choices below correctly define a &le; block except for one. Which script is the incorrect definition?',
+  choices:[
+    S(custom('', '+ Choice A +', v('a'), '+ ≤ +', v('b'), '+'), report(opP('not', opP(v('a'), '>', v('b'))))),
+    S(custom('', '+ Choice B +', v('a'), '+ ≤ +', v('b'), '+'), iff(opP(v('a'), '<', v('b')), [report(T())]), report(opP(v('a'), '=', v('b')))),
+    S(custom('', '+ Choice C +', v('a'), '+ ≤ +', v('b'), '+'), report(opP(opP(v('a'), '<', v('b')), 'or', opP(v('a'), '=', v('b'))))),
+    S(custom('', '+ Choice D +', v('a'), '+ ≤ +', v('b'), '+'), iff(opP(v('a'), '=', v('b')), [report(T())]), report(opP(v('a'), '>', v('b')))) ],
+  opts:[...LETTERS, MANY], ans:3,
+  sol:{ answer:'Choice D', steps:[
+    'Test each choice with three cases: a &lt; b, a = b, and a &gt; b. A correct &le; block reports true, true, false.',
+    '<table><tr><th>Choice</th><th>a=2, b=3</th><th>a=3, b=3</th><th>a=4, b=3</th></tr><tr><td>A: not (a &gt; b)</td><td>true</td><td>true</td><td>false</td></tr><tr><td>B: if a &lt; b true, else a = b</td><td>true</td><td>true</td><td>false</td></tr><tr><td>C: (a &lt; b) or (a = b)</td><td>true</td><td>true</td><td>false</td></tr><tr><td>D: if a = b true, else a &gt; b</td><td><b>false</b></td><td>true</td><td><b>true</b></td></tr></table>',
+    'D uses <code>&gt;</code> where it needs <code>&lt;</code>, so it reports the opposite answer whenever a and b aren\'t equal.',
+    'Remember for B: <code>report</code> ends the block right away, so the last line works like an <code>else</code>.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(st(COL.motion,'go to x:', n(0), 'y:', n(0)),
+    repeat(n(4), [st(COL.motion,'change x by', n(10)), iff(opP(xpos(), '=', t(20)), [st(COL.motion,'change x by', n(-30))])]),
+    say(xpos())),
+  opts:['-10','0','10','20','40'], ans:2,
+  sol:{ answer:'10', steps:[
+    '<table><tr><th>Pass</th><th>After +10</th><th>x = 20?</th><th>x at end of pass</th></tr><tr><td>1</td><td>10</td><td>no</td><td>10</td></tr><tr><td>2</td><td>20</td><td>yes, -30</td><td>-10</td></tr><tr><td>3</td><td>0</td><td>no</td><td>0</td></tr><tr><td>4</td><td>10</td><td>no</td><td>10</td></tr></table>',
+    'After 4 passes, x position is 10.',
+    '40 is the trap if you ignore the <code>if</code>. -10 is the trap if you stop tracing after pass 2.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('score','grade'), set('score', n(85)),
+    iff(opP(v('score'), '>', t(70)), [set('grade', t('C'))]),
+    iff(opP(v('score'), '>', t(80)), [set('grade', t('B'))]),
+    iff(opP(v('score'), '>', t(90)), [set('grade', t('A'))]),
+    say(v('grade'))),
+  opts:['A','B','C','0','Error'], ans:1,
+  sol:{ answer:'B', steps:[
+    'These are three <b>separate</b> <code>if</code> blocks, not an if/else chain, so every one of them is checked.',
+    '85 &gt; 70 is true, so grade = C.',
+    '85 &gt; 80 is true, so grade = B. This <b>replaces</b> C.',
+    '85 &gt; 90 is false, so grade stays B.',
+    'C is the trap: it assumes the script stops after the first true <code>if</code>.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('x'), set('x', n(7)), say(opP(opP(v('x'), '>', t(5)), 'and', opP('not', opP(op(v('x'), 'mod', n(7)), '=', t(0)))))),
+  opts:['true','false','0','7','Error'], ans:1,
+  sol:{ answer:'false', steps:[
+    'Left side: <code>7 &gt; 5</code> is true.',
+    'Right side, inside out: <code>7 mod 7</code> = 0 (7 divides evenly), so <code>0 = 0</code> is true, and <code>not true</code> is false.',
+    '<code>true and false</code> is false. <code>and</code> needs <b>both</b> sides to be true.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('count'), set('count', n(0)), repeat(n(3), [repeat(n(4), [change('count', n(1))]), change('count', n(1))]), say(v('count'))),
+  opts:['7','12','13','15','16'], ans:3,
+  sol:{ answer:'15', steps:[
+    'Look at one pass of the <b>outer</b> loop: the inner loop adds 4, then the block after it adds 1, for 5 per pass.',
+    'The outer loop runs 3 times: 3 × 5 = 15.',
+    '12 is the trap if you miss the <code>change count by 1</code> that sits outside the inner loop.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('n'), set('n', n(10)), until(opP(v('n'), '>', t(5)), [change('n', n(-1))]), say(v('n'))),
+  opts:['5','6','10','0','Infinite loop'], ans:2,
+  sol:{ answer:'10', steps:[
+    '<code>repeat until</code> checks the condition <b>before</b> running the body.',
+    'n is 10, and 10 &gt; 5 is already true, so the loop body runs 0 times.',
+    'n stays 10.',
+    '5 and 6 are traps if you assume the loop counts n down until it reaches the condition.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('n'), set('n', n(1)), until(opP(v('n'), '=', t(10)), [change('n', n(2))]), say(v('n'))),
+  opts:['9','10','11','Nothing, the loop never ends','Error'], ans:3,
+  sol:{ answer:'Nothing, the loop never ends', steps:[
+    'n goes 1, 3, 5, 7, 9, 11, 13, ... Every value is odd.',
+    'n jumps from 9 straight to 11, so <code>n = 10</code> is never true.',
+    'The loop never stops, so the <code>say</code> block is never reached.',
+    'This is why programmers often use <code>&gt;</code> or <code>&ge;</code> instead of <code>=</code> in loop conditions.' ]}});
+
+Q.push({ type:'mc', prompt:'What are the possible numbers that the Sprite will say when the script below is run?',
+  script: S(sv('total'), set('total', n(0)), repeat(n(2), [change('total', op('pick random', n(1), 'to', n(3)))]), say(v('total'))),
+  opts:['1, 2, or 3','2, 4, or 6','2, 3, 4, 5, or 6','3, 4, 5, or 6','Error, Infinite Loop, or Something different'], ans:2,
+  sol:{ answer:'2, 3, 4, 5, or 6', steps:[
+    '<code>pick random</code> runs <b>again</b> on each pass, so the two picks can be different.',
+    'Smallest total: 1 + 1 = 2. Largest total: 3 + 3 = 6.',
+    'Every value in between is possible: 3 = 1 + 2, 4 = 2 + 2, 5 = 2 + 3.',
+    '2, 4, or 6 is the trap if you think both picks must be the same number.' ]}});
+
+Q.push({ type:'mc', prompt:'Which script makes the Sprite say 10?',
+  choices:[
+    S(sv('n'), set('n', n(0)), repeat(n(10), [change('n', n(1))]), say(v('n'))),
+    S(sv('n'), set('n', n(0)), until(opP(v('n'), '>', t(10)), [change('n', n(1))]), say(v('n'))),
+    S(sv('n'), set('n', n(0)), forI('i', n(1), n(10), [set('n', v('i'))]), say(v('n'))),
+    S(sv('n'), set('n', n(0)), until(opP(v('n'), '=', t(10)), [change('n', n(2))]), say(v('n'))) ],
+  opts:[...LETTERS, MANY], ans:4,
+  sol:{ answer:'None or More than one (A, C, and D all work)', steps:[
+    '<b>A:</b> adds 1 ten times, so it says 10. Works.',
+    '<b>B:</b> stops only when n &gt; 10, so n has to reach 11 first. It says 11.',
+    '<b>C:</b> the last value <code>i</code> takes is 10, so n ends at 10. Works.',
+    '<b>D:</b> n goes 0, 2, 4, 6, 8, 10 and hits 10 exactly, so the loop stops. Works.',
+    'Three choices work, so the answer is "None or More than one". Compare D with question 18, where counting by 2 <b>skipped</b> the target.' ]}});
+
+Q.push({ type:'mc', prompt:'All of the choices below correctly define an "is even?" predicate except for one. Which script is the incorrect definition?',
+  choices:[
+    S(custom('', '+ Choice A + is', v('n'), 'even? +'), report(opP(op(v('n'), 'mod', n(2)), '=', t(0)))),
+    S(custom('', '+ Choice B + is', v('n'), 'even? +'), ife(opP(op(v('n'), 'mod', n(2)), '=', t(0)), [report(T())], [report(opP(op(v('n'), 'mod', n(2)), '=', t(1)))])),
+    S(custom('', '+ Choice C + is', v('n'), 'even? +'), iff(opP(op(v('n'), 'mod', n(2)), '=', t(1)), [report(F())]), report(T())),
+    S(custom('', '+ Choice D + is', v('n'), 'even? +'), report(opP('not', opP(op(v('n'), 'mod', n(2)), '=', t(1))))) ],
+  opts:[...LETTERS, MANY], ans:1,
+  sol:{ answer:'Choice B', steps:[
+    'Test with n = 4 (should be true) and n = 5 (should be false).',
+    '<table><tr><th>Choice</th><th>n = 4</th><th>n = 5</th></tr><tr><td>A</td><td>0 = 0, true</td><td>1 = 0, false</td></tr><tr><td>B</td><td>true</td><td>else branch: 1 = 1, <b>true</b></td></tr><tr><td>C</td><td>skip if, true</td><td>false</td></tr><tr><td>D</td><td>not (0 = 1), true</td><td>not (1 = 1), false</td></tr></table>',
+    'B\'s <code>else</code> branch checks whether n is <b>odd</b> and reports that, so odd numbers come out as true.' ]}});
+
+Q.push({ type:'mc', prompt:'The variable w holds a word with at least one letter. Which script reports the LAST letter of w?',
+  choices:[
+    S(report(letter(lenT(v('w')), v('w')))),
+    S(report(letter(op(lenT(v('w')), '−', n(1)), v('w')))),
+    S(report(item(n(1), lr('split', v('w'), 'by', dd('letter'))))),
+    S(report(letter(n(1), v('w')))) ],
+  opts:[...LETTERS, MANY], ans:0,
+  sol:{ answer:'Choice A', steps:[
+    'Snap counts letters starting at <b>1</b>, so the last letter is at position <code>length of text w</code>.',
+    'For w = "snap": A gives letter 4 = "p". Correct.',
+    'B gives letter 3 = "a". The −1 is a habit from Java and Python, where counting starts at 0.',
+    'C splits the word into {s, n, a, p} and takes item <b>1</b>, which is "s".',
+    'D gives the first letter, "s".' ]}});
+
+Q.push({ type:'mc', prompt:'What type of data is returned when the script below runs?',
+  script: S(sv('words','w'), set('words', L(t('cat'),t('dog'),t('owl'))), set('w', item(n(2), v('words'))), report(lenT(v('w')))),
+  opts:['Number','List','Text','Boolean','Nothing or Error'], ans:0,
+  sol:{ answer:'Number', steps:[
+    '<code>item 2 of words</code> is the text "dog", so w is text.',
+    '<code>length of text</code> works on text and reports how many characters it has: 3.',
+    '3 is a number.' ]}});
+
+/* ---------- Part 2 ---------- */
+Q.push({ type:'mc', prompt:'What type of data is returned when the script below runs?',
+  script: S(sv('nums'), set('nums', L(t(4),t(8),t(12))), report(lr('map', ring(op(eo(), '/', n(4))), 'over', v('nums')))),
+  opts:['Number','List','Text','Boolean','Nothing or Error'], ans:1,
+  sol:{ answer:'List', steps:[
+    '<code>map</code> runs the ringed block on <b>every</b> item and collects the results.',
+    'It always reports a list with the same length as the input: here {1, 2, 3}.',
+    'Even though each result is a number, the whole result is a list.' ]}});
+
+Q.push({ type:'mc', prompt:'What type of data is returned when the script below runs?',
+  script: S(sv('planets'), set('planets', L(t('sun'),t('moon'))), report(letter(n(1), item(n(1), v('planets'))))),
+  opts:['Number','List','Text','Boolean','Nothing or Error'], ans:2,
+  sol:{ answer:'Text', steps:[
+    '<code>item 1 of planets</code> is the text "sun".',
+    '<code>letter 1 of "sun"</code> is "s".',
+    'A single letter is still text.' ]}});
+
+Q.push({ type:'mc', prompt:'What type of data is returned when the script below runs?',
+  script: S(sv('pets','p'), set('pets', L(t('cat'),t('dog'))), set('p', t('dog')), report(item(n(2), v('p')))),
+  opts:['Number','List','Text','Boolean','Nothing or Error'], ans:4,
+  sol:{ answer:'Nothing or Error', steps:[
+    'Write down each variable\'s type: <code>pets</code> is a list, and <code>p</code> is the text "dog".',
+    'The <code>item of</code> block uses <code>p</code>, not <code>pets</code>.',
+    '<code>item of</code> only works on lists. Snap gives an error because it\'s expecting a list but gets text.',
+    'To get a letter of text, you\'d use <code>letter 2 of p</code>, which reports "o".' ]}});
+
+Q.push({ type:'mc', prompt:'What type of data is returned when the script below runs?',
+  script: S(report(opP(opP(t(3), '<', t(5)), 'and', opP(join(t('a'), t('b')), '=', t('ab'))))),
+  opts:['Number','List','Text','Boolean','Nothing or Error'], ans:3,
+  sol:{ answer:'Boolean', steps:[
+    'The outer block is <code>and</code>, a hexagon-shaped predicate. Predicates always report true or false.',
+    '3 &lt; 5 is true. <code>join "a" "b"</code> is "ab", so "ab" = "ab" is true.',
+    'The result is <code>true</code>, a Boolean. The <code>join</code> inside makes text, but the outer block decides the final type.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(item(n(2), item(n(2), item(n(3),
+    L(L(t('Ana'),t('Ben')), L(t('Cy'),t('Dee')), L(t('Eli'), L(t('Fay'),t('Gus')))))))),
+  opts:['Fay','Gus','Dee','{Fay, Gus}','Error'], ans:1,
+  sol:{ answer:'Gus', steps:[
+    'The big list has 3 items: {Ana, Ben}, {Cy, Dee}, and {Eli, {Fay, Gus}}.',
+    'Work from the inside out:',
+    '<table><tr><th>Step</th><th>Block</th><th>Result</th><th>Type</th></tr><tr><td>1</td><td>item 3 of big list</td><td>{Eli, {Fay, Gus}}</td><td>list</td></tr><tr><td>2</td><td>item 2 of that</td><td>{Fay, Gus}</td><td>list</td></tr><tr><td>3</td><td>item 2 of that</td><td>Gus</td><td>text</td></tr></table>',
+    'There are 3 <code>item of</code> blocks, so you need 3 steps. {Fay, Gus} is the answer if you stop one step early.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(item(n(1), item(n(1), item(n(2), L(L(t('Red'),t('Blue')), t('Green'), L(t('Pink'))))))),
+  opts:['Green','G','Red','Pink','Error'], ans:4,
+  sol:{ answer:'Error', steps:[
+    'The big list has 3 items: {Red, Blue}, the text "Green", and {Pink}.',
+    'Step 1: <code>item 2</code> of the big list is "Green", which is <b>text</b>, not a list.',
+    'Step 2: <code>item 1 of "Green"</code> fails because <code>item of</code> only works on lists.',
+    'The script stops with an error, so step 3 never runs. "G" is the trap: that\'s what <code>letter 1 of</code> would give.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(lr('combine', L(t('Snap'),t('is'),t('fun')), 'using', ring(join(e(), e())))),
+  opts:['Snap is fun','Snapisfun','{Snap, is, fun}','funisSnap','Error'], ans:1,
+  sol:{ answer:'Snapisfun', steps:[
+    '<code>combine</code> joins the first two items, then joins that result with the next item, and so on.',
+    'Step 1: join "Snap" "is" = "Snapis". Step 2: join "Snapis" "fun" = "Snapisfun".',
+    'This is plain <code>join</code>, which adds no spaces. "Snap is fun" would need <code>join words</code>.',
+    '<code>combine</code> always reports one value, never a list.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(lr('combine', L(t(1),t(2),t(3),t(4)), 'using', ring(op(e(), '×', e())))),
+  opts:['10','24','1234','{1, 2, 6, 24}','Error'], ans:1,
+  sol:{ answer:'24', steps:[
+    '<code>combine</code> multiplies step by step: 1 × 2 = 2, then 2 × 3 = 6, then 6 × 4 = 24.',
+    '10 is the trap for <code>+</code>. 1234 is the trap for <code>join</code>.',
+    '{1, 2, 6, 24} shows the running results, but <code>combine</code> reports only the final value.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(lr('map', ring(join(e(), t('!'))), 'over', L(t('hi'),t('bye')))),
+  opts:['{hi!, bye!}','hi!bye!','{!hi, !bye}','hi bye!','Error'], ans:0,
+  sol:{ answer:'{hi!, bye!}', steps:[
+    '<code>map</code> fills the empty slot with each item, one at a time.',
+    'join "hi" "!" = "hi!" and join "bye" "!" = "bye!".',
+    'The empty slot comes <b>first</b> in the join, so the item goes before the "!".',
+    '<code>map</code> always reports a list, so the answer is {hi!, bye!}.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(lr('keep items such that', ring(opP(op(eo(), 'mod', n(2)), '=', t(1))), 'from', L(t(3),t(6),t(9),t(12),t(15)))),
+  opts:['{3, 9, 15}','{6, 12}','3','27','Error'], ans:0,
+  sol:{ answer:'{3, 9, 15}', steps:[
+    '<code>keep</code> tests each item and keeps the ones where the predicate is true.',
+    '<code>x mod 2 = 1</code> means "x is odd".',
+    '3, 9, and 15 are odd (remainder 1). 6 and 12 are even (remainder 0).',
+    '<code>keep</code> reports a list: {3, 9, 15}.' ]}});
+
+Q.push({ type:'mc', prompt:'What will the block below report?',
+  script: S(lr('map', ring(op(eo(), '×', eo())), 'over', L(t(1),t(2),t(3)))),
+  opts:['{1, 4, 9}','{2, 4, 6}','{1, 2, 3}','14','Error'], ans:0,
+  sol:{ answer:'{1, 4, 9}', steps:[
+    'When the ringed block has <b>more than one</b> empty slot and you give it one list, Snap puts the same item into <b>every</b> empty slot.',
+    'So each item is multiplied by itself: 1 × 1 = 1, 2 × 2 = 4, 3 × 3 = 9.',
+    '{2, 4, 6} is the trap if you think the second slot is a 2.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the script report?',
+  script: S(sv('a'), set('a', lr('numbers from', n(1), 'to', n(5))),
+    report(lr('combine', lr('keep items such that', ring(opP(eo(), '>', t(2))), 'from', v('a')), 'using', ring(op(e(), '+', e()))))),
+  opts:['3','12','15','{3, 4, 5}','Error'], ans:1,
+  sol:{ answer:'12', steps:[
+    '<code>numbers from 1 to 5</code> makes the list {1, 2, 3, 4, 5}.',
+    'Inside first: <code>keep</code> items &gt; 2 gives {3, 4, 5}.',
+    'Outside: <code>combine</code> with + gives 3 + 4 + 5 = 12.',
+    '15 is the trap if you add the whole list. {3, 4, 5} is the trap if you stop after <code>keep</code>.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the script report?',
+  script: S(report(item(dd('last'), lr('keep items such that', ring(opP(lenT(e()), '>', t(3))), 'from', L(t('ox'),t('bear'),t('cat'),t('horse')))))),
+  opts:['bear','horse','cat','{bear, horse}','Error'], ans:1,
+  sol:{ answer:'horse', steps:[
+    'Lengths: ox = 2, bear = 4, cat = 3, horse = 5.',
+    '<code>keep</code> length &gt; 3 gives {bear, horse}.',
+    '<code>item last of</code> that list is "horse".' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('a','b'), set('a', L(t(1),t(2),t(3))), set('b', lr('all but first of', lr(n(5), 'in front of', v('a')))), say(item(n(1), v('b')))),
+  opts:['5','1','2','{1, 2, 3}','Error'], ans:1,
+  sol:{ answer:'1', steps:[
+    'Inside first: <code>5 in front of {1, 2, 3}</code> = {5, 1, 2, 3}.',
+    '<code>all but first of</code> removes the first item: {1, 2, 3}.',
+    '<code>item 1 of b</code> = 1.',
+    'The two list blocks cancel out, so b ends up with the same items as a.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('b'), set('b', L()), forI('i', n(1), n(3), [insert(op(v('i'), '×', v('i')), n(1), v('b'))]), say(v('b'))),
+  opts:['{1, 4, 9}','{9, 4, 1}','{1, 2, 3}','{3, 2, 1}','Error'], ans:1,
+  sol:{ answer:'{9, 4, 1}', steps:[
+    '<code>insert ... at 1</code> puts the new value at the <b>front</b> and pushes everything else back.',
+    '<table><tr><th>i</th><th>i × i</th><th>b after insert</th></tr><tr><td>1</td><td>1</td><td>{1}</td></tr><tr><td>2</td><td>4</td><td>{4, 1}</td></tr><tr><td>3</td><td>9</td><td>{9, 4, 1}</td></tr></table>',
+    '{1, 4, 9} is the trap: that\'s what <code>add</code> would give, because <code>add</code> puts items at the end.' ]}});
+
+Q.push({ type:'mc', prompt:'This script is meant to swap the 2nd and 4th items. What does the Sprite say?',
+  script: S(sv('a'), set('a', L(t(1),t(2),t(3),t(4))), replace(n(2), v('a'), item(n(4), v('a'))), replace(n(4), v('a'), item(n(2), v('a'))), say(v('a'))),
+  opts:['{1, 4, 3, 2}','{1, 4, 3, 4}','{1, 2, 3, 4}','{1, 2, 3, 2}','Error'], ans:1,
+  sol:{ answer:'{1, 4, 3, 4}', steps:[
+    'First replace: item 2 becomes item 4 (4). The list is now {1, 4, 3, 4}. The original 2 is gone.',
+    'Second replace: item 4 becomes item 2, which is now <b>4</b>, not 2. The list stays {1, 4, 3, 4}.',
+    'A real swap needs a temporary variable: <code>set temp to item 2 of a</code> before the first replace, then use <code>temp</code> in the second replace.',
+    '{1, 4, 3, 2} is what the programmer <b>wanted</b>, which makes it the trap.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('a','b'), set('a', L(t('x'),t('y'))), set('b', v('a')), add(t('z'), v('b')), say(lenL(v('a')))),
+  opts:['1','2','3','0','Error'], ans:2,
+  sol:{ answer:'3', steps:[
+    '<code>set b to a</code> doesn\'t copy the list. It makes b point to the <b>same</b> list as a.',
+    'Adding "z" through b changes that one shared list, so a sees the change too: {x, y, z}.',
+    '<code>length of a</code> = 3.',
+    'To make a separate copy, you\'d use something like <code>set b to (map ( ) over a)</code>.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(say(op(op(n(17), 'mod', n(5)), '+', op(n(20), 'mod', n(4))))),
+  opts:['0','2','3','4','7'], ans:1,
+  sol:{ answer:'2', steps:[
+    '<code>mod</code> gives the <b>remainder</b> after dividing.',
+    '17 ÷ 5 = 3 remainder <b>2</b>, so 17 mod 5 = 2.',
+    '20 ÷ 4 = 5 remainder <b>0</b>, so 20 mod 4 = 0.',
+    '2 + 0 = 2. 3 is the trap if you add the quotient (3) instead of the remainder.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(say(join(op(n(3), '+', n(4)), t(3)))),
+  opts:['10','73','7 3','343','Error'], ans:1,
+  sol:{ answer:'73', steps:[
+    'Inside first: 3 + 4 = 7.',
+    '<code>join</code> treats its inputs as text and glues them together with no space: "7" + "3" = "73".',
+    '10 is the trap if you think <code>join</code> adds numbers.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  note:'A dot (&middot;) inside a text slot is how Snap shows a space.',
+  script: S(say(lenT(join(t('hello'), t(' '), t('world'))))),
+  opts:['2','10','11','12','Error'], ans:2,
+  sol:{ answer:'11', steps:[
+    'join "hello" " " "world" = "hello world".',
+    '"hello" has 5 characters, the space is 1, and "world" has 5.',
+    '5 + 1 + 5 = 11. A space counts as a character.' ]}});
+
+Q.push({ type:'mc', prompt:'The user types 4 when asked. What does the Sprite say?',
+  script: S(st(COL.sensing, 'ask', t('Pick a number'), 'and wait'), say(join(ans(), ans()))),
+  opts:['4','8','16','44','Error'], ans:3,
+  sol:{ answer:'44', steps:[
+    '<code>answer</code> holds what the user typed: 4.',
+    '<code>join</code> glues text together. It doesn\'t add or multiply.',
+    'join "4" "4" = "44".' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('i','sum'), set('i', n(1)), until(opP(v('i'), '>', t(4)), [change('sum', v('i')), change('i', n(1))]), say(v('sum'))),
+  opts:['4','6','10','15','Error'], ans:2,
+  sol:{ answer:'10', steps:[
+    '<code>sum</code> starts at 0 (script variable default).',
+    '<table><tr><th>i</th><th>i &gt; 4?</th><th>sum</th></tr><tr><td>1</td><td>no</td><td>1</td></tr><tr><td>2</td><td>no</td><td>3</td></tr><tr><td>3</td><td>no</td><td>6</td></tr><tr><td>4</td><td>no</td><td>10</td></tr><tr><td>5</td><td>yes, stop</td><td>10</td></tr></table>',
+    'The loop includes 4 because it stops only once i is <b>greater</b> than 4.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(sv('nums','i','total'), set('nums', L(t(2),t(4),t(6),t(8))), set('i', n(0)),
+    until(opP(v('i'), '=', lenL(v('nums'))), [change('i', n(2)), change('total', item(v('i'), v('nums')))]), say(v('total'))),
+  opts:['6','8','12','20','Infinite loop'], ans:2,
+  sol:{ answer:'12', steps:[
+    '<code>length of nums</code> = 4, so the loop stops when i = 4.',
+    'Pass 1: i = 2, total = 0 + item 2 (4) = 4.',
+    'Pass 2: i = 4, total = 4 + item 4 (8) = 12. Now i = 4, so the loop stops.',
+    'The loop changes i <b>before</b> reading the item, so it reads items 2 and 4, not items 1 and 3.',
+    '20 is the trap if you add every item. Infinite loop is the trap if you think i skips past 4, but 0, 2, 4 lands on 4 exactly.' ]}});
+
+Q.push({ type:'mc', prompt:'What does the Sprite say when the script below is run?',
+  script: S(say(op(op(dd('round'), op(n(7), '/', n(2))), '×', n(2)))),
+  opts:['3.5','6','7','8','Error'], ans:3,
+  sol:{ answer:'8', steps:[
+    'Inside first: 7 / 2 = 3.5.',
+    '<code>round</code> rounds 3.5 <b>up</b> to 4.',
+    '4 × 2 = 8.',
+    '7 is the trap if you skip <code>round</code>. 6 is the trap if you round 3.5 down.' ]}});
+
+/* ---------- Part 3: multiple response ---------- */
+Q.push({ type:'multi', prompt:'Find the bug in the code below, select all answers that apply. This script should add up every number in the list and report the total.',
+  script: S(sv('nums','total'), set('nums', L(t(3),t(5),t(7))), forEach('item', v('nums'), [set('total', v('item'))]), report(v('total'))),
+  opts:['total gets replaced each time instead of added to','total must be set to 0 before the loop','for each cannot loop over a list of numbers','There is no bug'], ans:[0],
+  sol:{ answer:'Only "total gets replaced each time instead of added to"', steps:[
+    'Trace it: total = 3, then 5, then 7. The script reports 7, not 15.',
+    'The fix is <code>change total by item</code>, or <code>set total to total + item</code>.',
+    '"Set total to 0 first" isn\'t a bug here: total is a script variable, so it already starts at 0.',
+    '<code>for each</code> works on any list, including a list of numbers.' ]}});
+
+Q.push({ type:'multi', prompt:'Find the bug in the code below, select all answers that apply. This script should make the Sprite say each number from 1 to 5, one per second.',
+  script: S(forI('i', n(1), n(5), [sayFor(v('i'), 1)])),
+  opts:['It counts down from 5 to 1','It skips the number 5','i must be set to 1 before the loop','There is no bug'], ans:[3],
+  sol:{ answer:'There is no bug', steps:[
+    '<code>for i = 1 to 5</code> counts up because 1 &lt; 5, and it includes both ends: 1, 2, 3, 4, 5.',
+    'The <code>for</code> block sets i itself, so you don\'t need a <code>set</code> block before it.',
+    '<code>say ... for 1 secs</code> waits one second before the next number.',
+    'Everything works as described.' ]}});
+
+Q.push({ type:'multi', prompt:'Find the bug in the code below, select all answers that apply. This script should report a list of the items at the ODD indexes of oldList (1st, 3rd, 5th, ...).',
+  script: S(sv('oldList','newList'), set('oldList', L(t('a'),t('b'),t('c'),t('d'),t('e'))),
+    forI('i', n(1), lenL(v('oldList')), [iff(opP(op(v('i'), 'mod', n(2)), '=', t(1)), [add(v('i'), v('newList'))])]), report(v('newList'))),
+  opts:['newList is not a list','It adds the index i instead of item i of oldList','You cannot use mod with i in a for loop','There is no bug'], ans:[0,1],
+  sol:{ answer:'"newList is not a list" and "It adds the index i instead of item i of oldList"', steps:[
+    '<code>newList</code> is never set, so it\'s 0, not a list. <code>add ... to 0</code> causes an error. Fix: <code>set newList to list</code>.',
+    'The <code>if</code> correctly finds odd positions (1, 3, 5), but it adds <code>i</code>, the position number. It should add <code>item i of oldList</code>.',
+    'With both fixes, the script reports {a, c, e}. With only the first fix, it reports {1, 3, 5}.',
+    '<code>mod</code> works on any number, including a loop counter.' ]}});
+
+/* ---------- Part 4: short answer ---------- */
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('a'), set('a', lr('all but first of', L(t('red'),t('orange'),t('yellow'),t('green')))),
+    report(item(dd('last'), lr('keep items such that', ring(opP(lenT(e()), '<', t(6))), 'from', v('a'))))),
+  accept:['green'],
+  sol:{ answer:'green', steps:[
+    '<code>all but first of</code> removes "red": a = {orange, yellow, green}.',
+    'Lengths: orange = 6, yellow = 6, green = 5.',
+    '<code>keep</code> length &lt; 6 gives {green}. 6 isn\'t less than 6, so orange and yellow are dropped.',
+    '<code>item last of {green}</code> = green.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('a','b'), set('a', n(9)), set('b', n(12)),
+    ife(opP(t(21), '=', op(v('a'), '+', v('b'))),
+      [set('b', op(v('b'), 'mod', v('a'))), iff(opP(v('b'), '<', op(v('a'), '−', n(7))), [report(t('three'))]), report(v('b'))],
+      [report(t('nine'))])),
+  accept:['3'],
+  sol:{ answer:'3', steps:[
+    'a + b = 9 + 12 = 21, so the outer <code>if</code> is true.',
+    '<code>set b to b mod a</code>: 12 mod 9 = 3, so b = 3.',
+    'Inner check: is b &lt; a − 7? a − 7 = 2, and 3 &lt; 2 is false, so the script skips <code>report "three"</code>.',
+    '<code>report b</code> reports the <b>variable</b> b, which is 3. Don\'t confuse it with the text "three".' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('b'), set('b', L()), forI('i', n(1), n(4), [insert(op(v('i'), '×', n(2)), n(1), v('b'))]), report(item(n(2), v('b')))),
+  accept:['6'],
+  sol:{ answer:'6', steps:[
+    'Each value goes to the <b>front</b> of the list.',
+    '<table><tr><th>i</th><th>i × 2</th><th>b</th></tr><tr><td>1</td><td>2</td><td>{2}</td></tr><tr><td>2</td><td>4</td><td>{4, 2}</td></tr><tr><td>3</td><td>6</td><td>{6, 4, 2}</td></tr><tr><td>4</td><td>8</td><td>{8, 6, 4, 2}</td></tr></table>',
+    'item 2 of {8, 6, 4, 2} = 6.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report? Type a list with { } and commas, no spaces.',
+  script: S(report(lr('map', ring(op(eo(), 'mod', n(3))), 'over', lr('numbers from', n(1), 'to', n(6))))),
+  accept:['{1,2,0,1,2,0}'],
+  sol:{ answer:'{1,2,0,1,2,0}', steps:[
+    '<code>numbers from 1 to 6</code> = {1, 2, 3, 4, 5, 6}.',
+    'Remainders after dividing by 3: 1 → 1, 2 → 2, 3 → 0, 4 → 1, 5 → 2, 6 → 0.',
+    '<code>map</code> keeps the list the same length: {1,2,0,1,2,0}.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('x','y'), forI('i', n(1), n(3), [set('x', op(v('y'), '+', v('i')))]),
+    iff(opP(v('x'), '>', v('y')), [report(op(v('x'), '×', v('y')))]), report(v('x'))),
+  accept:['0'],
+  sol:{ answer:'0', steps:[
+    'x and y are never set before the loop, so both start at 0.',
+    'y never changes, so each pass sets x to 0 + i. After the last pass, x = 3.',
+    '3 &gt; 0 is true, so the script reports x × y = 3 × 0 = 0.',
+    '<code>report</code> ends the script, so <code>report x</code> never runs. 3 is the trap.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('words','count','other'), set('words', L(t('sun'),t('moon'),t('sea'),t('star'),t('sky'))),
+    forEach('item', v('words'), [ife(opP(letter(n(1), v('item')), '=', t('s')), [change('count', n(1))], [set('other', v('count'))])]),
+    report(v('other'))),
+  accept:['1'],
+  sol:{ answer:'1', steps:[
+    'count and other both start at 0.',
+    '<table><tr><th>item</th><th>starts with s?</th><th>count</th><th>other</th></tr><tr><td>sun</td><td>yes</td><td>1</td><td>0</td></tr><tr><td>moon</td><td>no</td><td>1</td><td><b>1</b></td></tr><tr><td>sea</td><td>yes</td><td>2</td><td>1</td></tr><tr><td>star</td><td>yes</td><td>3</td><td>1</td></tr><tr><td>sky</td><td>yes</td><td>4</td><td>1</td></tr></table>',
+    'other is set only once, when the loop reaches "moon". At that moment count is 1.',
+    'The script reports <code>other</code>, not count, so the answer is 1, not 4.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(report(lr('combine', lr('map', ring(letter(n(1), e())), 'over', L(t('Happy'),t('New'),t('Year'))), 'using', ring(join(e(), e()))))),
+  accept:['hny'],
+  sol:{ answer:'HNY', steps:[
+    'Inside first: <code>map letter 1 of ( )</code> gives the first letter of each word: {H, N, Y}.',
+    'Outside: <code>combine</code> with <code>join</code> glues them together with no spaces: "HNY".' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('a','b','c'), set('a', L(t(1),t(2))), set('b', v('a')), set('c', L(t(1),t(2))), add(t(3), v('b')), report(op(lenL(v('a')), '+', lenL(v('c'))))),
+  accept:['5'],
+  sol:{ answer:'5', steps:[
+    '<code>set b to a</code> makes b point to the <b>same</b> list as a.',
+    '<code>set c to list 1 2</code> builds a <b>new</b>, separate list that happens to hold the same values.',
+    'Adding 3 through b changes the shared list: a = {1, 2, 3}. c is still {1, 2}.',
+    'length of a + length of c = 3 + 2 = 5.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report? Type a list with { } and commas, no spaces.',
+  script: S(sv('s'), set('s', L()), forI('i', n(3), n(1), [add(join(v('i'), t('!')), v('s'))]), report(v('s'))),
+  accept:['{3!,2!,1!}'],
+  sol:{ answer:'{3!,2!,1!}', steps:[
+    'The start (3) is bigger than the end (1), so <code>for</code> counts down: 3, 2, 1.',
+    'Each pass adds join i "!" to the end of the list: "3!", then "2!", then "1!".',
+    'Result: {3!,2!,1!}.' ]}});
+
+Q.push({ type:'short', prompt:'What does the script report?',
+  script: S(sv('w','r'), set('w', t('snap')), forI('i', n(1), lenT(v('w')), [set('r', join(letter(v('i'), v('w')), v('r')))]), report(v('r'))),
+  accept:['pans0'],
+  sol:{ answer:'pans0', steps:[
+    '<code>r</code> is never set before the loop, so it starts at <b>0</b>, not empty.',
+    'Each pass puts the next letter in <b>front</b> of r.',
+    '<table><tr><th>i</th><th>letter</th><th>r</th></tr><tr><td>1</td><td>s</td><td>s0</td></tr><tr><td>2</td><td>n</td><td>ns0</td></tr><tr><td>3</td><td>a</td><td>ans0</td></tr><tr><td>4</td><td>p</td><td>pans0</td></tr></table>',
+    'The script reverses the word, but the starting 0 stays at the end: "pans0". "pans" is the trap.',
+    'To fix it, add <code>set r to</code> (empty) before the loop.' ]}});
+
+/* ================= Rendering + grading ================= */
+const SECTIONS = [
+  { name:'Part 1 (Q1 to 23)', from:0, to:23, intro:'Multiple choice. Pick one answer per question.' },
+  { name:'Part 2 (Q24 to 47)', from:23, to:47, intro:'Multiple choice. Pick one answer per question.' },
+  { name:'Part 3 (Q48 to 50)', from:47, to:50, intro:'Multiple response. Pick the options that best describe the code in each problem.' },
+  { name:'Part 4 (Q51 to 60)', from:50, to:60, intro:'Short answer. Type exactly what the script reports. When typing a list, include { } with elements separated by commas and NO SPACES.' } ];
+
+const norm = s => String(s).trim().toLowerCase().replace(/\s+/g,'').replace(/["']/g,'');
+const tabs = document.getElementById('tabs');
+const main = document.getElementById('main');
+
+SECTIONS.forEach((sec, si) => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (si === 0 ? ' active' : '');
+  b.textContent = sec.name;
+  b.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); document.getElementById('sec' + si).classList.add('active');
+    window.scrollTo({ top:0 });
+  };
+  tabs.appendChild(b);
+
+  const div = document.createElement('section');
+  div.className = 'section' + (si === 0 ? ' active' : '');
+  div.id = 'sec' + si;
+  div.innerHTML = `<div class="section-intro">${sec.intro}</div>`;
+  for (let qi = sec.from; qi < sec.to; qi++) div.appendChild(renderQ(Q[qi], qi));
+  main.appendChild(div);
+});
+
+function renderQ(q, qi) {
+  const card = document.createElement('div');
+  card.className = 'q'; card.id = 'q' + qi;
+  let html = `<p class="q-title"><span class="num">${qi + 1}.</span>${q.prompt}</p>`;
+  if (q.note) html += `<p class="note">${q.note}</p>`;
+  if (q.script) html += `<div class="script-wrap">${q.script}</div>`;
+  if (q.choices) html += `<div class="choices-grid">${q.choices.map((c, i) => `<div class="choice-card"><div class="cap">${LETTERS[i]}</div>${c}</div>`).join('')}</div>`;
+  if (q.type === 'short') {
+    html += `<div class="short"><input type="text" id="in${qi}" placeholder="Your answer" autocomplete="off"></div>`;
+  } else {
+    const kind = q.type === 'multi' ? 'checkbox' : 'radio';
+    html += `<div class="opts">${q.opts.map((o, i) => `<label id="l${qi}_${i}"><input type="${kind}" name="q${qi}" value="${i}"> ${esc(o)}</label>`).join('')}</div>`;
+  }
+  html += `<div class="actions"><button onclick="check(${qi}, true)">Check</button><span class="verdict" id="v${qi}"></span></div>`;
+  html += `<details class="sol" id="d${qi}"><summary>Show solution</summary><div class="sol-body"><div class="ans">Answer: ${esc(q.sol.answer)}</div><ol>${q.sol.steps.map(s => `<li>${s}</li>`).join('')}</ol></div></details>`;
+  card.innerHTML = html;
+  card.addEventListener('change', updateCounts);
+  card.addEventListener('input', updateCounts);
+  return card;
+}
+
+function getResponse(qi) {
+  const q = Q[qi];
+  if (q.type === 'short') { const val = document.getElementById('in' + qi).value; return val.trim() ? val : null; }
+  const picked = [...document.querySelectorAll(`input[name="q${qi}"]:checked`)].map(x => +x.value);
+  return picked.length ? picked : null;
+}
+
+function isCorrect(qi) {
+  const q = Q[qi], r = getResponse(qi);
+  if (r === null) return false;
+  if (q.type === 'short') return q.accept.map(norm).includes(norm(r));
+  if (q.type === 'mc') return r[0] === q.ans;
+  const want = [...q.ans].sort().join(','); return [...r].sort().join(',') === want;
+}
+
+function check(qi, openSol) {
+  const q = Q[qi], card = document.getElementById('q' + qi), v = document.getElementById('v' + qi);
+  const r = getResponse(qi);
+  card.classList.remove('correct', 'wrong');
+  if (q.opts) q.opts.forEach((_, i) => document.getElementById(`l${qi}_${i}`).classList.remove('is-right', 'is-wrong'));
+  if (r === null) { v.textContent = 'No answer yet'; v.className = 'verdict bad'; return false; }
+  const ok = isCorrect(qi);
+  card.classList.add(ok ? 'correct' : 'wrong');
+  v.textContent = ok ? 'Correct' : 'Not quite'; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+  if (q.opts) {
+    const right = q.type === 'mc' ? [q.ans] : q.ans;
+    right.forEach(i => document.getElementById(`l${qi}_${i}`).classList.add('is-right'));
+    r.filter(i => !right.includes(i)).forEach(i => document.getElementById(`l${qi}_${i}`).classList.add('is-wrong'));
+  }
+  if (openSol && !ok) document.getElementById('d' + qi).open = true;
+  updateCounts();
+  return ok;
+}
+
+function updateCounts() {
+  let a = 0, c = 0;
+  Q.forEach((_, qi) => { if (getResponse(qi) !== null) a++; if (document.getElementById('q' + qi).classList.contains('correct')) c++; });
+  document.getElementById('answered').textContent = a;
+  document.getElementById('correct').textContent = c;
+}
+
+document.getElementById('gradeAll').onclick = () => {
+  let c = 0; Q.forEach((_, qi) => { if (check(qi, false)) c++; });
+  document.getElementById('correct').textContent = c;
+  alertBanner(`Score: ${c} / 60. Questions with a red edge were missed. Open "Show solution" on each one.`);
+};
+document.getElementById('resetAll').onclick = () => {
+  if (!confirm('Clear all answers?')) return;
+  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(x => x.checked = false);
+  document.querySelectorAll('.short input').forEach(x => x.value = '');
+  document.querySelectorAll('.q').forEach(x => x.classList.remove('correct', 'wrong'));
+  document.querySelectorAll('.opts label').forEach(x => x.classList.remove('is-right', 'is-wrong'));
+  document.querySelectorAll('.verdict').forEach(x => x.textContent = '');
+  document.querySelectorAll('details.sol').forEach(x => x.open = false);
+  updateCounts();
+};
+function alertBanner(msg) {
+  let b = document.getElementById('banner');
+  if (!b) { b = document.createElement('div'); b.id = 'banner'; b.style.cssText = 'max-width:900px;margin:12px auto 0;padding:12px 16px;background:#ede7f6;border:1px solid #c5b3e6;border-radius:8px;font-weight:600'; main.prepend(b); }
+  b.textContent = msg; window.scrollTo({ top:0 });
+}
+</script>
+</body>
+</html>
